@@ -28,9 +28,9 @@ Files (in results/):
     live_turtle_log.csv      every order, stop change and exit, with prices
 
 Run (MT5 open, logged into your IC Markets DEMO account, Algo Trading on):
-    py live_turtle.py              Bitcoin only
-    py live_turtle.py all          Bitcoin, gold, Brent and the Nasdaq 100 (USTEC)
-    py live_turtle.py btc ustech   any mix of: btc, gold, brent, ustech (or us100), silver
+    py strategies/live_turtle.py              Bitcoin only
+    py strategies/live_turtle.py all          Bitcoin, gold, Brent and the Nasdaq 100 (USTEC)
+    py strategies/live_turtle.py btc ustech   any mix of: btc, gold, brent, ustech (or us100), silver
     add 'dry' to see what it would do without placing orders
 
 This is a test of execution, not financial advice.

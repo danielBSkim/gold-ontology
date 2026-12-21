@@ -1,0 +1,16 @@
+# Results
+
+One folder per test, written by the scripts in `strategies/` and `ontology/`. Each holds a plain-text report (`*_report.txt`), the trade list (`*_trades.csv`) and, where there is one, an equity chart (`*.png`).
+
+| Folder | Test |
+|---|---|
+| `ontology/` | Weekly correlation of each driver with gold |
+| `test1_driver_signal/` | Driver-pressure signal |
+| `test2_news_events/` | Trading US data releases |
+| `test3_ict_mss/` | ICT OTE + market structure shift |
+| `test4_ict_scalper/` | ICT scalper (gold and US100, minute and daily) |
+| `test5_regression_channel/` | Regression channel (created when the script runs) |
+| `test6_turtle/` | Turtle trend following |
+| `explorations/` | Regression forecast and Asia-session drift |
+
+The demo bot's own log and state files are kept out of the repository.

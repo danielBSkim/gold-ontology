@@ -28,8 +28,8 @@ t-stats far too big. Every t-stat here is corrected for that (Newey-West, 12 lag
 It only READS price data from MT5. It never places a trade.
 
 Run (MT5 open on your demo account):
-    py quant_lab.py            gold, with dollar and US500 features
-    py quant_lab.py refresh    re-download the hourly data (cached for a day)
+    py strategies/quant_lab.py            gold, with dollar and US500 features
+    py strategies/quant_lab.py refresh    re-download the hourly data (cached for a day)
 """
 
 import sys
@@ -39,6 +39,8 @@ import numpy as np
 import pandas as pd
 
 import backtest as bt
+
+OUT_DIR = bt.HERE / "results" / "explorations"   # this test's reports and trade lists
 
 SETTINGS = {
     "horizon": 12,                    # hours ahead to predict, and hours to hold each trade
@@ -492,7 +494,7 @@ def tfmt(name, r):
 # ======================================================================
 def run(gold, drivers, s, contract_size=100.0, swap_info=None, symbol="XAUUSD", fine=None):
     import mt5_test as mt
-    bt.RESULTS_DIR.mkdir(exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     out = []
     def say(line=""):
         print(line)
@@ -542,7 +544,7 @@ def run(gold, drivers, s, contract_size=100.0, swap_info=None, symbol="XAUUSD", 
                             t=ic_t(r_all, n_all, h), same_sign=f"{same}/{sum(np.isfinite(per))}"))
         say(f"  {f:<14}" + "".join(f"{p:>+7.3f}" if np.isfinite(p) else f"{'':>7}" for p in per)
             + f"{r_all:>+8.3f}{ic_t(r_all, n_all, h):>+7.1f}{same:>6}/{sum(np.isfinite(per))}")
-    pd.DataFrame(ic_rows).round(4).to_csv(bt.RESULTS_DIR / "quant_ic_by_year.csv", index=False)
+    pd.DataFrame(ic_rows).round(4).to_csv(OUT_DIR / "quant_ic_by_year.csv", index=False)
     say(f"   With {len(feats)} features, about one would show |t| > 2 by luck alone.")
 
     say()
@@ -619,7 +621,7 @@ def run(gold, drivers, s, contract_size=100.0, swap_info=None, symbol="XAUUSD", 
             say(f"     {why:<26}{len(g) / len(tp):>6.0%} of trades, average {g['net_sd'].mean():+.2f} SD")
         say("   If the coin-flip row is as good as the model's, the management, not the forecast,")
         say("   is doing the work. On prices with no edge, no stop or add rule makes money on average.")
-        tp.round({c: 4 for c in tp.select_dtypes("number").columns}).to_csv(bt.RESULTS_DIR / "quant_managed_trades.csv", index=False)
+        tp.round({c: 4 for c in tp.select_dtypes("number").columns}).to_csv(OUT_DIR / "quant_managed_trades.csv", index=False)
 
     say()
     step = s["trail_step_sd"]
@@ -641,7 +643,7 @@ def run(gold, drivers, s, contract_size=100.0, swap_info=None, symbol="XAUUSD", 
             say(f"     {why:<26}{len(g) / len(tt):>6.0%} of trades, average {g['net_sd'].mean():+.2f} SD")
         say(f"   Furthest a trade got: +1 SD or more on {(tt['max_level'] >= 1).mean():.0%}, "
             f"+2 SD or more on {(tt['max_level'] >= 2).mean():.0%}, +3 SD or more on {(tt['max_level'] >= 3).mean():.0%}.")
-        tt.round({c: 4 for c in tt.select_dtypes("number").columns}).to_csv(bt.RESULTS_DIR / "quant_trailing_trades.csv", index=False)
+        tt.round({c: 4 for c in tt.select_dtypes("number").columns}).to_csv(OUT_DIR / "quant_trailing_trades.csv", index=False)
 
     if fine is not None and len(fine):
         say()
@@ -679,11 +681,11 @@ def run(gold, drivers, s, contract_size=100.0, swap_info=None, symbol="XAUUSD", 
     say(f"   at 1/{h} of your risk budget: e.g. if one SD of a 12-hour move should cost at most 0.25% of the")
     say(f"   account, each hourly trade risks about {0.25 / h:.3f}%. Margin rises with the number open.")
 
-    df.loc[:, ["close", "y", "pred"]].dropna().round(6).to_csv(bt.RESULTS_DIR / "quant_predictions.csv")
-    t_main.round({k: 4 for k in t_main.select_dtypes("number").columns}).to_csv(bt.RESULTS_DIR / "quant_trades.csv", index=False)
-    plot(t_main, rows[-1][1], bt.RESULTS_DIR / "quant_equity.png", h)
-    (bt.RESULTS_DIR / "quant_report.txt").write_text("\n".join(out), encoding="utf-8")
-    print("\nSaved: results/quant_report.txt, quant_ic_by_year.csv, quant_predictions.csv, quant_trades.csv, quant_equity.png")
+    df.loc[:, ["close", "y", "pred"]].dropna().round(6).to_csv(OUT_DIR / "quant_predictions.csv")
+    t_main.round({k: 4 for k in t_main.select_dtypes("number").columns}).to_csv(OUT_DIR / "quant_trades.csv", index=False)
+    plot(t_main, rows[-1][1], OUT_DIR / "quant_equity.png", h)
+    (OUT_DIR / "quant_report.txt").write_text("\n".join(out), encoding="utf-8")
+    print("\nSaved: results/explorations/quant_report.txt, quant_ic_by_year.csv, quant_predictions.csv, quant_trades.csv, quant_equity.png")
     return df, t_main
 
 

@@ -1,10 +1,9 @@
-"""Builds ontology_explorer.html (the interactive ontology map) from gold_ontology.yaml.
+"""Builds the interactive ontology map (docs/index.html) from gold_ontology.yaml.
 
 Run after editing the ontology:
-    py make_explorer.py
-It reads gold_ontology.yaml and results/driver_correlations.csv and writes
-ontology_explorer.html next to them, plus docs/index.html (the copy GitHub Pages
-serves). Open either file in a browser.
+    py ontology/make_explorer.py
+It reads ontology/gold_ontology.yaml and results/ontology/driver_correlations.csv and
+writes docs/index.html, the page GitHub Pages serves. Open it in a browser to check it.
 """
 
 import csv
@@ -13,11 +12,13 @@ from pathlib import Path
 
 import yaml
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent      # ontology/
+ROOT = HERE.parent                          # the project folder
 
 
-def build(yaml_path=HERE / "gold_ontology.yaml", corr_path=HERE / "results" / "driver_correlations.csv",
-          template=HERE / "explorer_template.html", out=HERE / "ontology_explorer.html"):
+def build(yaml_path=HERE / "gold_ontology.yaml",
+          corr_path=ROOT / "results" / "ontology" / "driver_correlations.csv",
+          template=HERE / "explorer_template.html", out=ROOT / "docs" / "index.html"):
     d = yaml.safe_load(Path(yaml_path).read_text(encoding="utf-8"))
     correlations = []
     if Path(corr_path).exists():
@@ -39,11 +40,9 @@ def build(yaml_path=HERE / "gold_ontology.yaml", corr_path=HERE / "results" / "d
     }
     blob = json.dumps(data, ensure_ascii=False, default=str).replace("</", "<\\/")
     html = Path(template).read_text(encoding="utf-8").replace("__DATA__", blob)
+    Path(out).parent.mkdir(exist_ok=True)
     Path(out).write_text(html, encoding="utf-8")
-    docs = HERE / "docs"
-    docs.mkdir(exist_ok=True)
-    (docs / "index.html").write_text(html, encoding="utf-8")
-    print(f"Wrote {out} and docs/index.html ({len(html) / 1024:.0f} KB)")
+    print(f"Wrote {out} ({len(html) / 1024:.0f} KB)")
     return out
 
 

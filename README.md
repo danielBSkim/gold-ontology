@@ -8,7 +8,7 @@ A structured model of what moves the gold price, built in Python, with every lin
 
 ## What it is
 
-The ontology (`gold_ontology.yaml`) describes the gold market in six layers:
+The ontology (`ontology/gold_ontology.yaml`) describes the gold market in six layers:
 
 | Layer | What it holds |
 |---|---|
@@ -19,7 +19,7 @@ The ontology (`gold_ontology.yaml`) describes the gold market in six layers:
 | Strategies | Eight trading ideas, what each one was built on, how it was tested and what happened |
 | Execution | Broker costs, leverage and contract details for IC Markets |
 
-The interactive map (`docs/index.html`) is generated from the YAML by `make_explorer.py`, so the page and the model never disagree.
+The interactive map (`docs/index.html`) is generated from the YAML by `ontology/make_explorer.py`, so the page and the model never disagree.
 
 ## Main findings
 
@@ -42,37 +42,44 @@ Every strategy had its rules fixed before testing and was judged on data it had 
 | 5 | Regression-channel mean reversion | −0.04R a trade, gold hourly (t −0.6) | In a locked forward test |
 | 6 | Turtle trend following, hourly | +0.16R a position across four markets (t +2.0) | In a locked forward test |
 
-Five of eight ideas failed, and this repository keeps them, because a record of what did not work is part of the evidence. The Turtle strategy's rules are locked with a fingerprint (a hash of the rules) so the forward test cannot be adjusted after the fact. It also runs on an IC Markets **demo** account through `live_turtle.py`.
+Five of eight ideas failed, and this repository keeps them, because a record of what did not work is part of the evidence. The Turtle strategy's rules are locked with a fingerprint (a hash of the rules) so the forward test cannot be adjusted after the fact. It also runs on an IC Markets **demo** account through `strategies/live_turtle.py`.
 
-Two simulator bugs were found and fixed along the way: a fill model that counted too many same-candle stops, and a trailing stop that could jump past price without triggering. Both are fixed in `turtle.py`, and the results above come from the corrected code.
+Two simulator bugs were found and fixed along the way: a fill model that counted too many same-candle stops, and a trailing stop that could jump past price without triggering. Both are fixed in `strategies/turtle.py`, and the results above come from the corrected code.
 
-## Files
+## How the repository is organised
 
-| File | Purpose |
-|---|---|
-| `gold_ontology.yaml` | The ontology, version 0.4 (`gold_ontology_v0.3.yaml` is the previous version) |
-| `make_explorer.py`, `explorer_template.html` | Build the interactive map from the YAML |
-| `measure_drivers.py`, `draw_graph.py` | Weekly driver data (FRED, Yahoo Finance) and the older network graph |
-| `mt5_test.py`, `signal_test.py`, `gold_drivers.pine` | Test 1: driver-pressure signal, with IC Markets costs |
-| `event_test.py` | Test 2: gold's reaction to US data releases |
-| `backtest.py`, `ict_*.pine` | Test 3: ICT OTE and market structure shift |
-| `ote_scalper.py`, `ict_ote_scalper.pine` | Test 4: ICT scalper, minute and daily versions |
-| `quant_lab.py`, `asia_session.py` | Regression and session explorations |
-| `regression_channel.py`, `forward_test.py` | Test 5 and its locked forward test |
-| `turtle.py`, `sweep_trend.py`, `turtle_forward.py` | Test 6: Turtle trend following and its locked forward test |
-| `live_turtle.py` | Demo-only MetaTrader 5 bot for the Turtle rules (refuses live accounts) |
-| `turtle_s2_trailing.pine`, `TurtleChannel.mq5` | TradingView strategy and MetaTrader 5 indicator |
-| `results/` | Reports, charts and trade lists from each test |
+```
+gold-ontology/
+├── docs/          the interactive ontology map (served as the project web page)
+├── ontology/      the ontology itself and the scripts that measure and draw it
+├── strategies/    Python backtests, forward tests and the demo trading bot
+├── results/       reports, charts and trade lists, one folder per test
+├── tradingview/   Pine Script versions of the strategies for TradingView
+└── metatrader/    MetaTrader 5 indicator for the Turtle channel
+```
+
+Each folder has its own short README. To follow one test from idea to result:
+
+| Test | Code (`strategies/`) | TradingView | Results |
+|---|---|---|---|
+| Ontology drivers | `ontology/measure_drivers.py` | `gold_drivers.pine` | `results/ontology/` |
+| 1. Driver-pressure signal | `signal_test.py`, `mt5_test.py` | `gold_drivers.pine` | `results/test1_driver_signal/` |
+| 2. Trading US data releases | `event_test.py` | | `results/test2_news_events/` |
+| 3. ICT OTE + market structure shift | `backtest.py` | `ict_mss_strategy.pine`, `ict_ote_strategy.pine` | `results/test3_ict_mss/` |
+| 4. ICT scalper | `ote_scalper.py` | `ict_ote_scalper.pine` | `results/test4_ict_scalper/` |
+| 5. Regression channel | `regression_channel.py`, `forward_test.py` | | `results/test5_regression_channel/` |
+| 6. Turtle trend following | `turtle.py`, `sweep_trend.py`, `turtle_forward.py`, `live_turtle.py` | `turtle_s2_trailing.pine` | `results/test6_turtle/` |
+| Explorations | `quant_lab.py`, `asia_session.py` | | `results/explorations/` |
 
 ## Running it
 
-Python 3.11 or later on Windows (the MetaTrader 5 package is Windows-only).
+Python 3.11 or later on Windows (the MetaTrader 5 package is Windows-only). Run commands from the project folder:
 
 ```
 pip install -r requirements.txt
-py measure_drivers.py      # weekly driver data and correlations
-py make_explorer.py        # rebuild the interactive map
-py turtle.py markets       # Turtle backtest; needs MetaTrader 5 open and logged in
+py ontology/measure_drivers.py       # weekly driver data and correlations
+py ontology/make_explorer.py         # rebuild the interactive map in docs/
+py strategies/turtle.py markets      # Turtle backtest; needs MetaTrader 5 open and logged in
 ```
 
 Broker price data is not included in this repository. The scripts download it from a logged-in MetaTrader 5 terminal and cache it in `data/`.

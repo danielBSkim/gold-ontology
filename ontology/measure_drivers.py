@@ -8,7 +8,7 @@
 4. Checks whether the measured direction matches the ontology's claim.
 5. Saves the data, a results table and a chart of rolling correlations.
 
-Run it with:  py measure_drivers.py
+Run it with:  py ontology/measure_drivers.py
 """
 
 import io
@@ -23,10 +23,11 @@ import requests
 import yaml
 import yfinance as yf
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parent        # ontology/
+ROOT = HERE.parent                            # the project folder
 ONTOLOGY_FILE = HERE / "gold_ontology.yaml"
-DATA_DIR = HERE / "data"
-RESULTS_DIR = HERE / "results"
+DATA_DIR = ROOT / "data"
+RESULTS_DIR = ROOT / "results" / "ontology"
 
 START = "2010-01-01"
 REGIME_BREAK = "2022-01-01"     # when the real-yield link is said to have broken
@@ -208,7 +209,7 @@ def plot_rolling(changes, drivers, out_path):
 # ---------------------------------------------------------------- main
 def main():
     DATA_DIR.mkdir(exist_ok=True)
-    RESULTS_DIR.mkdir(exist_ok=True)
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
     onto, g = load_ontology()
     drivers = measurable_drivers(onto)
@@ -229,7 +230,7 @@ def main():
           f"{len(changes)} weeks\n")
     print(results.to_string(index=False))
     print(f"\nSaved: data/weekly_levels.csv, data/weekly_changes.csv,")
-    print(f"       results/driver_correlations.csv, results/rolling_correlations.png")
+    print(f"       results/ontology/driver_correlations.csv, results/ontology/rolling_correlations.png")
 
 
 if __name__ == "__main__":

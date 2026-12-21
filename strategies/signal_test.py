@@ -12,10 +12,10 @@ free hourly data (Yahoo Finance), then tests it HONESTLY:
 
 Your TradingView default settings are also reported on both halves.
 
-Run it with:   py signal_test.py
-Options:       py signal_test.py --cost 0.25      your round-trip cost, $ per oz
-               py signal_test.py --refresh         re-download the data
-               py signal_test.py --help            all options
+Run it with:   py strategies/signal_test.py
+Options:       py strategies/signal_test.py --cost 0.25      your round-trip cost, $ per oz
+               py strategies/signal_test.py --refresh         re-download the data
+               py strategies/signal_test.py --help            all options
 """
 
 import argparse
@@ -30,9 +30,9 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parents[1]   # the project folder: data/ and results/test1_driver_signal/ live there
 DATA_FILE = HERE / "data" / "hourly_prices.csv"
-RESULTS_DIR = HERE / "results"
+RESULTS_DIR = HERE / "results" / "test1_driver_signal"
 
 GOLD = ("Gold", ["GC=F"])  # COMEX gold futures: tracks IC Markets XAUUSD closely
 # (name, Yahoo symbols to try in order, is_yield) - mirrors the Pine indicator
@@ -194,7 +194,7 @@ def main():
     ap.add_argument("--refresh", action="store_true", help="re-download the data")
     args = ap.parse_args()
 
-    RESULTS_DIR.mkdir(exist_ok=True)
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     df = load_data(args.refresh)
     gold = df["Gold"]
     split = df.index[len(df) // 2]
@@ -307,8 +307,8 @@ def main():
     fig.subplots_adjust(right=0.78)
     fig.savefig(RESULTS_DIR / "signal_test_equity.png", dpi=150, facecolor="white")
     plt.close(fig)
-    print("\nSaved: results/signal_test_report.txt, results/signal_test_grid.csv, "
-          "results/signal_test_equity.png")
+    print("\nSaved: results/test1_driver_signal/signal_test_report.txt, results/test1_driver_signal/signal_test_grid.csv, "
+          "results/test1_driver_signal/signal_test_equity.png")
 
 
 if __name__ == "__main__":

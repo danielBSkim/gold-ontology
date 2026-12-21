@@ -5,7 +5,7 @@ data/
 results/live_turtle_state*.json
 results/live_turtle_log.csv
 
-# Duplicate copies
+# Duplicate copies (old names)
 ict_mss_strategy 2.pine
 turtle_s2_trailing_2.pine
 
@@ -19,3 +19,6 @@ venv/
 *.log
 desktop.ini
 Thumbs.db
+
+# Files waiting for you to delete by hand
+_to_delete/

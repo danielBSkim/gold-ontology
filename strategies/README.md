@@ -1,0 +1,18 @@
+# Strategies
+
+All the Python for the strategy research. The scripts share code (`backtest.py` holds the common tools and `mt5_test.py` the MetaTrader 5 connection and IC Markets costs), so they live together in one folder.
+
+| Script | Test | What it does |
+|---|---|---|
+| `signal_test.py`, `mt5_test.py` | 1 | Driver-pressure signal on Yahoo and IC Markets data, with real costs |
+| `event_test.py` | 2 | Gold's reaction to US data releases, 144 follow-or-fade rules |
+| `backtest.py` | 3 | ICT optimal trade entry with a market structure shift |
+| `ote_scalper.py` | 4 | ICT scalper on 1- and 3-minute charts, plus a daily swing version |
+| `quant_lab.py` | Exploration | Regression forecasts of the next 12 hours |
+| `asia_session.py` | Exploration | Overnight Asia-session drift |
+| `regression_channel.py`, `forward_test.py` | 5 | Regression-channel mean reversion and its locked forward test |
+| `turtle.py`, `sweep_trend.py` | 6 | Turtle trend following on every timeframe, markets and trailing-stop versions |
+| `turtle_forward.py` | 6 | Locked forward test of the best Turtle version |
+| `live_turtle.py` | 6 | Trading bot for the Turtle rules; refuses to run on anything but a demo account |
+
+Each script's opening comment lists its commands. Run them from the project folder, for example `py strategies/turtle.py markets`. Results go to `results/<test>/`.

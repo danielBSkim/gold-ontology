@@ -24,8 +24,8 @@ A variation on the Turtle test. The rules were fixed before testing:
 It only READS price data from MT5. It never places a trade.
 
 Run (MT5 open on your demo account):
-    py sweep_trend.py            gold, silver, Brent, Bitcoin (downloads anything missing)
-    py sweep_trend.py refresh    re-download first
+    py strategies/sweep_trend.py            gold, silver, Brent, Bitcoin (downloads anything missing)
+    py strategies/sweep_trend.py refresh    re-download first
 """
 
 import sys
@@ -36,6 +36,8 @@ import pandas as pd
 import backtest as bt
 import quant_lab as ql
 import turtle as tu
+
+OUT_DIR = bt.HERE / "results" / "test6_turtle"   # this test's reports and trade lists
 
 SETTINGS = {
     "swing": 5,                 # candles each side
@@ -251,7 +253,7 @@ HEAD = (f"  {'':<34}{'trades':>7}{'win':>6}{'avg R':>8}{'t':>7}{'before':>8}{'lo
 
 def run(data, s):
     """data: {market: (1-minute candles, commission per unit, MT5 symbol info or None)}"""
-    bt.RESULTS_DIR.mkdir(exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     out = []
     def say(x=""):
         print(x)
@@ -309,9 +311,9 @@ def run(data, s):
     if all_t:
         allt = pd.concat(all_t)
         allt.round({k: 4 for k in allt.select_dtypes("number").columns}).to_csv(
-            bt.RESULTS_DIR / "sweep_trend_trades.csv", index=False)
-    (bt.RESULTS_DIR / "sweep_trend_report.txt").write_text("\n".join(out), encoding="utf-8")
-    print("\nSaved: results/sweep_trend_report.txt, results/sweep_trend_trades.csv")
+            OUT_DIR / "sweep_trend_trades.csv", index=False)
+    (OUT_DIR / "sweep_trend_report.txt").write_text("\n".join(out), encoding="utf-8")
+    print("\nSaved: results/test6_turtle/sweep_trend_report.txt, results/test6_turtle/sweep_trend_trades.csv")
     return results
 
 

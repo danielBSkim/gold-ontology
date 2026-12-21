@@ -26,11 +26,11 @@ the same dates.
 It only READS price data from MT5. It never places a trade.
 
 Run (MT5 open and logged into your demo account):
-    py backtest.py             1H legs, MSS on 15m, plus the 15m / 3m / 1m comparison
-    py backtest.py 1m          detailed report for 1-minute entries (or 3m)
-    py backtest.py legs4h 1h   the previous version (4H legs, MSS on 1H)
-    py backtest.py ote         version 1 (plain OTE limit)
-    py backtest.py refresh     re-download the minute data (it is cached for a day)
+    py strategies/backtest.py             1H legs, MSS on 15m, plus the 15m / 3m / 1m comparison
+    py strategies/backtest.py 1m          detailed report for 1-minute entries (or 3m)
+    py strategies/backtest.py legs4h 1h   the previous version (4H legs, MSS on 1H)
+    py strategies/backtest.py ote         version 1 (plain OTE limit)
+    py strategies/backtest.py refresh     re-download the minute data (it is cached for a day)
 For the longest minute history, in MT5 set Tools > Options > Charts >
 "Max. bars in chart" to Unlimited, then restart MT5.
 """
@@ -83,8 +83,10 @@ SETTINGS = {
     "driver_tags": True,          # tag trades with what the dollar was doing (uses Yahoo data)
 }
 
-HERE = Path(__file__).parent
+ROOT = Path(__file__).resolve().parents[1]   # the project folder: data/ and results/ live there
+HERE = ROOT
 RESULTS_DIR = HERE / "results"
+OUT_DIR = RESULTS_DIR / "test3_ict_mss"   # this test's reports and charts
 
 
 # ======================================================================
@@ -775,7 +777,7 @@ def plot_equity(trades, split, path):
 def run(h1, settings, symbol, contract_size, get_ltf=None):
     """get_ltf(tf) returns the 15m / 3m / 1m candles (fetched from MT5 and cached)."""
     import mt5_test as mt
-    RESULTS_DIR.mkdir(exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     out = []
     def say(line=""):
         print(line)
@@ -854,10 +856,10 @@ def run(h1, settings, symbol, contract_size, get_ltf=None):
 
     if not trades.empty:
         trades.round({c: 3 for c in trades.select_dtypes("number").columns}).to_csv(
-            RESULTS_DIR / "backtest_trades.csv", index=False)
-    plot_equity(trades, split, RESULTS_DIR / "backtest_equity.png")
-    (RESULTS_DIR / "backtest_report.txt").write_text("\n".join(out), encoding="utf-8")
-    print("\nSaved: results/backtest_report.txt, results/backtest_trades.csv, results/backtest_equity.png")
+            OUT_DIR / "backtest_trades.csv", index=False)
+    plot_equity(trades, split, OUT_DIR / "backtest_equity.png")
+    (OUT_DIR / "backtest_report.txt").write_text("\n".join(out), encoding="utf-8")
+    print("\nSaved: results/test3_ict_mss/backtest_report.txt, results/test3_ict_mss/backtest_trades.csv, results/test3_ict_mss/backtest_equity.png")
     return trades
 
 
@@ -866,16 +868,16 @@ if __name__ == "__main__":
     refresh = False
     for arg in (a.lower() for a in sys.argv[1:]):
         if arg in ("ote", "mss"):
-            SETTINGS["entry_model"] = arg                     # py backtest.py ote
+            SETTINGS["entry_model"] = arg                     # py strategies/backtest.py ote
         elif arg in ("legs1h", "legs4h"):
-            SETTINGS["leg_timeframe"] = arg[4:]               # py backtest.py legs4h 1h
+            SETTINGS["leg_timeframe"] = arg[4:]               # py strategies/backtest.py legs4h 1h
         elif arg in ("1m", "3m", "15m"):
-            SETTINGS["mss_timeframe"] = arg                   # py backtest.py 1m
+            SETTINGS["mss_timeframe"] = arg                   # py strategies/backtest.py 1m
         elif arg in ("1h", "4h"):
             if SETTINGS["entry_model"] == "ote" or "ote" in [a.lower() for a in sys.argv[1:]]:
-                SETTINGS["entry_timeframe"] = arg             # py backtest.py ote 4h
+                SETTINGS["entry_timeframe"] = arg             # py strategies/backtest.py ote 4h
             elif arg == "1h":
-                SETTINGS["mss_timeframe"] = "1h"              # py backtest.py legs4h 1h
+                SETTINGS["mss_timeframe"] = "1h"              # py strategies/backtest.py legs4h 1h
         elif arg == "refresh":
             refresh = True                                    # re-download minute data
     cache = {}

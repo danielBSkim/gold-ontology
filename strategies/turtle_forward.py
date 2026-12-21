@@ -15,9 +15,9 @@ the same history. The honest check is new data. The rules below were fixed on 20
 Each run reads hourly and 1-minute candles from MT5 (read only), applies the locked rules to
 everything from 21 December 2026 with turtle.py's simulator (same costs and fill rules as the
 backtest), and writes:
-    results/turtle_forward_log.csv      every forward-test position (open ones marked)
-    results/turtle_forward_report.txt   the scorecard and the decision status
-    results/turtle_forward_history.csv  one line per run
+    results/test6_turtle/turtle_forward_log.csv      every forward-test position (open ones marked)
+    results/test6_turtle/turtle_forward_report.txt   the scorecard and the decision status
+    results/test6_turtle/turtle_forward_history.csv  one line per run
 
 Decision rule (fixed in advance):
     Main measure  average R per position after costs, the three markets pooled
@@ -29,7 +29,7 @@ Decision rule (fixed in advance):
 It never places a trade. (live_turtle.py runs the same rules on the demo account.)
 
 Run (MT5 open on your demo account), e.g. once a week:
-    py turtle_forward.py
+    py strategies/turtle_forward.py
 """
 
 import hashlib
@@ -41,6 +41,8 @@ import pandas as pd
 
 import backtest as bt
 import turtle as tu
+
+OUT_DIR = bt.HERE / "results" / "test6_turtle"   # this test's reports and trade lists
 
 LOCKED = {
     "strategy": "Turtle System 2, 4 ATR trailing stop, held overnight",
@@ -170,17 +172,17 @@ def report(data, start=None, rules=LOCKED):
         say(f"  {tu.NAMES[tr['market']]}: {side}, {tr['units']} unit(s) from {tr['time']:%d %b %H:%M} at {tr['entry']:g}; "
             f"now {tr['r_net']:+.2f}R")
 
-    bt.RESULTS_DIR.mkdir(exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     if len(allt):
         a = allt.drop(columns="fills")
         a.round({k: 6 for k in a.select_dtypes("number").columns}).to_csv(
-            bt.RESULTS_DIR / "turtle_forward_log.csv", index=False)
-    (bt.RESULTS_DIR / "turtle_forward_report.txt").write_text("\n".join(out), encoding="utf-8")
-    hist = bt.RESULTS_DIR / "turtle_forward_history.csv"
+            OUT_DIR / "turtle_forward_log.csv", index=False)
+    (OUT_DIR / "turtle_forward_report.txt").write_text("\n".join(out), encoding="utf-8")
+    hist = OUT_DIR / "turtle_forward_history.csv"
     pd.DataFrame([{"run_at": f"{datetime.now():%Y-%m-%d %H:%M}", "fingerprint": fp, "closed": n,
                    "avg_r": round(avg, 4), "total_r": round(closed["r_net"].sum(), 2) if n else 0.0,
                    "t": round(tstat, 2), "open": len(opens)}]).to_csv(hist, mode="a", header=not hist.exists(), index=False)
-    print("\nSaved: results/turtle_forward_report.txt, results/turtle_forward_log.csv, results/turtle_forward_history.csv")
+    print("\nSaved: results/test6_turtle/turtle_forward_report.txt, results/test6_turtle/turtle_forward_log.csv, results/test6_turtle/turtle_forward_history.csv")
     return allt
 
 

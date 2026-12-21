@@ -16,11 +16,11 @@ The driver data (dollar, yields, S&P, oil, VIX, Bitcoin) still comes from
 Yahoo Finance via signal_test.py, because IC Markets doesn't offer yields.
 
 Setup (once):   py -m pip install MetaTrader5
-Run:            py mt5_test.py
-Options:        py mt5_test.py --platform mt5        if you'll place trades in MT5
-                py mt5_test.py --account standard    for a Standard (no commission) account
-                py mt5_test.py --slippage 0.10       extra $/oz per trade for slippage
-                py mt5_test.py --help
+Run:            py strategies/mt5_test.py
+Options:        py strategies/mt5_test.py --platform mt5        if you'll place trades in MT5
+                py strategies/mt5_test.py --account standard    for a Standard (no commission) account
+                py strategies/mt5_test.py --slippage 0.10       extra $/oz per trade for slippage
+                py strategies/mt5_test.py --help
 """
 
 import argparse
@@ -41,8 +41,8 @@ try:
 except ImportError:
     raise SystemExit("The MetaTrader5 package isn't installed. Run:  py -m pip install MetaTrader5")
 
-HERE = Path(__file__).parent
-RESULTS_DIR = HERE / "results"
+HERE = Path(__file__).resolve().parents[1]   # the project folder: data/ and results/test1_driver_signal/ live there
+RESULTS_DIR = HERE / "results" / "test1_driver_signal"
 GOLD_CANDIDATES = ["XAUUSD", "XAUUSD.a", "XAUUSD+", "GOLD"]
 
 
@@ -203,7 +203,7 @@ def main():
     ap.add_argument("--horizon", type=int, default=4)
     ap.add_argument("--refresh", action="store_true", help="re-download the Yahoo driver data")
     args = ap.parse_args()
-    RESULTS_DIR.mkdir(exist_ok=True)
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
     out = []
     def say(line=""):
@@ -337,8 +337,8 @@ def main():
         say(f"VERDICT: {st.verdict(test)}")
 
     (RESULTS_DIR / "mt5_test_report.txt").write_text("\n".join(out), encoding="utf-8")
-    print("\nSaved: results/mt5_test_report.txt, results/mt5_test_grid.csv, "
-          "results/mt5_spread_by_time.png, results/mt5_spread_by_time.csv")
+    print("\nSaved: results/test1_driver_signal/mt5_test_report.txt, results/test1_driver_signal/mt5_test_grid.csv, "
+          "results/test1_driver_signal/mt5_spread_by_time.png, results/test1_driver_signal/mt5_spread_by_time.csv")
 
 
 if __name__ == "__main__":

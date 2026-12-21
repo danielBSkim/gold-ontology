@@ -22,12 +22,12 @@ the OTE and makes a new high, the trade is skipped. Swings are only used once co
 It only READS price data from MT5. It never places a trade.
 
 Run (MT5 open on your demo account; uses the minute data backtest.py already saved):
-    py ote_scalper.py          1-minute report, plus the 1m vs 3m comparison
-    py ote_scalper.py 3m       3-minute report
-    py ote_scalper.py 1d       swing version: daily legs, fills checked on hourly candles,
+    py strategies/ote_scalper.py          1-minute report, plus the 1m vs 3m comparison
+    py strategies/ote_scalper.py 3m       3-minute report
+    py strategies/ote_scalper.py 1d       swing version: daily legs, fills checked on hourly candles,
                                overnight swap charged at IC Markets' current rates
-    py ote_scalper.py us100    the same rules on US100 (add 1d for the swing version)
-    py ote_scalper.py refresh  re-download the minute data
+    py strategies/ote_scalper.py us100    the same rules on US100 (add 1d for the swing version)
+    py strategies/ote_scalper.py refresh  re-download the minute data
 """
 
 import sys
@@ -36,6 +36,8 @@ import numpy as np
 import pandas as pd
 
 import backtest as bt
+
+OUT_DIR = bt.HERE / "results" / "test4_ict_scalper"   # this test's reports and trade lists
 
 SETTINGS = {
     "market": "gold",                  # "gold" (XAUUSD) or "us100" (IC Markets' USTEC)
@@ -193,7 +195,7 @@ def cost_in_r(t):
 
 def run(bars_by_tf, s, contract_size, symbol="XAUUSD"):
     import mt5_test as mt
-    bt.RESULTS_DIR.mkdir(exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     ftag = "" if s["market"] == "gold" else f"_{s['market']}"
     out = []
     def say(line=""):
@@ -244,7 +246,7 @@ def run(bars_by_tf, s, contract_size, symbol="XAUUSD"):
     say(bt.HEADER)
     say(bt.fmt("All trades", bt.summary(trades)))
     if trades.empty:
-        (bt.RESULTS_DIR / f"scalper{ftag}_report.txt").write_text("\n".join(out), encoding="utf-8")
+        (OUT_DIR / f"scalper{ftag}_report.txt").write_text("\n".join(out), encoding="utf-8")
         return trades
     say(bt.fmt(f"First half (to {split:%d %b %Y})", bt.summary(trades[trades["fill_time"] < split])))
     say(bt.fmt("Second half", bt.summary(trades[trades["fill_time"] >= split])))
@@ -308,10 +310,10 @@ def run(bars_by_tf, s, contract_size, symbol="XAUUSD"):
                 say(f"  {'':<34} {len(t3) / days:.1f} trades a day, cost {cost_in_r(t3):.2f}R a trade")
 
     trades.round({k: 3 for k in trades.select_dtypes("number").columns}).to_csv(
-        bt.RESULTS_DIR / f"scalper{ftag}_trades.csv", index=False)
-    bt.plot_equity(trades, split, bt.RESULTS_DIR / f"scalper{ftag}_equity.png")
-    (bt.RESULTS_DIR / f"scalper{ftag}_report.txt").write_text("\n".join(out), encoding="utf-8")
-    print(f"\nSaved: results/scalper{ftag}_report.txt, results/scalper{ftag}_trades.csv, results/scalper{ftag}_equity.png")
+        OUT_DIR / f"scalper{ftag}_trades.csv", index=False)
+    bt.plot_equity(trades, split, OUT_DIR / f"scalper{ftag}_equity.png")
+    (OUT_DIR / f"scalper{ftag}_report.txt").write_text("\n".join(out), encoding="utf-8")
+    print(f"\nSaved: results/test4_ict_scalper/scalper{ftag}_report.txt, results/test4_ict_scalper/scalper{ftag}_trades.csv, results/test4_ict_scalper/scalper{ftag}_equity.png")
     return trades
 
 
@@ -414,7 +416,7 @@ def add_swap(trades, info):
 
 def run_daily(d1, exec_bars, s, contract_size, swap_info=None, label_exec="1h", symbol="XAUUSD"):
     import mt5_test as mt
-    bt.RESULTS_DIR.mkdir(exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     ftag = "" if s["market"] == "gold" else f"_{s['market']}"
     out = []
     def say(line=""):
@@ -460,7 +462,7 @@ def run_daily(d1, exec_bars, s, contract_size, swap_info=None, label_exec="1h", 
     say(bt.HEADER)
     say(bt.fmt("All trades", bt.summary(trades)))
     if trades.empty:
-        (bt.RESULTS_DIR / f"scalper{ftag}_daily_report.txt").write_text("\n".join(out), encoding="utf-8")
+        (OUT_DIR / f"scalper{ftag}_daily_report.txt").write_text("\n".join(out), encoding="utf-8")
         return trades
     say(bt.fmt(f"First half (to {split:%b %Y})", bt.summary(trades[trades["fill_time"] < split])))
     say(bt.fmt("Second half", bt.summary(trades[trades["fill_time"] >= split])))
@@ -513,10 +515,10 @@ def run_daily(d1, exec_bars, s, contract_size, swap_info=None, label_exec="1h", 
             say(bt.fmt(f"{dec} to {dec + 4}", bt.summary(grp)))
 
     trades.round({k: 3 for k in trades.select_dtypes("number").columns}).to_csv(
-        bt.RESULTS_DIR / f"scalper{ftag}_daily_trades.csv", index=False)
-    bt.plot_equity(trades, split, bt.RESULTS_DIR / f"scalper{ftag}_daily_equity.png")
-    (bt.RESULTS_DIR / f"scalper{ftag}_daily_report.txt").write_text("\n".join(out), encoding="utf-8")
-    print(f"\nSaved: results/scalper{ftag}_daily_report.txt, results/scalper{ftag}_daily_trades.csv, results/scalper{ftag}_daily_equity.png")
+        OUT_DIR / f"scalper{ftag}_daily_trades.csv", index=False)
+    bt.plot_equity(trades, split, OUT_DIR / f"scalper{ftag}_daily_equity.png")
+    (OUT_DIR / f"scalper{ftag}_daily_report.txt").write_text("\n".join(out), encoding="utf-8")
+    print(f"\nSaved: results/test4_ict_scalper/scalper{ftag}_daily_report.txt, results/test4_ict_scalper/scalper{ftag}_daily_trades.csv, results/test4_ict_scalper/scalper{ftag}_daily_equity.png")
     return trades
 
 

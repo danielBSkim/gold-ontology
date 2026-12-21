@@ -21,10 +21,10 @@ The same honest test as before:
   B. A search of 216 rules on the FIRST HALF only.
   C. The best of those, run ONCE on the unseen SECOND HALF.
 
-Run:        py event_test.py
-Options:    py event_test.py --platform mt5     if you'd trade in MT5
-            py event_test.py --slippage 0.20    news slippage, $ per oz (default 0.10)
-            py event_test.py --help
+Run:        py strategies/event_test.py
+Options:    py strategies/event_test.py --platform mt5     if you'd trade in MT5
+            py strategies/event_test.py --slippage 0.20    news slippage, $ per oz (default 0.10)
+            py strategies/event_test.py --help
 """
 
 import argparse
@@ -40,8 +40,8 @@ import pandas as pd
 import mt5_test as mt      # MT5 connection, time conversion, costs
 import signal_test as st   # report formatting and verdict
 
-HERE = Path(__file__).parent
-RESULTS_DIR = HERE / "results"
+HERE = Path(__file__).resolve().parents[1]   # the project folder: data/ and results/test2_news_events/ live there
+RESULTS_DIR = HERE / "results" / "test2_news_events"
 
 SLOTS = {"08:30": "CPI, jobs, PPI, retail sales, claims",
          "10:00": "ISM, JOLTS, consumer sentiment",
@@ -161,7 +161,7 @@ def main():
     ap.add_argument("--server-offset", type=int, default=None)
     ap.add_argument("--m5-bars", type=int, default=300000, help="how many 5-minute bars to request")
     args = ap.parse_args()
-    RESULTS_DIR.mkdir(exist_ok=True)
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
     out = []
     def say(line=""):
@@ -208,7 +208,7 @@ def main():
     big["time_ny"] = big["time_et"].dt.strftime("%Y-%m-%d %H:%M")
     big[["time_ny", "time_uk", "slot", "react_5", "z"]].round(2).to_csv(
         RESULTS_DIR / "event_list.csv", index=False)
-    say("  Full list saved to results/event_list.csv - check a few against a news calendar.")
+    say("  Full list saved to results/test2_news_events/event_list.csv - check a few against a news calendar.")
 
     # ---- what usually happens next (description only)
     say()
@@ -288,8 +288,8 @@ def main():
 
     plot_paths(ev, split, RESULTS_DIR / "event_paths.png")
     (RESULTS_DIR / "event_test_report.txt").write_text("\n".join(out), encoding="utf-8")
-    print("\nSaved: results/event_test_report.txt, results/event_test_grid.csv, "
-          "results/event_list.csv, results/event_paths.png")
+    print("\nSaved: results/test2_news_events/event_test_report.txt, results/test2_news_events/event_test_grid.csv, "
+          "results/test2_news_events/event_list.csv, results/test2_news_events/event_paths.png")
 
 
 if __name__ == "__main__":

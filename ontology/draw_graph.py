@@ -1,7 +1,7 @@
 """Draw the gold ontology as interactive graphs.
 
 Signal layer (default): the drivers of the gold price. If
-results/driver_correlations.csv exists (made by measure_drivers.py), arrows
+results/ontology/driver_correlations.csv exists (made by measure_drivers.py), arrows
 into gold use the MEASURED strength from real data; arrows with no data keep
 the guessed strength from the YAML and are drawn dotted.
 Saves gold_ontology.html.
@@ -9,9 +9,9 @@ Saves gold_ontology.html.
 Knowledge layer: the mining supply chain, from companies down to the
 materials their equipment is made of. Saves knowledge_graph.html.
 
-Run it with:  py draw_graph.py               (signal layer)
-              py draw_graph.py knowledge     (knowledge layer)
-              py draw_graph.py all           (both)
+Run it with:  py ontology/draw_graph.py               (signal layer)
+              py ontology/draw_graph.py knowledge     (knowledge layer)
+              py ontology/draw_graph.py all           (both)
 """
 
 import csv
@@ -23,9 +23,9 @@ import networkx as nx
 import yaml
 from pyvis.network import Network
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parent   # ontology/
 ONTOLOGY_FILE = HERE / "gold_ontology.yaml"
-RESULTS_FILE = HERE / "results" / "driver_correlations.csv"
+RESULTS_FILE = HERE.parent / "results" / "ontology" / "driver_correlations.csv"
 OUTPUT_FILE = HERE / "gold_ontology.html"
 KNOWLEDGE_OUTPUT_FILE = HERE / "knowledge_graph.html"
 
@@ -192,7 +192,7 @@ def draw(g):
 
 def print_summary(g, measured):
     print(f"Ontology loaded: {g.number_of_nodes()} concepts, {g.number_of_edges()} relationships")
-    print("Using measured strengths from results/driver_correlations.csv" if measured
+    print("Using measured strengths from results/ontology/driver_correlations.csv" if measured
           else "No results yet (run measure_drivers.py): all strengths are guesses")
     direct = sorted(g.predecessors("gold_price"),
                     key=lambda n: -g.edges[n, "gold_price"]["strength"])
@@ -318,7 +318,7 @@ def print_knowledge_summary(g):
 if __name__ == "__main__":
     layer = sys.argv[1].lower() if len(sys.argv) > 1 else "signal"
     if layer not in ("signal", "knowledge", "all"):
-        raise SystemExit("Usage: py draw_graph.py [signal | knowledge | all]")
+        raise SystemExit("Usage: py ontology/draw_graph.py [signal | knowledge | all]")
     onto = load_ontology()
 
     if layer in ("signal", "all"):

@@ -24,8 +24,8 @@ Checks
 It only READS price data from MT5. It never places a trade.
 
 Run (MT5 open on your demo account; gold minute data comes from backtest.py's cache):
-    py asia_session.py           gold and silver
-    py asia_session.py refresh   re-download the minute data
+    py strategies/asia_session.py           gold and silver
+    py strategies/asia_session.py refresh   re-download the minute data
 """
 
 import sys
@@ -35,6 +35,8 @@ import numpy as np
 import pandas as pd
 
 import backtest as bt
+
+OUT_DIR = bt.HERE / "results" / "explorations"   # this test's reports and trade lists
 
 SETTINGS = {
     "entry_delay_min": 5,           # minutes after the reopen
@@ -229,7 +231,7 @@ def in_china_holiday(dates):
 
 def run(gold, s, contract_size=100.0, silver=None, silver_contract=5000.0):
     import mt5_test as mt
-    bt.RESULTS_DIR.mkdir(exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     out = []
     def say(line=""):
         print(line)
@@ -322,12 +324,12 @@ def run(gold, s, contract_size=100.0, silver=None, silver_contract=5000.0):
         say(" By year (silver, main rule):")
         for y_, g in sm.groupby(sm.index.year):
             say(nfmt(str(y_), nsum(g)))
-        sm.round(4).to_csv(bt.RESULTS_DIR / "asia_silver_trades.csv")
+        sm.round(4).to_csv(OUT_DIR / "asia_silver_trades.csv")
 
-    main.round(4).to_csv(bt.RESULTS_DIR / "asia_gold_trades.csv")
-    plot(main, m if len(m) else None, bt.RESULTS_DIR / "asia_equity.png")
-    (bt.RESULTS_DIR / "asia_report.txt").write_text("\n".join(out), encoding="utf-8")
-    print("\nSaved: results/asia_report.txt, asia_gold_trades.csv, asia_equity.png")
+    main.round(4).to_csv(OUT_DIR / "asia_gold_trades.csv")
+    plot(main, m if len(m) else None, OUT_DIR / "asia_equity.png")
+    (OUT_DIR / "asia_report.txt").write_text("\n".join(out), encoding="utf-8")
+    print("\nSaved: results/explorations/asia_report.txt, asia_gold_trades.csv, asia_equity.png")
     return main
 
 

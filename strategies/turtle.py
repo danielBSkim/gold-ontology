@@ -31,10 +31,10 @@ The rules were fixed before any test and are the same on every timeframe.
 It only READS price data from MT5. It never places a trade.
 
 Run (MT5 open on your demo account):
-    py turtle.py            gold, all timeframes 1m to 4h, positions may be held overnight
-    py turtle.py markets    1-hour candles, INTRADAY (flat by 23:55 server time, so no swap),
+    py strategies/turtle.py            gold, all timeframes 1m to 4h, positions may be held overnight
+    py strategies/turtle.py markets    1-hour candles, INTRADAY (flat by 23:55 server time, so no swap),
                             on gold, silver, Brent crude and Bitcoin
-    py turtle.py trailing   1-hour candles, Turtle entries and adds, exit on the 2N stop or a
+    py strategies/turtle.py trailing   1-hour candles, Turtle entries and adds, exit on the 2N stop or a
                             3 or 4 ATR trailing stop; intraday and overnight; all four markets
     add 'refresh' to re-download the data first
 """
@@ -47,6 +47,8 @@ import pandas as pd
 import backtest as bt
 import ote_scalper as sc
 import quant_lab as ql
+
+OUT_DIR = bt.HERE / "results" / "test6_turtle"   # this test's reports and trade lists
 
 NAMES = {"gold": "Gold (XAUUSD)", "silver": "Silver (XAGUSD)", "brent": "Brent crude", "btc": "Bitcoin (BTCUSD)",
          "us100": "Nasdaq 100 (USTEC)"}
@@ -449,7 +451,7 @@ HEAD = (f"  {'':<22}{'trades':>7}{'win':>6}{'avg R':>8}{'t':>7}{'total':>10}{'ma
 
 
 def run(m1, s, swap_info=None):
-    bt.RESULTS_DIR.mkdir(exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     out = []
     def say(x=""):
         print(x)
@@ -516,9 +518,9 @@ def run(m1, s, swap_info=None):
 
     if all_trades:
         allt = pd.concat(all_trades)
-        allt.round({k: 4 for k in allt.select_dtypes("number").columns}).to_csv(bt.RESULTS_DIR / "turtle_trades.csv", index=False)
-    (bt.RESULTS_DIR / "turtle_report.txt").write_text("\n".join(out), encoding="utf-8")
-    print("\nSaved: results/turtle_report.txt, results/turtle_trades.csv")
+        allt.round({k: 4 for k in allt.select_dtypes("number").columns}).to_csv(OUT_DIR / "turtle_trades.csv", index=False)
+    (OUT_DIR / "turtle_report.txt").write_text("\n".join(out), encoding="utf-8")
+    print("\nSaved: results/test6_turtle/turtle_report.txt, results/test6_turtle/turtle_trades.csv")
     return results
 
 
@@ -543,7 +545,7 @@ def load_market(market, s, refresh=False):
 def run_markets(data, s, tf="1h"):
     """data: {market: (1-minute candles, commission per unit)}"""
     s = dict(s, intraday=True)
-    bt.RESULTS_DIR.mkdir(exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     out = []
     def say(x=""):
         print(x)
@@ -606,16 +608,16 @@ def run_markets(data, s, tf="1h"):
     if all_t:
         allt = pd.concat(all_t)
         allt.round({k: 4 for k in allt.select_dtypes("number").columns}).to_csv(
-            bt.RESULTS_DIR / "turtle_markets_trades.csv", index=False)
-    (bt.RESULTS_DIR / "turtle_markets_report.txt").write_text("\n".join(out), encoding="utf-8")
-    print("\nSaved: results/turtle_markets_report.txt, results/turtle_markets_trades.csv")
+            OUT_DIR / "turtle_markets_trades.csv", index=False)
+    (OUT_DIR / "turtle_markets_report.txt").write_text("\n".join(out), encoding="utf-8")
+    print("\nSaved: results/test6_turtle/turtle_markets_report.txt, results/test6_turtle/turtle_markets_trades.csv")
     return rows
 
 
 def run_trailing(data, s, trails=(3.0, 4.0), tf="1h"):
     """Turtle entries and adds, but exit on a fixed 2N stop or an N-ATR trailing stop (no channel
     exit, no take profit). Intraday and overnight. data: {market: (1-minute candles, commission, info)}"""
-    bt.RESULTS_DIR.mkdir(exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     out = []
     def say(x=""):
         print(x)
@@ -677,9 +679,9 @@ def run_trailing(data, s, trails=(3.0, 4.0), tf="1h"):
     if all_t:
         allt = pd.concat(all_t)
         allt.round({k: 4 for k in allt.select_dtypes("number").columns}).to_csv(
-            bt.RESULTS_DIR / "turtle_trailing_trades.csv", index=False)
-    (bt.RESULTS_DIR / "turtle_trailing_report.txt").write_text("\n".join(out), encoding="utf-8")
-    print("\nSaved: results/turtle_trailing_report.txt, results/turtle_trailing_trades.csv")
+            OUT_DIR / "turtle_trailing_trades.csv", index=False)
+    (OUT_DIR / "turtle_trailing_report.txt").write_text("\n".join(out), encoding="utf-8")
+    print("\nSaved: results/test6_turtle/turtle_trailing_report.txt, results/test6_turtle/turtle_trailing_trades.csv")
     return rows
 
 

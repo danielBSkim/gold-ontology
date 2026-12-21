@@ -10,9 +10,9 @@ What it does each time you run it:
     1. Reads hourly candles for gold, US100, US500 and EURUSD from MT5 (read only).
     2. Applies the locked rules to the candles from 21 December 2026 onwards, exactly as
        regression_channel.py does (same code), with spread, commission and swap.
-    3. Writes every forward-test trade to results/forward_log.csv (open trades marked),
-       the scorecard to results/forward_report.txt, adds a line to
-       results/forward_history.csv, and prints where the limit orders would sit right now.
+    3. Writes every forward-test trade to results/test5_regression_channel/forward_log.csv (open trades marked),
+       the scorecard to results/test5_regression_channel/forward_report.txt, adds a line to
+       results/test5_regression_channel/forward_history.csv, and prints where the limit orders would sit right now.
 
 It never places a trade. It is a paper test: fills are simulated the same way as the
 backtest (limit order at the band, stop counts first when a candle touches both).
@@ -26,7 +26,7 @@ Decision rule (also fixed in advance):
                   same way. The 100 and 200-trade checkpoints are for information only.
 
 Run (MT5 open on your demo account), as often as you like, e.g. once a week:
-    py forward_test.py
+    py strategies/forward_test.py
 """
 
 import hashlib
@@ -40,6 +40,8 @@ import pandas as pd
 import backtest as bt
 import quant_lab as ql
 import regression_channel as rc
+
+OUT_DIR = bt.HERE / "results" / "test5_regression_channel"   # this test's reports and trade lists
 
 # ----------------------------------------------------------------------
 # LOCKED RULES - do not edit. Changing anything here changes the fingerprint and the
@@ -221,18 +223,18 @@ def report(data, infos, start=None, rules=LOCKED):
         has_open = len(opens) and (opens["market"] == key).any()
         say(pending_orders(data.get(key), key, s, bool(has_open)))
 
-    bt.RESULTS_DIR.mkdir(exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     if len(allt):
         allt.round({k: 6 for k in allt.select_dtypes("number").columns}).to_csv(
-            bt.RESULTS_DIR / "forward_log.csv", index=False)
-    (bt.RESULTS_DIR / "forward_report.txt").write_text("\n".join(out), encoding="utf-8")
-    hist = bt.RESULTS_DIR / "forward_history.csv"
+            OUT_DIR / "forward_log.csv", index=False)
+    (OUT_DIR / "forward_report.txt").write_text("\n".join(out), encoding="utf-8")
+    hist = OUT_DIR / "forward_history.csv"
     row = pd.DataFrame([{"run_at": f"{datetime.now():%Y-%m-%d %H:%M}", "fingerprint": fp,
                          "closed_trades": n, "avg_r": round(pooled.get("avg", np.nan), 4),
                          "total_r": round(pooled.get("total", np.nan), 2), "t": round(pooled.get("t", np.nan), 2),
                          "open_trades": len(opens)}])
     row.to_csv(hist, mode="a", header=not hist.exists(), index=False)
-    print("\nSaved: results/forward_report.txt, results/forward_log.csv, results/forward_history.csv")
+    print("\nSaved: results/test5_regression_channel/forward_report.txt, results/test5_regression_channel/forward_log.csv, results/test5_regression_channel/forward_history.csv")
     return allt
 
 

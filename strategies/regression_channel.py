@@ -22,8 +22,8 @@ and EURUSD hourly, and gold on 15-minute candles.
 It only READS price data from MT5. It never places a trade.
 
 Run (MT5 open on your demo account):
-    py regression_channel.py           (uses the hourly data quant_lab.py saved)
-    py regression_channel.py refresh   (re-download)
+    py strategies/regression_channel.py           (uses the hourly data quant_lab.py saved)
+    py strategies/regression_channel.py refresh   (re-download)
 """
 
 import sys
@@ -33,6 +33,8 @@ import pandas as pd
 
 import backtest as bt
 import quant_lab as ql
+
+OUT_DIR = bt.HERE / "results" / "test5_regression_channel"   # this test's reports and trade lists
 
 SETTINGS = {
     "window": 200,             # candles in the regression
@@ -195,7 +197,7 @@ def commission_for(key, price, s):
 
 
 def run(data, s, swap_info=None, fine=None):
-    bt.RESULTS_DIR.mkdir(exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     out = []
     def say(line=""):
         print(line)
@@ -261,9 +263,9 @@ def run(data, s, swap_info=None, fine=None):
         if len(tf) > 1:
             say(rfmt("  before costs", rsum(tf, "r_gross")))
 
-    t.round({k: 4 for k in t.select_dtypes("number").columns}).to_csv(bt.RESULTS_DIR / "channel_trades.csv", index=False)
-    (bt.RESULTS_DIR / "channel_report.txt").write_text("\n".join(out), encoding="utf-8")
-    print("\nSaved: results/channel_report.txt, results/channel_trades.csv")
+    t.round({k: 4 for k in t.select_dtypes("number").columns}).to_csv(OUT_DIR / "channel_trades.csv", index=False)
+    (OUT_DIR / "channel_report.txt").write_text("\n".join(out), encoding="utf-8")
+    print("\nSaved: results/test5_regression_channel/channel_report.txt, results/test5_regression_channel/channel_trades.csv")
     return t
 
 
