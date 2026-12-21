@@ -1,0 +1,97 @@
+
+QUANT LAB: predicting IC Markets XAUUSD's next 12 hourly candles, 04 Jan 2016 to 18 Dec 2026 (64,610 hours)
+Features (14): ret_1h, ret_4h, ret_12h, ret_24h, z_24h, z_120h, vol_24h, usd_ret_1h, usd_ret_12h, spx_ret_1h, spx_ret_12h, sess_london, sess_overlap, sess_late_us
+Walk-forward: 12-month training window, refitted monthly, last 12 training rows dropped so no target overlaps the month being predicted.
+t-stats are corrected for overlapping 12-hour windows (|t| > 2 = unlikely to be luck).
+
+0. THE SIZE OF WHAT WE'RE PREDICTING
+  year       hours   1h SD $  12h SD $  avg 12h $  cost / 12h SD
+  2016        5688      2.65      9.01      +0.13          0.013
+  2017        5887      1.65      5.75      +0.32          0.021
+  2018        5909      1.59      5.51      -0.05          0.018
+  2019        5905      2.22      7.59      +0.48          0.012
+  2020        5926      4.39     15.08      +0.82          0.006
+  2021        5904      3.30     10.94      -0.20          0.011
+  2022        5917      3.55     12.28      +0.02          0.010
+  2023        5894      3.33     11.63      +0.48          0.010
+  2024        5938      4.44     15.44      +1.14          0.008
+  2025        5913      8.66     30.32      +3.53          0.004
+  2026        5729     17.23     59.69      -1.52          0.002
+
+1. WHAT EACH FEATURE SAYS ABOUT THE NEXT 12 HOURS (IC = correlation, by year)
+   A useful signal has an IC of a few hundredths with the SAME sign nearly every year.
+  feature          2016   2017   2018   2019   2020   2021   2022   2023   2024   2025   2026     all      t  same sign
+  ret_1h         -0.004 +0.004 -0.013 -0.005 -0.014 -0.012 -0.002 -0.000 +0.006 -0.002 +0.010  +0.000   +0.0     3/11
+  ret_4h         -0.026 +0.026 -0.022 -0.012 -0.038 -0.016 +0.007 -0.010 +0.026 +0.021 +0.030  +0.005   +0.4     5/11
+  ret_12h        -0.007 +0.037 -0.031 -0.034 +0.031 +0.016 -0.021 -0.021 +0.046 +0.030 +0.068  +0.028   +2.1     6/11
+  ret_24h        +0.013 -0.013 -0.039 -0.031 +0.039 +0.046 -0.043 -0.000 -0.009 +0.008 +0.032  +0.015   +1.1     5/11
+  z_24h          +0.003 +0.023 -0.020 -0.005 +0.065 +0.031 -0.016 +0.010 +0.046 +0.023 +0.060  +0.027   +2.0     8/11
+  z_120h         +0.024 +0.068 -0.032 -0.024 +0.051 +0.027 -0.015 -0.001 +0.009 +0.021 +0.041  +0.024   +1.8     7/11
+  vol_24h        -0.077 -0.018 +0.050 +0.016 -0.052 -0.013 -0.073 -0.034 -0.014 -0.059 -0.012  -0.032   -2.3     9/11
+  usd_ret_1h     +0.004 -0.008 -0.015 -0.000 +0.008 -0.001 +0.001 +0.003 +0.001 -0.012 -0.027  -0.005   -0.3     6/11
+  usd_ret_12h    -0.016 -0.037 -0.055 +0.031 -0.010 +0.017 +0.021 +0.011 -0.009 -0.002 -0.034  -0.009   -0.6     7/11
+  spx_ret_1h     -0.003 -0.003 -0.002 +0.017 +0.003 +0.005 +0.010 -0.014 +0.014 -0.014 -0.000  +0.001   +0.1     5/11
+  spx_ret_12h    +0.030 +0.012 +0.022 -0.003 +0.004 +0.007 +0.012 -0.045 +0.002 -0.043 +0.009  +0.000   +0.0     8/11
+  sess_london    -0.035 +0.014 -0.011 +0.002 -0.001 -0.030 +0.007 -0.005 -0.017 -0.007 -0.014  -0.009   -0.7     8/11
+  sess_overlap   -0.002 +0.020 +0.009 +0.020 +0.008 +0.013 +0.007 +0.020 +0.010 +0.019 +0.004  +0.010   +0.7    10/11
+  sess_late_us   +0.030 -0.009 +0.009 +0.004 +0.003 +0.037 -0.002 +0.021 +0.022 +0.022 +0.021  +0.015   +1.1     9/11
+   With 14 features, about one would show |t| > 2 by luck alone.
+
+2. WALK-FORWARD REGRESSION (every prediction made on data the model had not seen)
+  Out-of-sample IC -0.020 (t -1.4), direction right 50.9% of hours, R-squared vs predicting zero -0.0214, 58,764 hours
+  year       hours      IC   right
+  2017        5884  +0.022   53.3%
+  2018        5884  -0.001   49.9%
+  2019        5876  -0.050   49.5%
+  2020        5865  -0.015   52.6%
+  2021        5899  +0.005   47.8%
+  2022        5917  +0.003   49.1%
+  2023        5891  -0.091   48.8%
+  2024        5935  +0.001   53.3%
+  2025        5896  -0.027   55.3%
+  2026        5717  -0.059   49.6%
+  What the model leaned on (average standardised coefficient, and share of months it was positive):
+    ret_1h           -0.86 bp per SD   positive in 18% of months
+    ret_4h           -1.54 bp per SD   positive in 33% of months
+    ret_12h          +0.75 bp per SD   positive in 44% of months
+    ret_24h          -2.53 bp per SD   positive in 32% of months
+    z_24h            +3.44 bp per SD   positive in 78% of months
+    z_120h           +1.13 bp per SD   positive in 64% of months
+    vol_24h          -2.04 bp per SD   positive in 28% of months
+    usd_ret_1h       -0.35 bp per SD   positive in 44% of months
+    usd_ret_12h      -0.14 bp per SD   positive in 57% of months
+    spx_ret_1h       +0.06 bp per SD   positive in 50% of months
+    spx_ret_12h      -0.11 bp per SD   positive in 48% of months
+    sess_london      -0.01 bp per SD   positive in 53% of months
+    sess_overlap     +1.25 bp per SD   positive in 88% of months
+    sess_late_us     +1.50 bp per SD   positive in 90% of months
+
+3. TRADE TEST (out-of-sample predictions only; $ per ounce; every trade pays spread + commission + swap)
+   Every hour: long if the prediction is positive, short if negative, hold 12 hours.
+   'avg SD' = profit per trade in units of the 12-hour SD at entry (your risk unit).
+                                                trades   win  avg $/oz   avg SD  total $/oz      t
+  Model, every hour (your plan)                  58764   50%     +0.06   -0.001       +3802   +0.3
+  Model, every hour, before any costs            58764   51%     +0.35   +0.031      +20833   +1.6
+  Model, every hour, stop at 1 SD                58764   46%     +0.18   +0.003      +10635   +0.9
+  Model, every hour, stop at 2 SD                58764   49%     +0.08   -0.002       +4709   +0.4
+  Model, only when predicted move > 2x cost      50390   50%     +0.10   +0.002       +4938   +0.4
+  Always long, every hour (gold's trend)         58910   50%     +0.01   -0.003        +520   +0.0
+    of which longs                               36494   50%     +0.16   +0.008       +5985   +0.5
+    of which shorts                              22270   48%     -0.10   -0.016       -2183   -0.2
+   The model only beats gold's trend if its row is clearly above 'Always long'.
+ By year (model, every hour):
+  2017                                            5884   50%     +0.02   +0.022        +140   +0.1
+  2018                                            5884   48%     -0.15   -0.018        -878   -0.9
+  2019                                            5876   47%     -0.32   -0.053       -1901   -1.4
+  2020                                            5865   51%     +0.19   +0.048       +1105   +0.4
+  2021                                            5899   47%     -0.34   -0.021       -1976   -1.1
+  2022                                            5917   48%     -0.38   -0.050       -2248   -1.1
+  2023                                            5891   47%     -0.75   -0.088       -4423   -2.2
+  2024                                            5935   52%     +0.11   +0.010        +646   +0.2
+  2025                                            5896   54%     +1.43   +0.110       +8405   +1.4
+  2026                                            5717   49%     +0.86   +0.028       +4932   +0.5
+
+4. WHAT 'BET SMALL BUT OFTEN' MEANS HERE
+   Trading every hour and holding 12 hours keeps up to 12 trades open at once. Size each one
+   at 1/12 of your risk budget: e.g. if one SD of a 12-hour move should cost at most 0.25% of the
+   account, each hourly trade risks about 0.021%. Margin rises with the number open.

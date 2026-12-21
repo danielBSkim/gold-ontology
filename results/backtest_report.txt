@@ -1,0 +1,78 @@
+
+ICT MSS backtest on IC Markets XAUUSD: 1H legs, entries on 15m candles, 03 Apr 2017 to 18 Dec 2026 (229,511 candles)
+Settings: entry_model=mss, leg_timeframe=1h, mss_timeframe=15m, compare_timeframes=('15m', '3m', '1m'), ltf_swing_strength=1, require_sweep=True, require_displacement_fvg=True, fvg_entry=0.5, min_rr=1.5, kill_zone_uk=('07:00', '16:30'), setup_expiry_candles=30, mss_order_expiry_candles=48, entry_timeframe=1h, swing_strength=2, min_leg_atr=2.0, ote_entry=0.705, ote_zone=(0.62, 0.79), stop_buffer=0.5, target_mode=swing, target_r=2.0, use_daily_bias=True, use_premium_discount=True, direction=both, order_expiry_hours=120, platform=tradingview, account=raw, slippage=0.0, zero_spread_fill=0.05, driver_tags=True
+Columns: n trades, win rate, average R after costs, total R, net $ per ounce, profit factor,
+max drawdown ($/oz), t-stat (|t| > 2 = unlikely to be luck). R = the trade's own risk.
+
+1. OVERALL
+                                         n    win    avg R   total R   net $/oz     PF    max DD      t
+  All trades                            79    34%   +0.34R    +26.9R  $  +167.0   1.80  $  -45.6   +1.6
+  First half (to Feb 2022)              47    30%   +0.08R     +3.8R  $   +31.0   1.38  $  -13.8   +0.8
+  Second half                           32    41%   +0.72R    +23.1R  $  +136.0   2.08  $  -45.6   +1.4
+  Longs                                 34    24%   -0.06R     -1.9R  $   +25.7   1.21  $  -30.9   +0.3
+  Shorts                                45    42%   +0.64R    +28.8R  $  +141.3   2.68  $  -21.1   +2.2
+  8.1 trades a year, average hold 5 hours, average cost $0.16/oz, average risk $4.29/oz
+  Exits: stop 52, target 27
+ By year (a test of an idea is only fair on years you didn't look at when forming it):
+  2017                                   6    17%   -0.26R     -1.6R  $    -4.8   0.45  $   -4.8   -0.8  (too few)
+  2018                                   9    33%   -0.13R     -1.2R  $    +3.9   1.37  $   -8.6   +0.4  (too few)
+  2019                                  11    18%   -0.34R     -3.7R  $    -3.1   0.84  $   -6.6   -0.2  (too few)
+  2020                                   9    33%   +0.62R     +5.6R  $   +21.8   1.98  $  -13.8   +0.7  (too few)
+  2021                                  12    42%   +0.39R     +4.7R  $   +13.2   1.64  $   -8.9   +0.7  (too few)
+  2022                                   1     0%   -1.04R     -1.0R  $    -4.3   0.00  $    0.0    n/a  (too few)
+  2023                                  10    40%   +0.52R     +5.2R  $    +7.3   1.34  $  -10.7   +0.4  (too few)
+  2024                                   7    29%   +0.07R     +0.5R  $    -1.7   0.92  $  -16.5   -0.1  (too few)
+  2025                                   5    60%   +2.51R    +12.6R  $   +85.1   6.42  $   -9.3   +1.3  (too few)
+  2026                                   9    44%   +0.66R     +6.0R  $   +49.6   1.80  $  -25.9   +0.7  (too few)
+
+2. WHAT EXPLAINS THE RESULTS (ontology tags, whole period)
+   Read these as clues, not rules: groups under 30 trades are too small, and picking
+   the best group to trade would be tuning on the same data.
+ UK session at entry:
+  London 07:00-12:00                    56    29%   +0.20R    +11.1R  $   +33.5   1.20  $  -65.6   +0.4
+  London/NY overlap 12:00-16:30         23    48%   +0.69R    +15.8R  $  +133.5   4.19  $   -9.9   +2.2  (too few)
+ Filled within 30 min after a US release:
+  08:30 data                             4    25%   +0.04R     +0.2R  $    +2.7   1.36  $   -5.9   +0.2  (too few)
+  10:00 data                             1     0%   -1.05R     -1.1R  $    -2.4   0.00  $    0.0    n/a  (too few)
+  no                                    74    35%   +0.38R    +27.8R  $  +166.7   1.84  $  -45.6   +1.6
+ 1H fair value gap inside the OTE zone:
+  no                                    48    33%   +0.29R    +13.9R  $   +94.1   1.71  $  -24.5   +1.2
+  yes                                   31    35%   +0.42R    +13.0R  $   +72.9   1.98  $  -24.9   +1.0
+ Volatility (4H ATR vs last 100 bars):
+  high                                  11    36%   +0.41R     +4.6R  $   +23.1   2.31  $   -7.0   +0.9  (too few)
+  low                                   49    27%   +0.04R     +1.7R  $   -35.7   0.77  $  -53.7   -0.7
+  normal                                19    53%   +1.08R    +20.6R  $  +179.6   5.81  $  -11.8   +2.3  (too few)
+ US dollar over the previous 24h:
+  against the trade                      9    22%   +0.15R     +1.4R  $    +6.0   1.08  $  -42.7   +0.1  (too few)
+  n/a                                   61    33%   +0.19R    +11.9R  $   +48.8   1.43  $  -15.2   +1.1
+  with the trade                         9    56%   +1.52R    +13.7R  $  +112.2   6.91  $   -9.3   +2.1  (too few)
+
+3. HOW MUCH EACH FILTER MATTERS (same rules, same period)
+   Strict filters mean fewer trades, and fewer trades are harder to judge.
+                                         n    win    avg R   total R   net $/oz     PF    max DD      t
+  Your settings                         79    34%   +0.34R    +26.9R  $  +167.0   1.80  $  -45.6   +1.6
+  No premium/discount filter           236    29%   +0.05R    +12.1R  $  +236.5   1.28  $  -95.2   +0.9
+  No daily bias filter                 191    29%   +0.11R    +20.3R  $  +311.8   1.49  $  -91.4   +1.3
+  No filters at all                    181    26%   -0.07R    -11.9R  $  +145.8   1.24  $ -144.4   +0.7
+  MSS: no kill zone                    115    30%   +0.16R    +18.2R  $   +82.0   1.23  $  -78.6   +0.7
+  MSS: no sweep required                81    33%   +0.31R    +24.7R  $  +164.3   1.78  $  -45.6   +1.6
+  MSS: no bias, PD or kill zone        318    26%   -0.03R    -10.2R  $  +259.5   1.24  $ -177.9   +1.0
+
+4. ENTRY TIMEFRAME COMPARISON (1H legs, MSS on each timeframe)
+   Same rules and same dates for every row: 28 Jun 2018 to 18 Dec 2026, split at 23 Sep 2022.
+   History available: 15m from 03 Apr 2017, 3m from 03 Apr 2017, 1m from 28 Jun 2018
+                                         n    win    avg R   total R   net $/oz     PF    max DD      t
+  15m entries, all                      69    36%   +0.43R    +29.7R  $  +172.4   1.89  $  -45.6   +1.7
+  15m entries, first half               38    32%   +0.15R     +5.5R  $   +32.1   1.45  $  -13.8   +0.9
+  15m entries, second half              31    42%   +0.78R    +24.2R  $  +140.3   2.15  $  -45.6   +1.4
+                                     average risk $4.64/oz, average cost $0.17/oz (0.04R a trade)
+  3m entries, all                      143    25%   +0.01R     +1.8R  $   -29.5   0.92  $ -123.0   -0.3
+  3m entries, first half                82    26%   -0.06R     -5.1R  $   +16.7   1.14  $  -40.0   +0.4
+  3m entries, second half               61    25%   +0.11R     +6.9R  $   -46.2   0.82  $ -123.0   -0.5
+                                     average risk $3.26/oz, average cost $0.18/oz (0.06R a trade)
+  1m entries, all                      184    17%   -0.15R    -28.5R  $   -72.1   0.83  $ -132.6   -0.7
+  1m entries, first half               101    19%   -0.16R    -15.7R  $   -14.1   0.91  $  -38.9   -0.3
+  1m entries, second half               83    14%   -0.15R    -12.8R  $   -58.1   0.78  $ -105.3   -0.6
+                                     average risk $2.51/oz, average cost $0.19/oz (0.07R a trade)
+   Pick the timeframe on the rules you set beforehand, not on whichever row looks best:
+   with several rows, one of them looks best by luck.

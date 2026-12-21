@@ -1,0 +1,329 @@
+//@version=6
+// ICT MSS strategy, version 2: OTE zone + market structure shift.
+// The same rules as backtest.py (entry_model "mss"), so the two can be compared.
+// The leg and its OTE zone come from the 1H chart (setting "Leg timeframe"); the MSS is
+// found on the CHART's timeframe. Put it on an ICMARKETS:XAUUSD 15m, 3m or 1m chart.
+// Results appear in the Strategy Tester tab. (Leg timeframe 4H on a 1H chart = the
+// earlier version.)
+//
+// 1. Daily bias:   bullish after a daily close above the latest daily swing high,
+//                  bearish after a close below the latest daily swing low.
+//                  Dealing range = latest daily swing high and low; 50% = equilibrium.
+// 2. 1H leg:       bullish leg = 1H swing low then a higher 1H swing high (shorts mirror),
+//                  at least (min leg x 1H ATR). Longs need a bullish bias and an OTE zone
+//                  in discount (below equilibrium); shorts the opposite.
+// 3. Zone touch:   price trades into the OTE zone (62% retracement or deeper).
+// 4. Sweep:        inside the zone, price takes out the latest confirmed swing low on the
+//                  chart's timeframe.
+// 5. MSS:          a chart candle CLOSES above the swing high that formed before the sweep
+//                  low, and the move up leaves a fair value gap (displacement).
+// 6. Order:        limit at the middle of that gap (consequent encroachment), stop $0.50
+//                  below the sweep low, target the 1H leg's swing high. Skipped if under 1.5R.
+// 7. Fills:        only between 07:00 and 16:30 UK time (London + New York kill zones).
+// The setup dies if price breaks the leg's origin, runs to the high without touching the
+// zone, or after 30 leg candles. An unfilled order is cancelled after 48 chart candles, or
+// if price reaches the target or the stop first.
+// TradingView keeps a limited number of minute candles (more on higher plans, and with
+// "Deep Backtesting"), so a 1m test covers far fewer months than the Python one.
+//
+// Higher-timeframe values come from the last CLOSED daily / leg candle and swings are
+// only used once confirmed, so the backtest does not repaint.
+//
+// Differences from backtest.py you should know about:
+//  - When one candle touches both the stop and the target, the Python test always counts
+//    the stop. TradingView guesses the order from the candle's shape, which can flatter
+//    results. Turn on "Bar Magnifier" in the strategy settings if your plan has it.
+//  - TradingView uses a fixed slippage instead of IC Markets' real spread for each hour.
+strategy("ICT MSS strategy (v2)", shorttitle = "ICT MSS", overlay = true,
+     initial_capital = 10000, currency = currency.USD,
+     default_qty_type = strategy.fixed, default_qty_value = 1,
+     commission_type = strategy.commission.cash_per_contract, commission_value = 0.11,
+     slippage = 3, pyramiding = 0,
+     margin_long = 5, margin_short = 5,   // 5% margin, so small test accounts aren't rejected
+     max_bars_back = 2000)
+
+// ---------------------------------------------------------------- settings
+gHtf = "Bias and leg"
+legTf      = input.timeframe("60", "Leg timeframe (OTE zone)", group = gHtf)
+k          = input.int(2, "Daily / leg swing strength (candles each side)", minval = 1, group = gHtf)
+minLegAtr  = input.float(2.0, "Ignore legs smaller than (x leg-timeframe ATR)", minval = 0, step = 0.5, group = gHtf)
+zoneNear   = input.float(0.62, "OTE zone starts at (retracement)", minval = 0.3, maxval = 0.9, step = 0.01, group = gHtf)
+zoneFar    = input.float(0.79, "OTE zone ends at (retracement)", minval = 0.3, maxval = 0.95, step = 0.01, group = gHtf)
+useBias    = input.bool(true, "Trade with the daily bias only", group = gHtf)
+usePD      = input.bool(true, "Longs in discount, shorts in premium", group = gHtf)
+direction  = input.string("Both", "Direction", options = ["Both", "Long only", "Short only"], group = gHtf)
+
+gMss = "Market structure shift (chart timeframe)"
+ltfK         = input.int(1, "Swing strength (1 = 3-candle swing)", minval = 1, group = gMss)
+requireSweep = input.bool(true, "Require a sweep of a swing first", group = gMss)
+requireFvg   = input.bool(true, "Require a fair value gap (displacement)", group = gMss)
+fvgEntry     = input.float(0.5, "Entry inside the gap (0.5 = middle)", minval = 0, maxval = 1, step = 0.05, group = gMss)
+
+gTrade = "Trade"
+stopBuffer   = input.float(0.5, "Stop buffer beyond the sweep ($)", minval = 0, step = 0.1, group = gTrade)
+targetMode   = input.string("Swing", "Target", options = ["Swing", "Fixed R"], group = gTrade)
+targetR      = input.float(2.0, "Fixed R target (if Target = Fixed R)", minval = 0.5, step = 0.25, group = gTrade)
+minRR        = input.float(1.5, "Skip trades with a reward:risk below", minval = 0, step = 0.25, group = gTrade)
+useKZ        = input.bool(true, "Fill orders only in the kill zone", group = gTrade)
+kzSess       = input.session("0700-1630", "Kill zone (UK time)", group = gTrade)
+setupExpiryC = input.int(30, "Drop a setup after (leg candles)", minval = 1, group = gTrade)
+orderExpiryC = input.int(48, "Cancel an unfilled order after (chart candles)", minval = 1, group = gTrade)
+
+gShow = "Display"
+showZones = input.bool(true, "Show OTE zone, entry, stop and target", group = gShow)
+showKZ    = input.bool(false, "Shade the kill zone", group = gShow)
+
+if barstate.isfirst and timeframe.in_seconds() >= timeframe.in_seconds(legTf)
+    runtime.error("Use a chart timeframe LOWER than the leg timeframe (e.g. 15m, 3m or 1m with 1H legs).")
+setupExpiryMs = setupExpiryC * timeframe.in_seconds(legTf) * 1000
+orderExpiryMs = orderExpiryC * timeframe.in_seconds() * 1000
+
+// ---------------------------------------------------------------- kill zone (UK time, DST handled)
+kzStartMin = int(str.tonumber(str.substring(kzSess, 0, 2))) * 60 + int(str.tonumber(str.substring(kzSess, 2, 4)))
+kzEndMin   = int(str.tonumber(str.substring(kzSess, 5, 7))) * 60 + int(str.tonumber(str.substring(kzSess, 7, 9)))
+inKZ(t) =>
+    m = hour(t, "Europe/London") * 60 + minute(t, "Europe/London")
+    m >= kzStartMin and m < kzEndMin
+
+// ---------------------------------------------------------------- daily bias + dealing range
+dailyState() =>
+    ph = ta.pivothigh(high, k, k)
+    pl = ta.pivotlow(low, k, k)
+    var float sh = na
+    var float sl = na
+    var int bias = 0
+    if not na(ph)
+        sh := ph
+    if not na(pl)
+        sl := pl
+    if not na(sh) and close > sh
+        bias := 1
+    else if not na(sl) and close < sl
+        bias := -1
+    eq = na(sh) or na(sl) ? na : (sh + sl) / 2
+    [bias[1], eq[1]]
+
+// ---------------------------------------------------------------- impulse legs (leg timeframe)
+legState() =>
+    ph = ta.pivothigh(high, k, k)
+    pl = ta.pivotlow(low, k, k)
+    a = ta.atr(14)
+    var float lastHigh = na
+    var int lastHighBar = na
+    var float lastLow = na
+    var int lastLowBar = na
+    var int legId = 0
+    var int legDir = 0
+    var float legOrigin = na
+    var float legExtreme = na
+    pivotBar = bar_index - k
+    pivotAtr = a[k]
+    if not na(ph)
+        if not na(lastLow) and lastLowBar < pivotBar and lastLow < ph and ph - lastLow >= minLegAtr * pivotAtr
+            legId += 1
+            legDir := 1
+            legOrigin := lastLow
+            legExtreme := ph
+        lastHigh := ph
+        lastHighBar := pivotBar
+    if not na(pl)
+        if not na(lastHigh) and lastHighBar < pivotBar and lastHigh > pl and lastHigh - pl >= minLegAtr * pivotAtr
+            legId += 1
+            legDir := -1
+            legOrigin := lastHigh
+            legExtreme := pl
+        lastLow := pl
+        lastLowBar := pivotBar
+    [legId[1], legDir[1], legOrigin[1], legExtreme[1]]
+
+[dBias, dEq] = request.security(syminfo.tickerid, "D", dailyState(), lookahead = barmerge.lookahead_on)
+[legId, legDir, legOrigin, legExtreme] = request.security(syminfo.tickerid, legTf, legState(), lookahead = barmerge.lookahead_on)
+
+// ---------------------------------------------------------------- confirmed swings (chart timeframe)
+// A swing high is higher than the k candles before it and at least as high as the k after.
+// It becomes known when the k-th candle after it closes.
+swHigh = high[ltfK] > ta.highest(high, ltfK)[ltfK + 1] and high[ltfK] >= ta.highest(high, ltfK)
+swLow  = low[ltfK] < ta.lowest(low, ltfK)[ltfK + 1] and low[ltfK] <= ta.lowest(low, ltfK)
+var swHiBar = array.new<int>()
+var swHiPx  = array.new<float>()
+var swLoBar = array.new<int>()
+var swLoPx  = array.new<float>()
+
+// ---------------------------------------------------------------- state
+var int   sDir = 0          // setup direction, 0 = no setup
+var float sOrigin = na
+var float sExtreme = na
+var float sZoneEdge = na    // 62% level: first touch of the OTE zone
+var float sZoneFar = na     // 79% level (drawn only)
+var int   sStart = na
+var bool  sTouched = false
+var bool  sSwept = false
+var float sPivot = na       // lowest low since the touch (longs)
+var int   sPivotBar = na
+
+var bool  pActive = false   // a limit order is waiting
+var float pEntry = na
+var float pStop = na
+var float pTarget = na
+var int   pDir = 0
+var int   pPlacedBar = na
+var int   pPlacedTime = na
+
+bool sweepNow = false
+bool mssNow = false
+
+nFills = strategy.opentrades + strategy.closedtrades
+filledNow = nFills > nz(nFills[1])
+inTrade = strategy.position_size != 0
+
+// 1. The order filled on this candle: the setup is used up
+if pActive and filledNow
+    pActive := false
+    sDir := 0
+
+// 2. Unfilled order: cancel if price reached the target or the stop first, or it expired
+if pActive and not filledNow and bar_index > pPlacedBar
+    hitTarget = pDir == 1 ? high >= pTarget : low <= pTarget
+    hitStop = pDir == 1 ? low <= pStop : high >= pStop
+    expired = time - pPlacedTime >= orderExpiryMs
+    if hitTarget or hitStop or expired
+        strategy.cancel("MSS")
+        pActive := false
+        sDir := 0
+
+// 3. A new leg starts a setup (ignored while a trade is open)
+newLeg = legId != legId[1] and not na(legId[1])
+if newLeg and strategy.position_size[1] == 0 and not filledNow and legDir != 0 and not na(legOrigin)
+    size = math.abs(legExtreme - legOrigin)
+    mid = legExtreme - legDir * (zoneNear + zoneFar) / 2 * size
+    dirOk = direction == "Both" or (direction == "Long only" and legDir == 1) or (direction == "Short only" and legDir == -1)
+    biasOk = not useBias or dBias == legDir
+    pdOk = not usePD or (not na(dEq) and (legDir == 1 ? mid < dEq : mid > dEq))
+    if size > 0 and dirOk and biasOk and pdOk
+        if pActive
+            strategy.cancel("MSS")
+            pActive := false
+        sDir := legDir
+        sOrigin := legOrigin
+        sExtreme := legExtreme
+        sZoneEdge := legExtreme - legDir * zoneNear * size
+        sZoneFar := legExtreme - legDir * zoneFar * size
+        sStart := time
+        sTouched := false
+        sSwept := false
+        sPivot := na
+        sPivotBar := na
+
+// 4. Setup progress at this candle's close
+if sDir != 0 and not pActive and not inTrade
+    d = sDir
+    originBroken = d == 1 ? low <= sOrigin - stopBuffer : high >= sOrigin + stopBuffer
+    ranAway = not sTouched and (d == 1 ? high >= sExtreme : low <= sExtreme)
+    tooOld = time - sStart >= setupExpiryMs
+    if originBroken or ranAway or tooOld
+        sDir := 0
+    else
+        if not sTouched and (d == 1 ? low <= sZoneEdge : high >= sZoneEdge)
+            sTouched := true
+        if sTouched
+            ext = d == 1 ? low : high
+            better = na(sPivot) or (d == 1 ? ext < sPivot : ext > sPivot)
+            if better
+                // A new low inside the zone: did it take out the latest swing low?
+                n = d == 1 ? array.size(swLoPx) : array.size(swHiPx)
+                if n > 0
+                    lastSwing = d == 1 ? array.get(swLoPx, n - 1) : array.get(swHiPx, n - 1)
+                    if (d == 1 ? ext < lastSwing : ext > lastSwing) and not sSwept
+                        sweepNow := true
+                    if d == 1 ? ext < lastSwing : ext > lastSwing
+                        sSwept := true
+                sPivot := ext
+                sPivotBar := bar_index
+
+// 5. Swings confirmed by this close become usable now
+if swHigh
+    array.push(swHiBar, bar_index - ltfK)
+    array.push(swHiPx, high[ltfK])
+if swLow
+    array.push(swLoBar, bar_index - ltfK)
+    array.push(swLoPx, low[ltfK])
+if array.size(swHiBar) > 400
+    array.shift(swHiBar)
+    array.shift(swHiPx)
+if array.size(swLoBar) > 400
+    array.shift(swLoBar)
+    array.shift(swLoPx)
+
+// 6. Market structure shift: close beyond the swing that formed before the sweep
+if sDir != 0 and not pActive and not inTrade and sTouched and not na(sPivotBar)
+    d = sDir
+    if bar_index > sPivotBar and (sSwept or not requireSweep)
+        refBars = d == 1 ? swHiBar : swLoBar
+        refPxs = d == 1 ? swHiPx : swLoPx
+        float refLevel = na
+        if array.size(refBars) > 0
+            for i = array.size(refBars) - 1 to 0
+                if array.get(refBars, i) < sPivotBar
+                    refLevel := array.get(refPxs, i)
+                    break
+        if not na(refLevel) and (d == 1 ? close > refLevel : close < refLevel)
+            // newest fair value gap in the move away from the sweep
+            float gLo = na
+            float gHi = na
+            maxOff = math.min(bar_index - (sPivotBar + 2), 1990)
+            if maxOff >= 0
+                for o = 0 to maxOff
+                    if d == 1 and low[o] > high[o + 2]
+                        gLo := high[o + 2]
+                        gHi := low[o]
+                        break
+                    if d == -1 and high[o] < low[o + 2]
+                        gLo := high[o]
+                        gHi := low[o + 2]
+                        break
+            hasGap = not na(gLo)
+            if hasGap or not requireFvg
+                entry = hasGap ? (d == 1 ? gLo + fvgEntry * (gHi - gLo) : gHi - fvgEntry * (gHi - gLo)) : refLevel
+                stop = sPivot - d * stopBuffer
+                target = targetMode == "Swing" ? sExtreme : entry + d * targetR * math.abs(entry - stop)
+                risk = math.abs(entry - stop)
+                if risk > 0 and d * (entry - stop) > 0 and d * (target - entry) / risk >= minRR
+                    pActive := true
+                    pEntry := entry
+                    pStop := stop
+                    pTarget := target
+                    pDir := d
+                    pPlacedBar := bar_index
+                    pPlacedTime := time
+                    mssNow := true
+                else
+                    sDir := 0     // the shift happened but the trade isn't worth taking
+            // a break with no gap: keep waiting for one
+
+// 7. Orders: the limit is only live on candles inside the kill zone
+if pActive and not inTrade
+    if not useKZ or inKZ(time_close)
+        strategy.entry("MSS", pDir == 1 ? strategy.long : strategy.short, limit = pEntry)
+        strategy.exit("MSS exit", "MSS", stop = pStop, limit = pTarget)
+    else
+        strategy.cancel("MSS")
+
+// ---------------------------------------------------------------- drawing
+zoneOn = showZones and sDir != 0 and not pActive and not inTrade
+pz1 = plot(zoneOn ? sZoneEdge : na, "OTE zone 62%", color = color.new(#257de0, 30), style = plot.style_linebr)
+pz2 = plot(zoneOn ? sZoneFar : na, "OTE zone 79%", color = color.new(#257de0, 30), style = plot.style_linebr)
+fill(pz1, pz2, color = color.new(#257de0, 88), title = "OTE zone")
+
+levelsOn = showZones and (pActive or inTrade)
+plot(levelsOn ? pEntry : na, "Entry (gap middle)", color = color.new(#257de0, 0), linewidth = 2, style = plot.style_linebr)
+plot(levelsOn ? pStop : na, "Stop", color = color.new(#A32D2D, 0), style = plot.style_linebr)
+plot(levelsOn ? pTarget : na, "Target", color = color.new(#3B6D11, 0), style = plot.style_linebr)
+
+plotshape(sweepNow and sDir == 1, "Sweep (long setup)", shape.xcross, location.belowbar, color.new(#BA7517, 0), size = size.tiny)
+plotshape(sweepNow and sDir == -1, "Sweep (short setup)", shape.xcross, location.abovebar, color.new(#BA7517, 0), size = size.tiny)
+plotshape(mssNow and pDir == 1, "MSS up", shape.labelup, location.belowbar, color.new(#3B6D11, 0), text = "MSS", textcolor = color.white, size = size.tiny)
+plotshape(mssNow and pDir == -1, "MSS down", shape.labeldown, location.abovebar, color.new(#A32D2D, 0), text = "MSS", textcolor = color.white, size = size.tiny)
+
+plot(dEq, "Daily equilibrium (50%)", color = color.new(#878787, 40), style = plot.style_stepline)
+bgcolor(dBias == 1 ? color.new(#3B6D11, 95) : dBias == -1 ? color.new(#A32D2D, 95) : na, title = "Daily bias")
+bgcolor(showKZ and inKZ(time) ? color.new(#878787, 92) : na, title = "Kill zone")

@@ -1,0 +1,8 @@
+pyyaml
+networkx
+pyvis
+pandas
+requests
+yfinance
+matplotlib
+MetaTrader5

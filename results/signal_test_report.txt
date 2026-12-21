@@ -1,0 +1,40 @@
+
+Data: 29 Jul 2024 to 18 Dec 2026, 13793 hourly bars, drivers: US dollar, US 10y yield, US 2y yield (Fed), S&P 500, Oil, VIX, Bitcoin
+First half (in-sample):      29 Jul 2024 to 07 Oct 2025
+Second half (out-of-sample): 07 Oct 2025 to 18 Dec 2026
+Cost per trade: $0.60/oz.  n = signals, win = win rate, avg = $ move in the signal's favour, net = after costs, t = |t| > 2 unlikely to be luck
+
+1. YOUR TRADINGVIEW SETTINGS (corr 100, move 12, level 0.5, look-ahead 4 bars)
+ First half:
+                                         n     win       avg       net      t
+  Bullish signals (follow)               1      0%  $  -1.40  $  -2.00    n/a  (too few)
+  Bearish signals (follow)               4     50%  $  -4.25  $  -4.85   -0.4  (too few)
+  All signals, follow                    5     40%  $  -3.68  $  -4.28   -0.4  (too few)
+  All signals, fade (snap-back)          5     60%  $  +3.68  $  +3.08   +0.3  (too few)
+  Baseline: always long               1723     56%  $  +0.92  $  +0.32   +1.0
+ Second half:
+                                         n     win       avg       net      t
+  Bullish signals (follow)              19     47%  $  -3.72  $  -4.32   -0.6  (too few)
+  Bearish signals (follow)              21     43%  $  -6.76  $  -7.36   -0.9  (too few)
+  All signals, follow                   40     45%  $  -5.31  $  -5.91   -1.1
+  All signals, fade (snap-back)         40     55%  $  +5.31  $  +4.71   +0.8
+  Baseline: always long               1724     49%  $  -0.19  $  -0.79   -1.0
+
+2. SEARCHING 216 SETTINGS ON THE FIRST HALF ONLY...
+  Top 5 of 48 settings with 30+ signals (first half):
+  corr 50, move 24, lvl 0.3, h 8, fade   117     69%  $  +5.78  $  +5.18   +3.2
+  corr 100, move 24, lvl 0.3, h 8, fade    33     73%  $  +6.47  $  +5.87   +2.8
+  corr 50, move 4, lvl 0.3, h 8, fade   106     63%  $  +4.36  $  +3.76   +2.1
+  corr 100, move 12, lvl 0.3, h 8, fade    33     67%  $  +5.95  $  +5.35   +2.1
+  corr 50, move 12, lvl 0.3, h 8, fade    87     69%  $  +3.51  $  +2.91   +1.8
+  4 of 48 settings had t > 2 on the first half. With this many tries,
+  roughly 1 would look that good by pure luck.
+
+3. OUT-OF-SAMPLE TEST: the single best first-half setting, run once on the second half
+                                         n     win       avg       net      t
+  First half (chosen here)             117     69%  $  +5.78  $  +5.18   +3.2
+  Second half (never seen)             204     54%  $  -0.89  $  -1.49   -0.4
+  Baseline: always long, 2nd half      862     50%  $  -0.38  $  -0.98   -0.6
+  Setting: corr 50, move 24, lvl 0.3, h 8, fade
+
+VERDICT: FAILED: it lost money on unseen data, so the first-half result was most likely luck.

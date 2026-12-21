@@ -1,0 +1,560 @@
+# Gold price ontology, version 0.3 (19 Dec 2026)
+#
+# Four layers:
+#   SIGNAL LAYER    (asset, drivers, relationships): the forces that move the gold
+#                   price. Each has a data series where one exists, and
+#                   measure_drivers.py tests every measurable link against real data.
+#   KNOWLEDGE LAYER (knowledge): how gold is mined, from companies down to the
+#                   materials their equipment is made of. Context for the AI news
+#                   reader. Its effect on the gold PRICE is small: mines add only
+#                   ~1.7% a year to the ~220,000t of gold that already exists.
+#   INTRADAY LAYER  (intraday): the live subset of drivers on TradingView, the UK
+#                   trading sessions, and the fixed US data release times.
+#   EXECUTION LAYER (execution): what turning a signal into a trade costs at
+#                   IC Markets, measured from the broker's own data.
+#
+# FINDINGS (findings, at the end): what testing showed, so the ontology records
+# evidence as well as claims. Each driver's weekly results are also stored on it.
+#
+# Edit freely: the scripts redraw / re-measure whatever is in here.
+
+# ===============================================================
+# Schema
+# ===============================================================
+schema:
+  classes:
+    Asset: The thing being explained (gold, or gold mining stocks).
+    Driver: A force that pushes the gold price up or down.
+    Indicator: A data series that measures a driver.
+    Event: Something that happens and affects a driver (from news).
+    Source: Where an event was reported.
+  relationships:
+    influences: Driver -> Asset or Driver -> Driver, with a sign (+ or -)
+    measured_by: Driver -> Indicator
+    affects: Event -> Driver
+    reported_by: Event -> Source
+
+categories:
+  macro: Macro and rates
+  demand: Demand
+  risk: Risk and sentiment
+  market: Market structure
+  environment: Environment and supply
+
+# Indicator sources:
+#   FRED      free, downloaded automatically (fred.stlouisfed.org)
+#   yfinance  free, downloaded automatically (Yahoo Finance)
+#   derived   calculated from other data inside measure_drivers.py
+#   anything else (World Gold Council, CFTC, news...) is entered by hand or
+#   comes from the AI news layer later, so it is not measured yet.
+
+# ===============================================================
+# SIGNAL LAYER
+# ===============================================================
+asset:
+  id: gold_price
+  label: Gold price
+  indicator: {name: Gold futures, source: yfinance, code: "GC=F"}
+
+drivers:
+  # ---------------- macro and rates
+  - id: real_yields
+    label: Real yields
+    category: macro
+    mechanism: Gold pays no interest, so higher real bond returns raise the cost of holding it.
+    indicator: {name: US 10-year TIPS yield, source: FRED, code: DFII10}
+    evidence: {weekly_corr_2010_2026: -0.35, weekly_corr_2010_2021: -0.44, weekly_corr_2022_on: -0.22, verdict: "confirmed, weaker since 2022", tested: 2026-12-19}
+
+  - id: us_dollar
+    label: US dollar
+    category: macro
+    mechanism: Gold is priced in dollars, so a stronger dollar makes it pricier abroad.
+    indicator: {name: US dollar index, source: yfinance, code: "DX-Y.NYB"}
+    evidence: {weekly_corr_2010_2026: -0.43, weekly_corr_2010_2021: -0.47, weekly_corr_2022_on: -0.36, verdict: "confirmed", tested: 2026-12-19}
+
+  - id: inflation_expectations
+    label: Inflation expectations
+    category: macro
+    mechanism: Gold is bought as a store of value when money is expected to lose value.
+    indicator: {name: 10-year breakeven inflation, source: FRED, code: T10YIE}
+    evidence: {weekly_corr_2010_2026: +0.13, weekly_corr_2010_2021: +0.20, weekly_corr_2022_on: +0.00, verdict: "confirmed before 2022, no link since", tested: 2026-12-19}
+
+  - id: fed_policy
+    label: Fed policy
+    category: macro
+    mechanism: Rate cuts tend to lower real yields and weaken the dollar.
+    indicator: {name: US 2-year Treasury yield, source: FRED, code: DGS2}
+    evidence: {weekly_corr_2010_2026: -0.23, weekly_corr_2010_2021: -0.26, weekly_corr_2022_on: -0.22, verdict: "confirmed (indirect)", tested: 2026-12-19}
+    # The 2-year yield moves daily with expected Fed policy; the fed funds rate
+    # only changes on meeting days, after markets have already priced it in.
+
+  - id: fiscal_worries
+    label: US fiscal worries
+    category: macro
+    mechanism: Worries about US debt and deficits push investors towards assets no government can print.
+    indicator: {name: 10-year term premium (Kim-Wright), source: FRED, code: THREEFYTP10}
+    evidence: {weekly_corr_2010_2026: -0.24, weekly_corr_2010_2021: -0.29, weekly_corr_2022_on: -0.17, verdict: "contradicted: moves against gold", tested: 2026-12-19}
+    # Ambiguous: a higher term premium also lifts yields, which is bad for gold.
+
+  # ---------------- demand
+  - id: central_bank_buying
+    label: Central bank buying
+    category: demand
+    mechanism: Central banks diversify reserves away from the dollar.
+    indicator: {name: Central bank net purchases, source: World Gold Council, code: manual_quarterly}
+
+  - id: pboc_buying
+    label: PBoC (China) buying
+    category: demand
+    mechanism: China's central bank is one of the largest and most watched official buyers.
+    indicator: {name: PBoC reported gold reserves, source: PBoC, code: manual_monthly}
+
+  - id: shanghai_premium
+    label: Shanghai gold premium
+    category: demand
+    mechanism: Shanghai price minus London price; a high premium signals strong Chinese demand.
+    indicator: {name: Shanghai premium over London, source: World Gold Council, code: manual_daily}
+
+  - id: etf_flows
+    label: Gold ETF flows
+    category: demand
+    mechanism: The clearest view of Western investor demand.
+    indicator: {name: Gold ETF holdings, source: World Gold Council, code: manual_monthly}
+
+  - id: jewellery_demand
+    label: Jewellery demand
+    category: demand
+    mechanism: Large in volume (India, China) but price-sensitive, so a weak price driver.
+    indicator: {name: Jewellery demand, source: World Gold Council, code: manual_quarterly}
+
+  - id: festive_season
+    label: Festive and wedding season
+    category: demand
+    mechanism: Diwali, Dhanteras and weddings lift Indian demand; the effect on price is weak.
+    indicator: {name: Indian price premium/discount, source: World Gold Council, code: manual_monthly}
+
+  - id: india_import_duty
+    label: India import duty
+    category: demand
+    mechanism: A duty cut makes gold cheaper in India and lifts demand (e.g. the 2024 cut).
+    indicator: {name: Import duty changes, source: news, code: event}
+
+  # ---------------- risk and sentiment
+  - id: geopolitical_risk
+    label: Geopolitical risk
+    category: risk
+    mechanism: Safe-haven buying during wars and crises.
+    indicator: {name: Geopolitical Risk Index, source: Caldara and Iacoviello, code: GPR}
+
+  - id: sanctions
+    label: Sanctions and de-dollarisation
+    category: risk
+    mechanism: Frozen dollar reserves (e.g. Russia, 2022) push countries towards gold.
+    indicator: {name: Sanctions events, source: news, code: event}
+
+  - id: recession_fears
+    label: Recession fears
+    category: risk
+    mechanism: Investors hedge and markets expect rate cuts.
+    indicator: {name: 10-year minus 2-year yield spread, source: FRED, code: T10Y2Y, inverted: true}
+    evidence: {weekly_corr_2010_2026: +0.07, weekly_corr_2010_2021: +0.16, weekly_corr_2022_on: -0.08, verdict: "no real link", tested: 2026-12-19}
+    # inverted: the spread FALLS (or turns negative) as recession fears RISE
+
+  - id: equity_stress
+    label: Stock market stress
+    category: risk
+    mechanism: When stocks are falling and fear is high, some money moves into gold.
+    indicator: {name: VIX volatility index, source: FRED, code: VIXCLS}
+    evidence: {weekly_corr_2010_2026: -0.08, weekly_corr_2010_2021: -0.06, weekly_corr_2022_on: -0.12, verdict: "no real link", tested: 2026-12-19}
+
+  - id: policy_uncertainty
+    label: Policy uncertainty
+    category: risk
+    mechanism: Uncertainty about economic policy (tariffs, budgets, elections) raises hedging demand.
+    indicator: {name: US Economic Policy Uncertainty Index, source: FRED, code: USEPUINDXD}
+
+  # ---------------- market structure
+  - id: futures_positioning
+    label: Futures positioning
+    category: market
+    mechanism: Crowded speculative longs raise the risk of a pullback.
+    indicator: {name: Commitments of Traders, source: CFTC, code: manual_weekly}
+
+  - id: gold_momentum
+    label: Momentum (12-week trend)
+    category: market
+    mechanism: Trend-following funds buy what has been rising, so past gains can carry on.
+    indicator: {name: Gold's 12-week return up to last week, source: derived, code: gold_momentum_12w}
+    evidence: {weekly_corr_2010_2026: -0.01, weekly_corr_2010_2021: -0.03, weekly_corr_2022_on: +0.00, verdict: "no link: last week's trend does not predict this week", tested: 2026-12-19}
+    # A genuine prediction test: last week's 12-week trend vs THIS week's return.
+
+  - id: gold_volatility
+    label: Gold volatility
+    category: market
+    mechanism: Unlike stocks, gold volatility tends to rise when gold rallies.
+    indicator: {name: CBOE Gold Volatility Index (GVZ), source: FRED, code: GVZCLS}
+
+  - id: comex_inventories
+    label: COMEX inventories
+    category: market
+    mechanism: Gold moving into New York vaults (e.g. tariff scares) tightens supply elsewhere.
+    indicator: {name: COMEX registered and eligible stocks, source: CME, code: manual_daily}
+
+  - id: bitcoin
+    label: Bitcoin
+    category: market
+    mechanism: A rival 'hard asset' for some investors; the direction of the link is disputed.
+    indicator: {name: Bitcoin price, source: yfinance, code: BTC-USD}
+    evidence: {weekly_corr_2010_2026: +0.08, weekly_corr_2010_2021: +0.07, weekly_corr_2022_on: +0.12, verdict: "no real link", tested: 2026-12-19}
+
+  # ---------------- environment and supply
+  - id: energy_costs
+    label: Energy costs
+    category: environment
+    mechanism: Diesel and electricity are among the biggest mining expenses.
+    indicator: {name: Crude oil futures, source: yfinance, code: "CL=F"}
+    evidence: {weekly_corr_2010_2026: +0.10, weekly_corr_2010_2021: +0.12, weekly_corr_2022_on: +0.07, verdict: "weak (indirect)", tested: 2026-12-19}
+
+  - id: mining_cost
+    label: Mining cost (AISC)
+    category: environment
+    mechanism: All-in sustaining cost acts as a soft long-run floor under the price.
+    indicator: {name: Industry average AISC, source: Company reports, code: manual_quarterly}
+
+# Edges: sign + means "up pushes target up", - means "up pushes target down".
+# strength (0-1) is a GUESS until measure_drivers.py measures it.
+relationships:
+  # macro
+  - {from: real_yields, to: gold_price, type: influences, sign: "-", strength: 0.7, note: "Historically strongest link; weakened after 2022"}
+  - {from: us_dollar, to: gold_price, type: influences, sign: "-", strength: 0.6}
+  - {from: inflation_expectations, to: gold_price, type: influences, sign: "+", strength: 0.4}
+  - {from: inflation_expectations, to: real_yields, type: influences, sign: "-", strength: 0.5, note: "Real yield = nominal yield - inflation expectations"}
+  - {from: fed_policy, to: real_yields, type: influences, sign: "+", strength: 0.6, note: "Higher expected policy rate, higher real yields"}
+  - {from: fed_policy, to: us_dollar, type: influences, sign: "+", strength: 0.5}
+  - {from: fiscal_worries, to: gold_price, type: influences, sign: "+", strength: 0.3, note: "Ambiguous: also lifts yields. Tested: weekly corr -0.24, so the yield effect dominates; the + claim is CONTRADICTED"}
+  # demand
+  - {from: central_bank_buying, to: gold_price, type: influences, sign: "+", strength: 0.6}
+  - {from: pboc_buying, to: central_bank_buying, type: influences, sign: "+", strength: 0.6}
+  - {from: shanghai_premium, to: gold_price, type: influences, sign: "+", strength: 0.3}
+  - {from: etf_flows, to: gold_price, type: influences, sign: "+", strength: 0.5}
+  - {from: jewellery_demand, to: gold_price, type: influences, sign: "+", strength: 0.2}
+  - {from: festive_season, to: jewellery_demand, type: influences, sign: "+", strength: 0.6}
+  - {from: india_import_duty, to: jewellery_demand, type: influences, sign: "-", strength: 0.4}
+  # risk
+  - {from: geopolitical_risk, to: gold_price, type: influences, sign: "+", strength: 0.4}
+  - {from: geopolitical_risk, to: central_bank_buying, type: influences, sign: "+", strength: 0.4}
+  - {from: sanctions, to: central_bank_buying, type: influences, sign: "+", strength: 0.5, note: "e.g. frozen Russian reserves in 2022"}
+  - {from: recession_fears, to: gold_price, type: influences, sign: "+", strength: 0.3}
+  - {from: recession_fears, to: fed_policy, type: influences, sign: "-", strength: 0.5, note: "Recession fears bring rate cuts"}
+  - {from: equity_stress, to: gold_price, type: influences, sign: "+", strength: 0.3}
+  - {from: policy_uncertainty, to: gold_price, type: influences, sign: "+", strength: 0.3}
+  # market structure
+  - {from: futures_positioning, to: gold_price, type: influences, sign: "-", strength: 0.3, note: "Extreme longs tend to reverse"}
+  - {from: gold_momentum, to: gold_price, type: influences, sign: "+", strength: 0.2}
+  - {from: gold_volatility, to: gold_price, type: influences, sign: "+", strength: 0.3}
+  - {from: comex_inventories, to: gold_price, type: influences, sign: "+", strength: 0.2}
+  - {from: bitcoin, to: gold_price, type: influences, sign: "-", strength: 0.1, note: "Disputed: competitor or fellow hedge? Tested: weekly corr +0.08, no real link"}
+  # environment and supply
+  - {from: energy_costs, to: mining_cost, type: influences, sign: "+", strength: 0.6}
+  - {from: mining_cost, to: gold_price, type: influences, sign: "+", strength: 0.2, note: "Long-run floor only"}
+
+# ===============================================================
+# KNOWLEDGE LAYER: the mining supply chain
+# ===============================================================
+# Nodes can link to signal-layer nodes by id (gold_price, mining_cost, energy_costs).
+knowledge:
+  classes:
+    Asset: Something that can be traded
+    MiningCompany: A type of gold producer
+    CompanyFactor: Finance and operations of a mining company
+    MineType: A way of getting gold out of the ground
+    Process: A step from rock to gold bar
+    Equipment: Machinery used in mining and processing
+    Input: Something a mine consumes
+    Material: What equipment and inputs are made from
+    Risk: Something that can disrupt supply or raise costs
+    Output: What the industry produces
+
+  relationship_types:
+    produces: makes or supplies
+    listed_in: is part of a traded index
+    affects: changes the level of
+    uses: needs this to operate
+    consumes: uses up as it runs
+    made_from: is manufactured from
+    next_step: is followed by
+    cost_of: is a cost in
+    part_of: is a component of
+    risk_to: can disrupt
+
+  nodes:
+    # assets and outputs
+    - {id: gold_miner_equities, label: "Gold mining stocks (GDX, GDXJ)", class: Asset, description: "Miners' profits move more than the gold price (operating leverage), so their shares amplify gold's moves."}
+    - {id: mine_supply, label: Mine production, class: Output, description: "About 3,700t a year, roughly 1.7% of all gold above ground."}
+    - {id: recycled_gold, label: Recycled gold, class: Output, description: "Old jewellery and scrap; rises when prices are high."}
+
+    # company tiers
+    - {id: miners_major, label: Major producers, class: MiningCompany, description: "Large listed companies running many big mines worldwide."}
+    - {id: miners_midtier, label: Mid-tier producers, class: MiningCompany, description: "One to a few producing mines; sensitive to the gold price and financing."}
+    - {id: miners_junior, label: Junior explorers, class: MiningCompany, description: "Explore and develop new deposits; usually no revenue, depend on raising money."}
+    - {id: miners_artisanal, label: Artisanal and small-scale miners, class: MiningCompany, description: "Individuals and small groups, often informal; a meaningful share of world supply."}
+
+    # company factors
+    - {id: capital_access, label: Access to capital, class: CompanyFactor, description: "Equity, debt and streaming deals that fund mines and exploration."}
+    - {id: exploration_spending, label: Exploration spending, class: CompanyFactor, description: "Money spent finding new deposits; rises with the gold price, with a lag."}
+    - {id: reserves_grade, label: Reserves and ore grade, class: CompanyFactor, description: "How much gold is left and how many grams per tonne of rock; falling grades raise costs."}
+    - {id: production_guidance, label: Production guidance, class: CompanyFactor, description: "Each company's forecast of next year's output and costs."}
+
+    # mine types
+    - {id: open_pit, label: Open-pit mining, class: MineType, description: "A huge terraced hole for large, low-grade deposits near the surface."}
+    - {id: underground, label: Underground mining, class: MineType, description: "Shafts and tunnels to reach deeper, richer veins (up to ~4km deep in South Africa)."}
+    - {id: placer, label: Placer mining, class: MineType, description: "Washing gold out of river gravels; common in artisanal mining."}
+
+    # processes, in order
+    - {id: exploration_drilling, label: Exploration drilling, class: Process, description: "Core samples map the deposit."}
+    - {id: blasting, label: Drilling and blasting, class: Process, description: "Explosives break the rock."}
+    - {id: haulage, label: Loading and haulage, class: Process, description: "Ore is loaded and carried to the plant."}
+    - {id: crushing, label: Crushing, class: Process, description: "Rock is broken into gravel."}
+    - {id: grinding, label: Grinding, class: Process, description: "Mills turn ore into fine powder; very energy-hungry."}
+    - {id: leaching, label: Cyanide leaching (heap or CIL), class: Process, description: "Cyanide dissolves the gold; activated carbon recovers it."}
+    - {id: smelting, label: Smelting, class: Process, description: "Produces dore bars, roughly 80-90% gold."}
+    - {id: refining, label: Refining, class: Process, description: "Specialist refineries bring it to 99.5-99.99% purity."}
+
+    # equipment
+    - {id: drill_rigs, label: Drill rigs, class: Equipment, description: "Bore blast holes and exploration cores."}
+    - {id: haul_trucks, label: Haul trucks, class: Equipment, description: "Giant trucks, some carrying over 300 tonnes."}
+    - {id: excavators, label: Excavators and shovels, class: Equipment, description: "Load broken rock into trucks."}
+    - {id: lhd_loaders, label: Underground loaders (LHD), class: Equipment, description: "Load-haul-dump machines for tunnels."}
+    - {id: crushers, label: Crushers, class: Equipment, description: "Jaw and cone crushers."}
+    - {id: grinding_mills, label: Grinding mills (SAG and ball), class: Equipment, description: "Rotating drums filled with steel balls."}
+
+    # inputs
+    - {id: diesel, label: Diesel, class: Input, description: "Fuel for trucks, excavators and drills."}
+    - {id: electricity, label: Electricity, class: Input, description: "Powers crushers, mills and pumps."}
+    - {id: cyanide, label: Cyanide, class: Input, description: "Dissolves gold out of ore."}
+    - {id: explosives, label: Explosives, class: Input, description: "Mostly ammonium-nitrate based."}
+    - {id: grinding_media, label: Grinding media (steel balls), class: Input, description: "Worn away inside the mills."}
+    - {id: tyres, label: Haul truck tyres, class: Input, description: "Huge, expensive and sometimes in short supply."}
+    - {id: water, label: Water, class: Input, description: "Processing uses huge volumes; scarce in Chile, Australia and South Africa."}
+    - {id: labour, label: Labour, class: Input, description: "Skilled workforce; wages are a major cost."}
+
+    # materials
+    - {id: steel, label: Steel, class: Material, description: "Trucks, mills, grinding balls."}
+    - {id: rubber, label: Rubber, class: Material, description: "Tyres and conveyor belts."}
+    - {id: natural_gas, label: Natural gas, class: Material, description: "Feedstock for ammonia and cyanide."}
+    - {id: ammonia, label: Ammonia, class: Material, description: "Turned into ammonium nitrate explosives."}
+
+    # risks
+    - {id: jurisdiction_risk, label: Country (jurisdiction) risk, class: Risk, description: "Tax rises, nationalisation and instability in mining countries."}
+    - {id: labour_strikes, label: Labour strikes, class: Risk, description: "Can halt production for weeks."}
+    - {id: permitting, label: Permitting delays, class: Risk, description: "Slower approvals mean fewer new mines over time."}
+    - {id: tailings_failures, label: Tailings dam failures, class: Risk, description: "Collapses of waste dams trigger shutdowns and tighter rules."}
+    - {id: extreme_weather, label: Extreme weather, class: Risk, description: "Floods and droughts can shut mines or stop processing."}
+    - {id: mercury_rules, label: Mercury rules (Minamata Convention), class: Risk, description: "Pressure on artisanal mining, which relies on mercury."}
+
+  relationships:
+    # who produces what
+    - {from: miners_major, to: mine_supply, type: produces}
+    - {from: miners_midtier, to: mine_supply, type: produces}
+    - {from: miners_junior, to: miners_midtier, type: affects, note: "Juniors find deposits that producers buy or develop"}
+    - {from: miners_artisanal, to: mine_supply, type: produces}
+    - {from: miners_major, to: gold_miner_equities, type: listed_in}
+    - {from: miners_midtier, to: gold_miner_equities, type: listed_in}
+    - {from: miners_junior, to: gold_miner_equities, type: listed_in}
+    - {from: mine_supply, to: gold_price, type: affects, note: "Small effect: ~1.7% of above-ground stock per year"}
+    - {from: recycled_gold, to: gold_price, type: affects}
+    - {from: gold_price, to: recycled_gold, type: affects, note: "High prices bring out scrap"}
+    - {from: gold_price, to: gold_miner_equities, type: affects, note: "Operating leverage: profits move more than the price"}
+    - {from: mining_cost, to: gold_miner_equities, type: affects, note: "Higher costs squeeze margins"}
+    - {from: gold_price, to: exploration_spending, type: affects}
+    # company factors
+    - {from: capital_access, to: miners_junior, type: affects}
+    - {from: capital_access, to: exploration_spending, type: affects}
+    - {from: exploration_spending, to: reserves_grade, type: affects}
+    - {from: reserves_grade, to: mining_cost, type: affects, note: "Lower grade, more rock per ounce, higher cost"}
+    - {from: production_guidance, to: gold_miner_equities, type: affects}
+    # mine types use equipment
+    - {from: open_pit, to: haul_trucks, type: uses}
+    - {from: open_pit, to: excavators, type: uses}
+    - {from: open_pit, to: drill_rigs, type: uses}
+    - {from: underground, to: lhd_loaders, type: uses}
+    - {from: underground, to: drill_rigs, type: uses}
+    - {from: placer, to: water, type: uses}
+    - {from: miners_artisanal, to: placer, type: uses}
+    - {from: miners_major, to: open_pit, type: uses}
+    - {from: miners_major, to: underground, type: uses}
+    # process chain
+    - {from: exploration_drilling, to: blasting, type: next_step}
+    - {from: blasting, to: haulage, type: next_step}
+    - {from: haulage, to: crushing, type: next_step}
+    - {from: crushing, to: grinding, type: next_step}
+    - {from: grinding, to: leaching, type: next_step}
+    - {from: leaching, to: smelting, type: next_step}
+    - {from: smelting, to: refining, type: next_step}
+    - {from: refining, to: mine_supply, type: produces}
+    # processes use equipment and inputs
+    - {from: exploration_drilling, to: drill_rigs, type: uses}
+    - {from: blasting, to: explosives, type: consumes}
+    - {from: haulage, to: haul_trucks, type: uses}
+    - {from: crushing, to: crushers, type: uses}
+    - {from: grinding, to: grinding_mills, type: uses}
+    - {from: leaching, to: cyanide, type: consumes}
+    - {from: leaching, to: water, type: consumes}
+    # equipment consumes inputs
+    - {from: haul_trucks, to: diesel, type: consumes}
+    - {from: haul_trucks, to: tyres, type: consumes}
+    - {from: excavators, to: diesel, type: consumes}
+    - {from: drill_rigs, to: diesel, type: consumes}
+    - {from: crushers, to: electricity, type: consumes}
+    - {from: grinding_mills, to: electricity, type: consumes}
+    - {from: grinding_mills, to: grinding_media, type: consumes}
+    # what things are made from
+    - {from: haul_trucks, to: steel, type: made_from}
+    - {from: grinding_mills, to: steel, type: made_from}
+    - {from: grinding_media, to: steel, type: made_from}
+    - {from: tyres, to: rubber, type: made_from}
+    - {from: explosives, to: ammonia, type: made_from}
+    - {from: ammonia, to: natural_gas, type: made_from}
+    - {from: cyanide, to: natural_gas, type: made_from}
+    # inputs are costs
+    - {from: diesel, to: energy_costs, type: part_of}
+    - {from: electricity, to: energy_costs, type: part_of}
+    - {from: labour, to: mining_cost, type: cost_of}
+    - {from: cyanide, to: mining_cost, type: cost_of}
+    - {from: explosives, to: mining_cost, type: cost_of}
+    - {from: grinding_media, to: mining_cost, type: cost_of}
+    - {from: tyres, to: mining_cost, type: cost_of}
+    # risks
+    - {from: jurisdiction_risk, to: mine_supply, type: risk_to}
+    - {from: labour_strikes, to: mine_supply, type: risk_to}
+    - {from: labour_strikes, to: labour, type: risk_to}
+    - {from: permitting, to: mine_supply, type: risk_to}
+    - {from: tailings_failures, to: mine_supply, type: risk_to}
+    - {from: extreme_weather, to: mine_supply, type: risk_to}
+    - {from: extreme_weather, to: water, type: risk_to}
+    - {from: mercury_rules, to: miners_artisanal, type: risk_to}
+
+# ===============================================================
+# INTRADAY LAYER: the live view used for day trading
+# ===============================================================
+# Implemented by gold_drivers.pine on TradingView. Times are UK time; US
+# releases follow New York time, so for a few weeks in March and in
+# October/November (when UK and US clocks change on different dates) they
+# land one hour earlier in the UK.
+intraday:
+  platform: TradingView
+  indicator_file: gold_drivers.pine
+  chart_symbol: "ICMARKETS:XAUUSD"
+  defaults: {corr_window_bars: 100, move_lookback_bars: 12, ignore_corr_below: 0.10, alert_level: 1.0}
+
+  # Live drivers: each maps to a signal-layer driver where one exists
+  live_drivers:
+    - {label: US dollar index, symbol: "TVC:DXY", maps_to: us_dollar}
+    - {label: US 10-year yield, symbol: "TVC:US10Y", maps_to: real_yields, note: "Nominal yield, the live stand-in for real yields"}
+    - {label: US 2-year yield, symbol: "TVC:US02Y", maps_to: fed_policy}
+    - {label: S&P 500, symbol: "SP:SPX", maps_to: equity_stress, note: "US hours only, so overnight it reads as flat"}
+    - {label: Crude oil, symbol: "TVC:USOIL", maps_to: energy_costs}
+    - {label: VIX, symbol: "TVC:VIX", maps_to: equity_stress, note: "US hours only"}
+    - {label: Bitcoin, symbol: "BITSTAMP:BTCUSD", maps_to: bitcoin}
+
+  # Net pressure = average over live drivers of (move / its usual size) x correlation
+  net_pressure:
+    meaning: Explains what is pushing gold right now; it is not a forecast.
+    status: "FAILED as a trade signal (see findings.signal_tests)"
+
+  sessions_uk:
+    - {id: asia, label: Asia session, time: "23:00-08:00", note: "Thinner trading; wider typical spread"}
+    - {id: london, label: London session, time: "08:00-16:30"}
+    - {id: lbma_auction_am, label: LBMA gold auction (AM), time: "10:30"}
+    - {id: lbma_auction_pm, label: LBMA gold auction (PM), time: "15:00"}
+    - {id: us_data, label: US data window, time: "13:30", note: "08:30 New York"}
+    - {id: rollover, label: Daily rollover, time: "21:45-22:00", note: "Median XAUUSD spread $0.40, 8x normal: avoid opening trades"}
+
+  # Scheduled US releases (Event class). Measured on IC Markets 5-minute data,
+  # 3 Nov 2025 - 18 Dec 2026; an event = first 5-minute move >= 2x the slot's usual move.
+  release_slots:
+    - id: ny_0830
+      time_ny: "08:30"
+      time_uk: "13:30"
+      examples: [CPI, Nonfarm payrolls, PPI, Retail sales, Jobless claims]
+      affects: [inflation_expectations, fed_policy, real_yields, us_dollar]
+      measured: {events: 71, first_5min_move_usd: 11.73, quiet_day_move_usd: 1.53, follow_through: none}
+    - id: ny_1000
+      time_ny: "10:00"
+      time_uk: "15:00"
+      examples: [ISM surveys, JOLTS, Consumer sentiment]
+      affects: [recession_fears, fed_policy]
+      measured: {events: 50, first_5min_move_usd: 12.14, quiet_day_move_usd: 2.14, follow_through: none}
+    - id: ny_1400
+      time_ny: "14:00"
+      time_uk: "19:00"
+      examples: [FOMC decision, Fed minutes]
+      affects: [fed_policy, real_yields, us_dollar]
+      measured: {events: 64, first_5min_move_usd: 6.72, quiet_day_move_usd: 0.95, follow_through: none,
+                 note: "64 is more than 8 FOMC meetings a year: includes ordinary volatile afternoons"}
+
+# ===============================================================
+# EXECUTION LAYER: what a trade costs at IC Markets
+# ===============================================================
+# Measured from IC Markets XAUUSD bars via the MetaTrader 5 Python API
+# (mt5_test.py), 3 Nov 2025 - 18 Dec 2026. All $ figures per ounce.
+execution:
+  broker: IC Markets
+  instrument: {symbol: XAUUSD, type: CFD on spot gold, contract_size_oz: 100, price_step: 0.01}
+  regulation_note: "UK clients are usually onboarded via the offshore (Seychelles) entity: no FCA protection or FSCS cover"
+  leverage: {uk_retail_cap_gold: "20:1", offshore_maximum: "up to 1:500"}
+
+  costs:
+    spread_typical_0800_1700_uk: 0.05
+    spread_rollover_2145_uk: 0.40
+    commission_round_trip:
+      raw_via_tradingview: "2 x $3 per $100,000 traded = about 0.22 at $3,658/oz"
+      raw_via_mt5: 0.07
+      standard_account: 0.00
+    news_slippage_assumed: 0.10
+    swap: not measured (day trading closes positions before the rollover)
+    total_round_trip_typical: {via_tradingview: 0.27, via_mt5: 0.12}
+    caveat: "MT5 records one spread per 5-minute bar, which understates the worst fills at 13:30"
+
+  rules:
+    - A signal only counts if its expected move clearly beats spread + commission + slippage.
+    - Do not open trades during the 21:45-22:00 UK rollover.
+    - Reduce or close positions before high-impact 13:30 UK releases (first 5-minute move ~$12-20).
+    - Placing trades through MT5 instead of TradingView cuts the commission by about two thirds.
+
+# ===============================================================
+# FINDINGS: what testing showed (19 Dec 2026)
+# ===============================================================
+findings:
+  weekly_drivers:
+    source: measure_drivers.py, weekly data from FRED and Yahoo Finance, Jan 2010 - Dec 2026
+    strongest: us_dollar
+    regime_change: "Real-yield link weakened from -0.44 (2010-2021) to -0.22 (2022 on), widely linked to central bank buying"
+    contradicted: [fiscal_worries]
+    no_real_link: [bitcoin, equity_stress, recession_fears, gold_momentum]
+    not_measured_yet: [policy_uncertainty, gold_volatility]   # FRED downloads failed on the last run
+
+  signal_tests:
+    - name: Driver net pressure (TradingView settings)
+      method: Best of 216 settings chosen on first half, run once on unseen second half
+      data: IC Markets hourly via MT5, real per-trade costs, Jul 2024 - Dec 2026
+      best_first_half: {rule: "fade, 8-hour hold, 50-bar corr, 24-bar move, level 0.3", trades: 121, win_rate: 0.67, net_per_trade: 6.32, t: 3.8}
+      second_half: {trades: 207, win_rate: 0.55, net_per_trade: -0.23, t: -0.1}
+      verdict: FAILED
+      interpretation: "The snap-back effect was the 2024-25 uptrend in disguise (buy-and-hold t = +2.4 in the first half)"
+    - name: Same test on Yahoo Finance data, flat $0.60 cost
+      best_first_half: {trades: 117, win_rate: 0.69, net_per_trade: 5.18, t: 3.2}
+      second_half: {trades: 204, win_rate: 0.54, net_per_trade: -1.49, t: -0.4}
+      verdict: FAILED
+    - name: US data release follow-through (event_test.py)
+      data: IC Markets 5-minute via MT5, Nov 2025 - Dec 2026, real spread + commission + $0.10 slippage
+      textbook_rule: {rule: "08:30, wait 5 min, follow, hold 60 min", trades: 71, net_per_trade: -1.32, t: -0.5}
+      search: "0 of 144 rules reached t > 2 in the first half (about 4 expected by luck)"
+      best_first_half: {rule: "14:00, wait 15 min, follow, hold 60 min", trades: 31, net_per_trade: 4.46, t: 1.5}
+      second_half: {trades: 33, net_per_trade: -1.69, t: -0.5}
+      verdict: FAILED
+      interpretation: "Gold prices US data within about 5 minutes; afterwards direction is close to a coin flip"
+
+  open_questions:
+    - Does a forecast-vs-actual surprise (from an economic calendar) explain the direction of the first 5 minutes?
+    - Do the weekly relationships (dollar, real yields, 2-year yield) support a daily-to-weekly regime model?

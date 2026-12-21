@@ -1,0 +1,73 @@
+
+ASIA SESSION STRATEGY on IC Markets gold, 29 Jun 2018 to 18 Dec 2026
+Rules: buy 5 min after the daily reopen (about 23:05 UK), sell 60 min after it; Monday to Thursday nights.
+Costs: recorded spread on the entry candle + MT5 commission. No swap (not held over the rollover).
+Columns: nights traded, win rate, average return after costs (bp and $/oz at 1 oz), t-stat,
+annualised Sharpe ratio (average / SD x sqrt(nights a year)).
+
+1. GOLD
+                                                 nights   win   avg bp  avg $/oz      t  Sharpe
+  Main rule (reopen +5 min to +60 min)             1750   46%    -0.31     +0.01   -0.9   -0.30
+    same, before costs                             1750   52%    +0.74     +0.21   +2.1   +0.73
+    first half (to Sep 2022)                        873   41%    -1.34     -0.23   -3.7   -1.82
+    second half                                     877   51%    +0.72     +0.25   +1.2   +0.58
+  Variant: hold 8 hours (to about 07:00 UK)        1750   51%    +1.33     +0.40   +1.1   +0.39
+  Buy at the reopen itself (spread artefact check)   1750   49%    +0.59     +0.26   +1.4   +0.48
+  Sunday-night reopens only (weekend gap)           438   45%    -1.43     -0.01   -1.1   -0.37
+  Average cost 0.20 $/oz a night (1.06 bp).
+ By year (main rule):
+  2018                                              104   46%    -0.52     -0.06   -1.1   -1.55
+  2019                                              206   38%    -1.20     -0.17   -1.7   -1.69
+  2020                                              207   45%    -0.76     -0.15   -0.7   -0.66
+  2021                                              206   40%    -1.39     -0.25   -3.0   -3.01
+  2022                                              207   39%    -1.77     -0.33   -3.6   -3.60
+  2023                                              207   49%    +0.79     +0.16   +1.6   +1.64
+  2024                                              207   54%    +0.51     +0.12   +0.9   +0.91
+  2025                                              206   55%    +1.67     +0.62   +1.5   +1.47
+  2026                                              200   44%    -0.20     +0.11   -0.1   -0.09
+ By night of the week (main rule):
+  Monday night                                      440   44%    -0.38     +0.04   -0.6   -0.20
+  Tuesday night                                     438   42%    -0.53     -0.03   -0.7   -0.25
+  Wednesday night                                   440   52%    +0.40     +0.07   +0.6   +0.19
+  Thursday night                                    432   44%    -0.73     -0.05   -1.0   -0.35
+
+2. VOLATILITY SIZING (HAR forecast, made each night only from earlier data)
+  Daily volatility forecast vs actual: correlation 0.73 on unseen days.
+  Window SD forecast vs the window's actual move size: correlation 0.56
+                                                 nights   win   avg bp  avg $/oz      t  Sharpe
+  Fixed 1 oz a night (same nights)                 1534   46%    -0.29     +0.02   -0.7   -0.27
+  Sized by forecast volatility (in forecast SDs)   1534   46%    -0.04             -1.1   -0.41
+  With a 10,000 account risking 0.25% per forecast SD: average 16.21 oz a night (from 4.56 in busy markets to 29.33 in calm ones), total profit -1,652, worst night -225, worst drawdown -3,269.
+ Sized version by year (profit in forecast SDs per night):
+  2019                                               94   40%    -0.38             -1.9   -2.78
+  2020                                              207   45%    -0.02             -0.2   -0.16
+  2021                                              206   40%    -0.18             -3.1   -3.13
+  2022                                              207   39%    -0.21             -3.4   -3.45
+  2023                                              207   49%    +0.10             +1.5   +1.48
+  2024                                              207   54%    +0.08             +1.0   +0.96
+  2025                                              206   55%    +0.17             +1.5   +1.49
+  2026                                              200   44%    -0.09             -0.7   -0.68
+
+3. WHEN CHINA IS CLOSED (Chinese New Year week and Golden Week)
+   If Asian demand drives the effect, these nights should be weaker.
+                                                 nights   win   avg bp  avg $/oz      t  Sharpe
+  Shanghai closed                                    72   50%    -1.50     -0.59   -1.8   -0.63
+  Shanghai open                                    1678   45%    -0.26     +0.03   -0.7   -0.24
+  Difference -1.24 bp (t -1.4). Few nights fall in these weeks, so
+  only a large difference would be convincing.
+
+4. SILVER, SAME RULES (a market the rules were never tuned on)
+                                                 nights   win   avg bp  avg $/oz      t  Sharpe
+  Silver, main rule                                1754   23%    -8.62     -0.02  -10.8   -3.71
+    same, before costs                             1754   50%    -0.07     +0.00   -0.1   -0.03
+  Silver, hold 8 hours                             1755   45%    -7.87     -0.02   -3.2   -1.09
+ By year (silver, main rule):
+  2018                                              108    4%   -11.63     -0.02  -14.7  -20.49
+  2019                                              206   16%    -7.07     -0.01   -8.8   -8.78
+  2020                                              207   30%    -8.15     -0.02   -2.3   -2.28
+  2021                                              206   15%   -11.21     -0.03   -8.9   -8.93
+  2022                                              207   14%   -12.02     -0.03  -11.0  -11.08
+  2023                                              207   15%    -8.17     -0.02  -10.2  -10.29
+  2024                                              207   31%    -5.29     -0.01   -5.5   -5.56
+  2025                                              206   33%    -6.70     -0.03   -4.4   -4.39
+  2026                                              200   38%    -8.82     -0.04   -1.7   -1.72

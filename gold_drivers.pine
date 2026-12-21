@@ -1,0 +1,214 @@
+//@version=6
+// Gold Driver Dashboard - the intraday signal layer of the gold ontology.
+// Add it to an ICMARKETS:XAUUSD chart on any timeframe.
+//
+// For each driver it shows:
+//   Move     how far the driver has moved over the last N bars
+//   Corr     rolling correlation of its bar-by-bar changes with gold's
+//   Pushing  what that move implies for gold, given the CURRENT relationship
+// Net pressure = average of the drivers' standardised moves x their correlation.
+// *It EXPLAINS what is pushing gold right now. It is not a forecast.
+indicator("Gold Driver Dashboard", shorttitle = "Gold Drivers", overlay = true)
+
+// ---------------------------------------------------------------- settings
+corrLen      = input.int(100, "Correlation window (bars)", minval = 20)
+moveLen      = input.int(12, "Move lookback (bars)", minval = 1)
+alertLevel   = input.float(1.0, "Net pressure alert level", minval = 0.1, step = 0.1)
+weakCorr     = input.float(0.10, "Ignore drivers with |corr| below", minval = 0.0, step = 0.05)
+showSessions = input.bool(true, "Shade UK sessions (intraday charts)")
+
+symDxy  = input.symbol("TVC:DXY", "US dollar index", group = "Driver symbols")
+symUs10 = input.symbol("TVC:US10Y", "US 10-year yield", group = "Driver symbols")
+symUs02 = input.symbol("TVC:US02Y", "US 2-year yield", group = "Driver symbols")
+symSpx  = input.symbol("SP:SPX", "S&P 500", group = "Driver symbols")
+symOil  = input.symbol("TVC:USOIL", "Crude oil", group = "Driver symbols")
+symVix  = input.symbol("TVC:VIX", "VIX (stock market fear)", group = "Driver symbols")
+symBtc  = input.symbol("BITSTAMP:BTCUSD", "Bitcoin", group = "Driver symbols")
+
+showTest  = input.bool(true, "Show signal test table", group = "Signal test")
+showMarks = input.bool(true, "Mark signals on the chart", group = "Signal test")
+horizon   = input.int(4, "Look-ahead (bars)", minval = 1, group = "Signal test",
+     tooltip = "How far ahead to check gold's move after a signal. 4 bars = 1 hour on a 15-minute chart.")
+testLevel = input.float(0.5, "Signal level (net pressure above +/-)", minval = 0.05, step = 0.05, group = "Signal test")
+costUsd   = input.float(0.30, "Round-trip cost per oz ($)", minval = 0.0, step = 0.05, group = "Signal test",
+     tooltip = "Spread + commission for one trade, in dollars per ounce. Check your own IC Markets XAUUSD spread and commission and set it here.")
+
+// ---------------------------------------------------------------- helpers
+getClose(string sym) =>
+    request.security(sym, timeframe.period, close)
+
+// Bar-by-bar change: % for prices, basis points for yields
+barChange(float x, bool isYield) =>
+    isYield ? (x - x[1]) * 100 : 100 * (x / x[1] - 1)
+
+// Change over the lookback window, same units
+windowMove(float x, bool isYield, int n) =>
+    isYield ? (x - x[n]) * 100 : 100 * (x / x[n] - 1)
+
+goldChg = barChange(close, false)
+
+// One driver: returns [move, correlation, contribution to net pressure]
+driver(float level, bool isYield) =>
+    chg     = barChange(level, isYield)
+    corr    = ta.correlation(goldChg, chg, corrLen)
+    move    = windowMove(level, isYield, moveLen)
+    moveSd  = ta.stdev(move, corrLen)
+    z       = moveSd > 0 ? move / moveSd : na
+    contrib = math.abs(corr) >= weakCorr ? z * corr : 0.0
+    [move, corr, contrib]
+
+// ---------------------------------------------------------------- drivers
+[mDxy, cDxy, kDxy]    = driver(getClose(symDxy), false)
+[mUs10, cUs10, kUs10] = driver(getClose(symUs10), true)
+[mUs02, cUs02, kUs02] = driver(getClose(symUs02), true)
+[mSpx, cSpx, kSpx]    = driver(getClose(symSpx), false)
+[mOil, cOil, kOil]    = driver(getClose(symOil), false)
+[mVix, cVix, kVix]    = driver(getClose(symVix), false)
+[mBtc, cBtc, kBtc]    = driver(getClose(symBtc), false)
+
+contribs = array.from(kDxy, kUs10, kUs02, kSpx, kOil, kVix, kBtc)
+total = 0.0
+count = 0
+for k in contribs
+    if not na(k)
+        total += k
+        count += 1
+pressure = count > 0 ? total / count : na
+
+plot(pressure, "Net driver pressure", display = display.data_window)
+
+// ---------------------------------------------------------------- signal test
+// A signal is a FRESH crossing of the signal level (not every bar inside it),
+// so overlapping bars don't inflate the count. For each signal we check gold's
+// move over the next `horizon` bars. To avoid any look-ahead, this bar compares
+// the pressure from `horizon` bars ago with the move that has happened since.
+type Stat
+    int   n     = 0
+    int   wins  = 0
+    float sum   = 0.0
+    float sumSq = 0.0
+
+method add(Stat this, float dirMove) =>
+    this.n     += 1
+    this.wins  += dirMove > 0 ? 1 : 0
+    this.sum   += dirMove
+    this.sumSq += dirMove * dirMove
+
+var bullStat = Stat.new()
+var bearStat = Stat.new()
+var baseStat = Stat.new()
+
+pastP     = pressure[horizon]
+prevP     = pressure[horizon + 1]
+fwdMove   = close - close[horizon]
+bullEvent = not na(pastP) and not na(prevP) and pastP > testLevel and prevP <= testLevel
+bearEvent = not na(pastP) and not na(prevP) and pastP < -testLevel and prevP >= -testLevel
+
+if not na(fwdMove)
+    if bullEvent
+        bullStat.add(fwdMove)          // bullish signal wins if gold rose
+    if bearEvent
+        bearStat.add(-fwdMove)         // bearish signal wins if gold fell
+    // Baseline: simply being long, sampled every `horizon` bars (no overlap)
+    if not na(pastP) and bar_index % horizon == 0
+        baseStat.add(fwdMove)
+
+// Markers where signals start (at the time you would have seen them)
+plotshape(showMarks and ta.crossover(pressure, testLevel), "Bullish signal", shape.triangleup,
+     location.belowbar, color.new(#3B6D11, 0), size = size.tiny)
+plotshape(showMarks and ta.crossunder(pressure, -testLevel), "Bearish signal", shape.triangledown,
+     location.abovebar, color.new(#A32D2D, 0), size = size.tiny)
+
+// ---------------------------------------------------------------- dashboard table
+UP_COL   = color.new(#3B6D11, 0)
+DOWN_COL = color.new(#A32D2D, 0)
+FLAT_COL = color.new(#878787, 0)
+HEAD_BG  = color.new(#2C2C2C, 0)
+ROW_BG   = color.new(#FFFFFF, 0)
+
+var table dash = table.new(position.top_right, 4, 9, bgcolor = ROW_BG, border_color = color.new(#D1D1D1, 0), border_width = 1)
+
+effectText(float corr, float contrib) =>
+    na(corr) or math.abs(corr) < weakCorr ? "no link" : contrib > 0.25 ? "▲ up" : contrib < -0.25 ? "▼ down" : "– neutral"
+
+effectColour(float corr, float contrib) =>
+    na(corr) or math.abs(corr) < weakCorr ? FLAT_COL : contrib > 0.25 ? UP_COL : contrib < -0.25 ? DOWN_COL : FLAT_COL
+
+fillRow(int row, string name, float move, bool isYield, float corr, float contrib) =>
+    moveText = na(move) ? "n/a" : str.tostring(move, "+#.##;-#.##") + (isYield ? " bp" : "%")
+    corrText = na(corr) ? "n/a" : str.tostring(corr, "+0.00;-0.00")
+    table.cell(dash, 0, row, name, text_halign = text.align_left, text_size = size.small)
+    table.cell(dash, 1, row, moveText, text_size = size.small)
+    table.cell(dash, 2, row, corrText, text_size = size.small)
+    table.cell(dash, 3, row, effectText(corr, contrib), text_color = color.white, bgcolor = effectColour(corr, contrib), text_size = size.small)
+
+if barstate.islast
+    table.cell(dash, 0, 0, "Driver", text_color = color.white, bgcolor = HEAD_BG, text_size = size.small)
+    table.cell(dash, 1, 0, "Move (" + str.tostring(moveLen) + " bars)", text_color = color.white, bgcolor = HEAD_BG, text_size = size.small)
+    table.cell(dash, 2, 0, "Corr (" + str.tostring(corrLen) + ")", text_color = color.white, bgcolor = HEAD_BG, text_size = size.small)
+    table.cell(dash, 3, 0, "Pushing gold", text_color = color.white, bgcolor = HEAD_BG, text_size = size.small)
+    fillRow(1, "US dollar", mDxy, false, cDxy, kDxy)
+    fillRow(2, "US 10y yield", mUs10, true, cUs10, kUs10)
+    fillRow(3, "US 2y yield (Fed)", mUs02, true, cUs02, kUs02)
+    fillRow(4, "S&P 500", mSpx, false, cSpx, kSpx)
+    fillRow(5, "Oil", mOil, false, cOil, kOil)
+    fillRow(6, "VIX", mVix, false, cVix, kVix)
+    fillRow(7, "Bitcoin", mBtc, false, cBtc, kBtc)
+    pressureText = na(pressure) ? "n/a" : str.tostring(pressure, "+0.00;-0.00")
+    netColour = na(pressure) ? FLAT_COL : pressure > 0.25 ? UP_COL : pressure < -0.25 ? DOWN_COL : FLAT_COL
+    netWord = na(pressure) ? "" : pressure > 0.25 ? "▲ up" : pressure < -0.25 ? "▼ down" : "– neutral"
+    table.cell(dash, 0, 8, "Net pressure*", text_halign = text.align_left, text_size = size.small)
+    table.cell(dash, 1, 8, pressureText, text_size = size.small)
+    table.cell(dash, 2, 8, "", text_size = size.small)
+    table.cell(dash, 3, 8, netWord, text_color = color.white, bgcolor = netColour, text_size = size.small)
+
+// ---------------------------------------------------------------- signal test table
+var table testTab = table.new(position.bottom_right, 6, 5, bgcolor = ROW_BG, border_color = color.new(#D1D1D1, 0), border_width = 1)
+
+statRow(int row, string name, Stat s) =>
+    avg    = s.n > 0 ? s.sum / s.n : na
+    net    = na(avg) ? na : avg - costUsd
+    sd     = s.n > 1 ? math.sqrt(math.max(s.sumSq / s.n - avg * avg, 0) * float(s.n) / (s.n - 1)) : na
+    tStat  = na(sd) or sd == 0 ? na : net / (sd / math.sqrt(s.n))
+    win    = s.n > 0 ? 100.0 * s.wins / s.n : na
+    netCol = na(net) ? FLAT_COL : net > 0 and tStat > 2 ? UP_COL : net < 0 ? DOWN_COL : FLAT_COL
+    table.cell(testTab, 0, row, name, text_halign = text.align_left, text_size = size.small)
+    table.cell(testTab, 1, row, str.tostring(s.n), text_size = size.small,
+         text_color = s.n < 30 ? DOWN_COL : color.black)
+    table.cell(testTab, 2, row, na(win) ? "n/a" : str.tostring(win, "0") + "%", text_size = size.small)
+    table.cell(testTab, 3, row, na(avg) ? "n/a" : "$" + str.tostring(avg, "+0.00;-0.00"), text_size = size.small)
+    table.cell(testTab, 4, row, na(net) ? "n/a" : "$" + str.tostring(net, "+0.00;-0.00"),
+         text_color = color.white, bgcolor = netCol, text_size = size.small)
+    table.cell(testTab, 5, row, na(tStat) ? "n/a" : str.tostring(tStat, "+0.0;-0.0"), text_size = size.small)
+
+if barstate.islast and showTest
+    headers = array.from("Signal test", "Signals", "Win rate", "Avg move", "After costs", "t-stat")
+    for [i, h] in headers
+        table.cell(testTab, i, 0, h, text_color = color.white, bgcolor = HEAD_BG, text_size = size.small)
+    statRow(1, "Bullish (> +" + str.tostring(testLevel) + ")", bullStat)
+    statRow(2, "Bearish (< -" + str.tostring(testLevel) + ")", bearStat)
+    statRow(3, "Baseline: always long", baseStat)
+    table.cell(testTab, 0, 4, "Next " + str.tostring(horizon) + " bars after each signal · cost $"
+         + str.tostring(costUsd, "0.00") + "/oz · red count = under 30, too few to trust · |t| > 2 = unlikely to be luck",
+         text_size = size.tiny, text_color = FLAT_COL, text_halign = text.align_left)
+    varip bool noteMerged = false
+    if not noteMerged
+        table.merge_cells(testTab, 0, 4, 5, 4)
+        noteMerged := true
+
+// ---------------------------------------------------------------- UK sessions
+intraday   = timeframe.isintraday
+inLondon   = not na(time(timeframe.period, "0800-1630", "Europe/London"))
+inUsData   = not na(time(timeframe.period, "1330-1400", "Europe/London"))
+inLbmaFix  = not na(time(timeframe.period, "1030-1045,1500-1515", "Europe/London"))
+
+sessionColour = not showSessions or not intraday ? na : inUsData ? color.new(#EF9F27, 80) : inLbmaFix ? color.new(#7F77DD, 80) : inLondon ? color.new(#378ADD, 94) : na
+bgcolor(sessionColour, title = "UK session shading")
+
+// ---------------------------------------------------------------- alerts
+alertcondition(ta.crossover(pressure, alertLevel), "Drivers turn bullish for gold",
+     "Gold drivers: net pressure crossed ABOVE the alert level on {{ticker}} ({{interval}})")
+alertcondition(ta.crossunder(pressure, -alertLevel), "Drivers turn bearish for gold",
+     "Gold drivers: net pressure crossed BELOW the negative alert level on {{ticker}} ({{interval}})")
+alertcondition(ta.cross(cDxy, 0), "Dollar link flipped",
+     "Gold drivers: the gold-dollar correlation changed sign on {{ticker}} ({{interval}})")

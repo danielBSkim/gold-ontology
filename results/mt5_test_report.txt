@@ -1,0 +1,57 @@
+
+Costs: raw account, trading through tradingview, slippage $0.00/oz. All $ figures are per ounce.
+
+1. REAL XAUUSD SPREAD BY UK TIME (03 Nov 2025 to 18 Dec 2026, 5-minute bars)
+  Typical spread, London and New York hours (08:00-17:00): $0.05
+  Typical spread, whole day:                               $0.05
+  Your commission (round trip, at today's price):          $0.22
+  So a typical round trip in busy hours costs about:       $0.27 per oz
+  Most expensive times (median spread, 90% of the time below):
+    21:45   $0.40   (up to $0.40)
+    00:00   $0.05   (up to $0.07)
+    00:30   $0.05   (up to $0.07)
+    00:15   $0.05   (up to $0.06)
+    01:00   $0.05   (up to $0.09)
+  Around the 13:30 US data window:
+    13:15   $0.05   (up to $0.09)
+    13:30   $0.05   (up to $0.08)
+    13:45   $0.05   (up to $0.07)
+
+2. DATA CHECK: IC Markets vs Yahoo gold, hourly moves correlate 0.96 at the same hour
+  Test period: 29 Jul 2024 to 18 Dec 2026 (14180 hourly bars)
+  First half 29 Jul 2024 - 08 Oct 2025, second half 08 Oct 2025 - 18 Dec 2026
+  Average real cost per trade over the period: $0.26 (spread $0.04 + commission + slippage)
+
+3. YOUR TRADINGVIEW SETTINGS ON IC MARKETS DATA (corr 100, move 12, level 0.5, look-ahead 4 bars)
+ First half:
+                                         n     win       avg       net      t
+  Bullish signals (follow)               1      0%  $  -1.07  $  -1.27    n/a  (too few)   cost $0.20
+  Bearish signals (follow)               6     50%  $  -7.79  $  -7.98   -0.8  (too few)   cost $0.19
+  All signals, follow                    7     43%  $  -6.83  $  -7.03   -0.9  (too few)   cost $0.19
+  All signals, fade (snap-back)          7     57%  $  +6.83  $  +6.64   +0.8  (too few)   cost $0.19
+  Baseline: always long               1772     55%  $  +0.93  $  +0.71   +2.4   cost $0.22
+ Second half:
+                                         n     win       avg       net      t
+  Bullish signals (follow)              20     45%  $  -5.28  $  -5.57   -0.8  (too few)   cost $0.29
+  Bearish signals (follow)              21     52%  $  -4.72  $  -5.00   -0.6  (too few)   cost $0.28
+  All signals, follow                   41     49%  $  -4.99  $  -5.28   -1.0   cost $0.29
+  All signals, fade (snap-back)         41     51%  $  +4.99  $  +4.71   +0.8   cost $0.29
+  Baseline: always long               1772     48%  $  -0.22  $  -0.52   -0.7   cost $0.30
+
+4. SEARCHING 216 SETTINGS ON THE FIRST HALF ONLY...
+  Top 5 of 48 settings with 30+ signals (first half):
+  corr 50, move 24, lvl 0.3, h 8, fade   121     67%  $  +6.53  $  +6.32   +3.8   cost $0.21
+  corr 100, move 24, lvl 0.3, h 8, fade    38     68%  $  +9.92  $  +9.72   +3.2   cost $0.20
+  corr 50, move 12, lvl 0.3, h 8, fade    95     64%  $  +4.74  $  +4.54   +2.9   cost $0.21
+  corr 50, move 4, lvl 0.3, h 8, fade   113     63%  $  +4.84  $  +4.63   +2.8   cost $0.21
+  corr 100, move 4, lvl 0.3, h 8, fade    70     67%  $  +4.71  $  +4.50   +2.1   cost $0.21
+  5 of 48 settings had t > 2; roughly 1 would by pure luck.
+
+5. OUT-OF-SAMPLE TEST: best first-half setting, run once on the unseen second half
+                                         n     win       avg       net      t
+  First half (chosen here)             121     67%  $  +6.53  $  +6.32   +3.8   cost $0.21
+  Second half (never seen)             207     55%  $  +0.07  $  -0.23   -0.1   cost $0.29
+  Baseline: always long, 2nd half      886     48%  $  -0.44  $  -0.74   -0.5   cost $0.30
+  Setting: corr 50, move 24, lvl 0.3, h 8, fade
+
+VERDICT: FAILED: it lost money on unseen data, so the first-half result was most likely luck.

@@ -1,0 +1,75 @@
+
+ICT OTE scalper on IC Markets XAUUSD 1m candles, 02 Jan 2025 to 18 Dec 2026 (696,983 candles, 76,947 legs that swept a swing)
+Settings: timeframe=1m, compare_timeframes=('1m', '3m'), start=2025-01-01, end=None, swing_strength=2, min_leg_atr=2.0, atr_length=14, require_sweep=True, ote_entry=0.62, stop_level=0.79, stop_buffer=0.0, target_r=2.5, kill_zone_uk=None, direction=both, platform=mt5, account=raw, slippage=0.0, zero_spread_fill=0.05, driver_tags=True
+Columns: n trades, win rate, average R after costs, total R, net $ per ounce, profit factor,
+max drawdown ($/oz), t-stat (|t| > 2 = unlikely to be luck). R = the trade's planned risk.
+A 2.5R target needs a win rate above 28.6% just to break even before costs.
+
+1. OVERALL
+                                         n    win    avg R   total R   net $/oz     PF    max DD      t
+  All trades                         28960    25%   -0.27R  -7677.4R  $ -5662.8   0.79  $-5678.6  -13.0
+  First half (to 26 Dec 2025)        14377    26%   -0.34R  -4825.6R  $ -2636.9   0.73  $-2652.3  -13.7
+  Second half                        14583    25%   -0.20R  -2851.8R  $ -3026.0   0.83  $-3055.5   -7.7
+  Longs                              14002    25%   -0.28R  -3883.5R  $ -2749.1   0.79  $-2765.1   -9.8
+  Shorts                             14958    26%   -0.25R  -3793.9R  $ -2913.7   0.80  $-2926.0   -8.7
+  57.0 trades a trading day, average hold 4 minutes, average risk $1.18/oz, average cost $0.14/oz (0.12R a trade)
+  Exits: stop 21580, target 7380
+ By quarter:
+  2025Q1                              3590    26%   -0.51R  -1844.7R  $  -666.5   0.60  $ -675.0  -12.5
+  2025Q2                              3642    26%   -0.28R  -1015.6R  $  -767.6   0.73  $ -769.6   -7.3
+  2025Q3                              3633    26%   -0.34R  -1243.1R  $  -520.0   0.72  $ -528.6   -7.6
+  2025Q4                              3732    26%   -0.20R   -757.5R  $  -710.2   0.81  $ -729.6   -5.0
+  2026Q1                              3676    25%   -0.17R   -636.3R  $ -1100.2   0.83  $-1175.7   -3.7
+  2026Q2                              3713    25%   -0.17R   -617.1R  $  -667.4   0.84  $ -684.9   -3.8
+  2026Q3                              3757    26%   -0.21R   -785.8R  $  -639.0   0.82  $ -652.9   -4.9
+  2026Q4                              3217    25%   -0.24R   -777.3R  $  -591.9   0.81  $ -608.9   -4.6
+
+2. WHAT EXPLAINS THE RESULTS (ontology tags)
+   Read these as clues, not rules: choosing the best group would be tuning on the same data.
+ UK session at entry:
+  Asia 23:00-07:00                    9990    25%   -0.29R  -2853.5R  $ -1923.9   0.79  $-1928.3   -7.7
+  Late US 16:30-21:00                 5605    25%   -0.30R  -1683.8R  $ -1269.0   0.75  $-1283.7   -7.3
+  London 07:00-12:00                  6521    26%   -0.22R  -1440.2R  $ -1264.2   0.77  $-1266.4   -7.6
+  London/NY overlap 12:00-16:30       5697    26%   -0.16R   -912.5R  $  -878.9   0.87  $ -905.5   -3.6
+  Rollover 21:00-23:00                1147    21%   -0.69R   -787.5R  $  -326.9   0.66  $ -330.5   -3.1
+ Filled within 30 min after a US release:
+  08:30 data                           604    28%   -0.09R    -54.4R  $   -35.5   0.95  $ -101.9   -0.4
+  10:00 data                           628    26%   -0.15R    -91.5R  $  -101.5   0.89  $ -118.0   -1.1
+  14:00 FOMC slot                      647    24%   -0.35R   -226.4R  $  -151.9   0.72  $ -167.5   -2.8
+  no                                 27081    25%   -0.27R  -7305.0R  $ -5373.9   0.79  $-5382.4  -13.0
+ Volatility (4H ATR vs last 100 bars):
+  high                               10207    25%   -0.25R  -2581.8R  $ -2315.2   0.80  $-2369.8   -7.1
+  low                                 9915    26%   -0.27R  -2723.8R  $ -1871.9   0.77  $-1887.4   -9.3
+  n/a                                  969    25%   -0.59R   -574.6R  $  -186.0   0.55  $ -195.2   -7.9
+  normal                              7869    26%   -0.23R  -1797.2R  $ -1289.8   0.82  $-1295.3   -6.2
+ US dollar over the previous 24h:
+  against the trade                  14519    25%   -0.28R  -4117.5R  $ -3278.0   0.76  $-3282.5  -11.1
+  n/a                                    1     0%   -1.19R     -1.2R  $    -0.8   0.00  $    0.0    n/a  (too few)
+  with the trade                     14440    26%   -0.25R  -3558.7R  $ -2384.0   0.83  $-2421.7   -7.4
+
+3. HOW MUCH COSTS MATTER (same trades)
+                                         n    win    avg R   total R   net $/oz     PF    max DD      t
+  Before any costs                   28960    25%   -0.06R  -1640.2R  $ -1585.7   0.93  $-1628.3   -3.6
+  After costs, mt5 commission        28960    25%   -0.27R  -7677.4R  $ -5662.8   0.79  $-5678.6  -13.0
+  After costs, tradingview commission 28960    25%   -0.48R  -13827.5R  $-10450.7   0.66  $-10463.2  -23.9
+
+4. HOW SENSITIVE IT IS (whole period; for understanding only, not for picking)
+   With several rows, one will look best by luck. Changing the rules to the best row
+   and testing on the same data is how the earlier tests fooled us.
+                                         n    win    avg R   total R   net $/oz     PF    max DD      t
+  Your settings                      28960    25%   -0.27R  -7677.4R  $ -5662.8   0.79  $-5678.6  -13.0
+  Stop $0.20 beyond the leg's swing  21700    26%   -0.07R  -1421.5R  $ -2190.0   0.95  $-2618.2   -2.3
+  Entry 70.5%, stop at 79%           26088    22%   -0.57R  -14835.4R  $ -5394.3   0.62  $-5398.6  -26.2
+  No sweep required                  35532    25%   -0.28R  -10114.5R  $ -6476.7   0.79  $-6486.1  -15.0
+  London and New York hours only     12359    26%   -0.19R  -2362.2R  $ -2113.7   0.83  $-2134.8   -7.1
+
+5. TIMEFRAME COMPARISON (same rules, same dates)
+                                         n    win    avg R   total R   net $/oz     PF    max DD      t
+  1m, all                            28960    25%   -0.27R  -7677.4R  $ -5662.8   0.79  $-5678.6  -13.0
+  1m, first half                     14377    26%   -0.34R  -4825.6R  $ -2636.9   0.73  $-2652.3  -13.7
+  1m, second half                    14583    25%   -0.20R  -2851.8R  $ -3026.0   0.83  $-3055.5   -7.7
+                                     57.0 trades a day, cost 0.12R a trade
+  3m, all                             9408    26%   -0.16R  -1505.2R  $ -1961.5   0.87  $-1994.7   -4.5
+  3m, first half                      4706    26%   -0.18R   -855.1R  $  -692.5   0.87  $ -774.1   -3.4
+  3m, second half                     4702    25%   -0.14R   -650.0R  $ -1269.0   0.87  $-1327.3   -3.3
+                                     18.5 trades a day, cost 0.06R a trade

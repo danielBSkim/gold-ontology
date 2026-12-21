@@ -1,0 +1,21 @@
+# Broker price data: large, and IC Markets data is not ours to republish
+data/
+
+# Live demo bot: runtime state and trade log
+results/live_turtle_state*.json
+results/live_turtle_log.csv
+
+# Duplicate copies
+ict_mss_strategy 2.pine
+turtle_s2_trailing_2.pine
+
+# Python and editor clutter
+__pycache__/
+*.pyc
+.venv/
+venv/
+.vscode/
+.env
+*.log
+desktop.ini
+Thumbs.db

@@ -1,0 +1,58 @@
+
+ICT OTE swing strategy on IC Markets USTEC: legs from daily candles, fills checked on 1h candles, 04 Jan 2016 to 18 Dec 2026
+Settings: market=us100, index_commission=0.0, timeframe=1d, compare_timeframes=('1m', '3m'), start=2025-01-01, end=None, swing_strength=2, min_leg_atr=2.0, atr_length=14, require_sweep=True, ote_entry=0.62, stop_level=0.79, stop_buffer=0.0, target_mode=r, target_r=3.0, kill_zone_uk=None, direction=both, platform=mt5, account=raw, slippage=0.0, zero_spread_fill=0.05, driver_tags=True, daily_start=None, charge_swap=True
+Overnight swap at IC Markets' current rates: long -7.56, short -0.66 $ per unit a night (triple on one night a week). Rates were lower when interest rates were near zero, so older years are charged too much.
+Columns: n trades, win rate, average R after costs, total R, net $ per ounce, profit factor,
+max drawdown ($/oz), t-stat (|t| > 2 = unlikely to be luck). R = the trade's planned risk.
+Each win is about 3.00R, so it needs a win rate above 25.0% to break even before costs.
+
+1. OVERALL
+                                         n    win    avg R   total R   net $/oz     PF    max DD      t
+  All trades                           112    26%   -0.02R     -2.6R  $  +713.0   1.06  $-2748.0   +0.2
+  First half (to Jun 2021)              52    25%   -0.15R     -7.7R  $ -1211.5   0.65  $-2007.1   -1.2
+  Second half                           60    27%   +0.08R     +5.0R  $ +1924.5   1.23  $-2148.4   +0.6
+  2025 to 2026 only                     17    29%   +0.25R     +4.3R  $  +680.0   1.24  $-1454.3   +0.3  (too few)
+  Longs                                 47    40%   +0.41R    +19.0R  $ +2260.9   1.57  $ -882.6   +1.1
+  Shorts                                65    15%   -0.33R    -21.7R  $ -1547.9   0.80  $-2820.0   -0.6
+  10.2 trades a year, average hold 3.2 days, average risk $147.72/oz, spread and commission 0.009R a trade, swap -0.079R a trade
+  Exits: stop 83, target 29
+ By year:
+  2016                                  11    27%   +0.05R     +0.6R  $   -32.2   0.91  $ -161.4   -0.1  (too few)
+  2017                                   7    29%   -0.23R     -1.6R  $   -69.3   0.60  $ -114.2   -0.6  (too few)
+  2018                                  13    15%   -0.56R     -7.3R  $  -756.1   0.28  $ -660.8   -2.2  (too few)
+  2019                                  10    30%   +0.04R     +0.4R  $  -246.1   0.60  $ -315.3   -0.7  (too few)
+  2020                                   6     0%   -1.03R     -6.2R  $  -910.9   0.00  $ -848.9   -6.9  (too few)
+  2021                                  11    27%   +0.11R     +1.2R  $  +129.2   1.13  $ -830.5   +0.2  (too few)
+  2022                                  12    25%   -0.01R     -0.1R  $  +638.9   1.37  $ -726.2   +0.4  (too few)
+  2023                                  12    17%   -0.38R     -4.5R  $ -1032.3   0.38  $-1074.8   -1.5  (too few)
+  2024                                  13    46%   +0.82R    +10.7R  $ +2311.8   2.72  $ -939.2   +1.4  (too few)
+  2025                                   8    38%   +0.40R     +3.2R  $  +793.2   1.81  $ -599.3   +0.7  (too few)
+  2026                                   9    22%   +0.11R     +1.0R  $  -113.2   0.94  $-1454.3   -0.1  (too few)
+
+2. HOW MUCH COSTS MATTER (same trades)
+                                         n    win    avg R   total R   net $/oz     PF    max DD      t
+  Before any costs                     112    26%   +0.09R    +10.5R  $ +2153.9   1.19  $-1899.7   +0.6
+  After spread and commission          112    26%   +0.08R     +8.7R  $ +2012.3   1.18  $-1928.4   +0.6
+  After spread, commission and swap    112    26%   -0.02R     -2.6R  $  +713.0   1.06  $-2748.0   +0.2
+
+3. HOW SENSITIVE IT IS (whole period; for understanding only, not for picking)
+   With several rows, one will look best by luck. Changing the rules to the best row
+   and testing on the same data is how the earlier tests fooled us.
+                                         n    win    avg R   total R   net $/oz     PF    max DD      t
+  Your settings                        112    26%   -0.02R     -2.6R  $  +713.0   1.06  $-2748.0   +0.2
+  Stop at the start of the leg          94    19%   -0.37R    -35.1R  $ -3508.0   0.84  $-6437.6   -0.6
+  Target at the leg's end              112    24%   +0.02R     +1.8R  $ +2662.6   1.22  $-2289.2   +0.7
+  Target 2R                            117    31%   -0.09R    -10.8R  $  -797.9   0.93  $-2551.8   -0.3
+  Entry 70.5% instead of 62%           103    25%   -0.02R     -1.8R  $   -68.4   0.99  $-1821.1   -0.0
+  No sweep required                    139    26%   -0.00R     -0.5R  $  -708.7   0.95  $-2092.1   -0.2
+
+4. DAILY CANDLES ONLY, ALL OF MT5'S DAILY HISTORY (a rougher check)
+   Without hourly candles the order of events inside a day is unknown, so this assumes the
+   worst: when a day touches both the stop and the target, the stop counts, and when a day
+   reaches the entry and also makes a new high, the trade is skipped.
+                                         n    win    avg R   total R   net $/oz     PF    max DD      t
+  All (2012 to 2026)                   148    24%   -0.15R    -21.9R  $  -112.7   0.99  $-3642.8   -0.0
+  2010 to 2014                          24    25%   -0.20R     -4.9R  $  -141.5   0.69  $ -200.9   -0.8  (too few)
+  2015 to 2019                          53    19%   -0.42R    -22.5R  $ -1811.9   0.36  $-1762.8   -3.2
+  2020 to 2024                          54    26%   +0.02R     +1.2R  $ +1159.4   1.17  $-2140.7   +0.4
+  2025 to 2029                          17    29%   +0.25R     +4.3R  $  +681.2   1.24  $-1454.6   +0.4  (too few)

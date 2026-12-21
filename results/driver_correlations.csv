@@ -1,0 +1,11 @@
+driver,link,expected,corr_full,corr_2010_2021,corr_2022_on,verdict_full,verdict_2022_on,suggested_strength
+US dollar,direct,-,-0.43,-0.47,-0.36,confirmed,confirmed,0.43
+Real yields,direct,-,-0.35,-0.44,-0.22,confirmed,confirmed,0.35
+US fiscal worries,direct,+,-0.24,-0.29,-0.17,CONTRADICTED,CONTRADICTED,0.24
+Fed policy,indirect,-,-0.23,-0.26,-0.22,confirmed,confirmed,0.23
+Inflation expectations,direct,+,0.13,0.2,0.0,confirmed,weak / no link,0.13
+Energy costs,indirect,+,0.1,0.12,0.07,confirmed,weak / no link,0.1
+Bitcoin,direct,-,0.08,0.07,0.12,weak / no link,CONTRADICTED,0.08
+Stock market stress,direct,+,-0.08,-0.06,-0.12,weak / no link,CONTRADICTED,0.08
+Recession fears,direct,+,0.07,0.16,-0.08,weak / no link,weak / no link,0.07
+Momentum (12-week trend),direct,+,-0.01,-0.03,0.0,weak / no link,weak / no link,0.01

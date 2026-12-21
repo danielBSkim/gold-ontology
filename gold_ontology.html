@@ -1,0 +1,374 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script>function neighbourhoodHighlight(params) {
+  // console.log("in nieghbourhoodhighlight");
+  allNodes = nodes.get({ returnType: "Object" });
+  // originalNodes = JSON.parse(JSON.stringify(allNodes));
+  // if something is selected:
+  if (params.nodes.length > 0) {
+    highlightActive = true;
+    var i, j;
+    var selectedNode = params.nodes[0];
+    var degrees = 2;
+
+    // mark all nodes as hard to read.
+    for (let nodeId in allNodes) {
+      // nodeColors[nodeId] = allNodes[nodeId].color;
+      allNodes[nodeId].color = "rgba(200,200,200,0.5)";
+      if (allNodes[nodeId].hiddenLabel === undefined) {
+        allNodes[nodeId].hiddenLabel = allNodes[nodeId].label;
+        allNodes[nodeId].label = undefined;
+      }
+    }
+    var connectedNodes = network.getConnectedNodes(selectedNode);
+    var allConnectedNodes = [];
+
+    // get the second degree nodes
+    for (i = 1; i < degrees; i++) {
+      for (j = 0; j < connectedNodes.length; j++) {
+        allConnectedNodes = allConnectedNodes.concat(
+          network.getConnectedNodes(connectedNodes[j])
+        );
+      }
+    }
+
+    // all second degree nodes get a different color and their label back
+    for (i = 0; i < allConnectedNodes.length; i++) {
+      // allNodes[allConnectedNodes[i]].color = "pink";
+      allNodes[allConnectedNodes[i]].color = "rgba(150,150,150,0.75)";
+      if (allNodes[allConnectedNodes[i]].hiddenLabel !== undefined) {
+        allNodes[allConnectedNodes[i]].label =
+          allNodes[allConnectedNodes[i]].hiddenLabel;
+        allNodes[allConnectedNodes[i]].hiddenLabel = undefined;
+      }
+    }
+
+    // all first degree nodes get their own color and their label back
+    for (i = 0; i < connectedNodes.length; i++) {
+      // allNodes[connectedNodes[i]].color = undefined;
+      allNodes[connectedNodes[i]].color = nodeColors[connectedNodes[i]];
+      if (allNodes[connectedNodes[i]].hiddenLabel !== undefined) {
+        allNodes[connectedNodes[i]].label =
+          allNodes[connectedNodes[i]].hiddenLabel;
+        allNodes[connectedNodes[i]].hiddenLabel = undefined;
+      }
+    }
+
+    // the main node gets its own color and its label back.
+    // allNodes[selectedNode].color = undefined;
+    allNodes[selectedNode].color = nodeColors[selectedNode];
+    if (allNodes[selectedNode].hiddenLabel !== undefined) {
+      allNodes[selectedNode].label = allNodes[selectedNode].hiddenLabel;
+      allNodes[selectedNode].hiddenLabel = undefined;
+    }
+  } else if (highlightActive === true) {
+    // console.log("highlightActive was true");
+    // reset all nodes
+    for (let nodeId in allNodes) {
+      // allNodes[nodeId].color = "purple";
+      allNodes[nodeId].color = nodeColors[nodeId];
+      // delete allNodes[nodeId].color;
+      if (allNodes[nodeId].hiddenLabel !== undefined) {
+        allNodes[nodeId].label = allNodes[nodeId].hiddenLabel;
+        allNodes[nodeId].hiddenLabel = undefined;
+      }
+    }
+    highlightActive = false;
+  }
+
+  // transform the object into an array
+  var updateArray = [];
+  if (params.nodes.length > 0) {
+    for (let nodeId in allNodes) {
+      if (allNodes.hasOwnProperty(nodeId)) {
+        // console.log(allNodes[nodeId]);
+        updateArray.push(allNodes[nodeId]);
+      }
+    }
+    nodes.update(updateArray);
+  } else {
+    // console.log("Nothing was selected");
+    for (let nodeId in allNodes) {
+      if (allNodes.hasOwnProperty(nodeId)) {
+        // console.log(allNodes[nodeId]);
+        // allNodes[nodeId].color = {};
+        updateArray.push(allNodes[nodeId]);
+      }
+    }
+    nodes.update(updateArray);
+  }
+}
+
+function filterHighlight(params) {
+  allNodes = nodes.get({ returnType: "Object" });
+  // if something is selected:
+  if (params.nodes.length > 0) {
+    filterActive = true;
+    let selectedNodes = params.nodes;
+
+    // hiding all nodes and saving the label
+    for (let nodeId in allNodes) {
+      allNodes[nodeId].hidden = true;
+      if (allNodes[nodeId].savedLabel === undefined) {
+        allNodes[nodeId].savedLabel = allNodes[nodeId].label;
+        allNodes[nodeId].label = undefined;
+      }
+    }
+
+    for (let i=0; i < selectedNodes.length; i++) {
+      allNodes[selectedNodes[i]].hidden = false;
+      if (allNodes[selectedNodes[i]].savedLabel !== undefined) {
+        allNodes[selectedNodes[i]].label = allNodes[selectedNodes[i]].savedLabel;
+        allNodes[selectedNodes[i]].savedLabel = undefined;
+      }
+    }
+
+  } else if (filterActive === true) {
+    // reset all nodes
+    for (let nodeId in allNodes) {
+      allNodes[nodeId].hidden = false;
+      if (allNodes[nodeId].savedLabel !== undefined) {
+        allNodes[nodeId].label = allNodes[nodeId].savedLabel;
+        allNodes[nodeId].savedLabel = undefined;
+      }
+    }
+    filterActive = false;
+  }
+
+  // transform the object into an array
+  var updateArray = [];
+  if (params.nodes.length > 0) {
+    for (let nodeId in allNodes) {
+      if (allNodes.hasOwnProperty(nodeId)) {
+        updateArray.push(allNodes[nodeId]);
+      }
+    }
+    nodes.update(updateArray);
+  } else {
+    for (let nodeId in allNodes) {
+      if (allNodes.hasOwnProperty(nodeId)) {
+        updateArray.push(allNodes[nodeId]);
+      }
+    }
+    nodes.update(updateArray);
+  }
+}
+
+function selectNode(nodes) {
+  network.selectNodes(nodes);
+  neighbourhoodHighlight({ nodes: nodes });
+  return nodes;
+}
+
+function selectNodes(nodes) {
+  network.selectNodes(nodes);
+  filterHighlight({nodes: nodes});
+  return nodes;
+}
+
+function highlightFilter(filter) {
+  let selectedNodes = []
+  let selectedProp = filter['property']
+  if (filter['item'] === 'node') {
+    let allNodes = nodes.get({ returnType: "Object" });
+    for (let nodeId in allNodes) {
+      if (allNodes[nodeId][selectedProp] && filter['value'].includes((allNodes[nodeId][selectedProp]).toString())) {
+        selectedNodes.push(nodeId)
+      }
+    }
+  }
+  else if (filter['item'] === 'edge'){
+    let allEdges = edges.get({returnType: 'object'});
+    // check if the selected property exists for selected edge and select the nodes connected to the edge
+    for (let edge in allEdges) {
+      if (allEdges[edge][selectedProp] && filter['value'].includes((allEdges[edge][selectedProp]).toString())) {
+        selectedNodes.push(allEdges[edge]['from'])
+        selectedNodes.push(allEdges[edge]['to'])
+      }
+    }
+  }
+  selectNodes(selectedNodes)
+}</script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+            
+            
+            
+            
+            
+
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 800px;
+                 background-color: #ffffff;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+<div style="position:absolute;bottom:12px;left:12px;z-index:10;background:#fff;
+     border:1px solid #ddd;border-radius:8px;padding:10px 14px;font:13px sans-serif;
+     color:#2C2C2C;line-height:1.7">
+  <b>Gold price ontology</b><br>
+  <span style="color:#3B6D11">&#9644;</span> raises gold &nbsp;
+  <span style="color:#A32D2D">&#9644;</span> lowers gold<br>
+  Solid, labelled with a number: measured from data (thicker = stronger)<br>
+  Grey dashed: measured, no real link (|r| &lt; 0.10)<br>
+  Dotted, labelled + or &minus;: not measured yet (a guess)<br>
+  Node colours: <span style="color:#378ADD">macro</span> &middot;
+  <span style="color:#1D9E75">demand</span> &middot;
+  <span style="color:#D85A30">risk</span> &middot;
+  <span style="color:#D4537E">market</span> &middot;
+  <span style="color:#7F77DD">environment</span><br>
+  Hover over anything for details.
+</div>
+
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "#EF9F27", "font": {"color": "#2C2C2C"}, "id": "gold_price", "label": "Gold price", "shape": "dot", "size": 40, "title": "Gold price\nMeasured by: Gold futures (yfinance: GC=F)"}, {"color": "#378ADD", "font": {"color": "#2C2C2C"}, "id": "real_yields", "label": "Real yields", "shape": "dot", "size": 22, "title": "Real yields\nGold pays no interest, so higher real bond returns raise the cost of holding it.\nMeasured by: US 10-year TIPS yield (FRED: DFII10)\n\nMeasured correlation with gold: -0.35 (2010-now)\n  2010-2021: -0.44   2022-now: -0.22\n  Verdict: confirmed (since 2022: confirmed)"}, {"color": "#378ADD", "font": {"color": "#2C2C2C"}, "id": "us_dollar", "label": "US dollar", "shape": "dot", "size": 22, "title": "US dollar\nGold is priced in dollars, so a stronger dollar makes it pricier abroad.\nMeasured by: US dollar index (yfinance: DX-Y.NYB)\n\nMeasured correlation with gold: -0.43 (2010-now)\n  2010-2021: -0.47   2022-now: -0.36\n  Verdict: confirmed (since 2022: confirmed)"}, {"color": "#378ADD", "font": {"color": "#2C2C2C"}, "id": "inflation_expectations", "label": "Inflation expectations", "shape": "dot", "size": 22, "title": "Inflation expectations\nGold is bought as a store of value when money is expected to lose value.\nMeasured by: 10-year breakeven inflation (FRED: T10YIE)\n\nMeasured correlation with gold: +0.13 (2010-now)\n  2010-2021: +0.20   2022-now: +0.00\n  Verdict: confirmed (since 2022: weak / no link)"}, {"color": "#378ADD", "font": {"color": "#2C2C2C"}, "id": "fed_policy", "label": "Fed policy", "shape": "dot", "size": 22, "title": "Fed policy\nRate cuts tend to lower real yields and weaken the dollar.\nMeasured by: US 2-year Treasury yield (FRED: DGS2)\n\nMeasured correlation with gold: -0.23 (2010-now)\n  2010-2021: -0.26   2022-now: -0.22\n  Verdict: confirmed (since 2022: confirmed)"}, {"color": "#378ADD", "font": {"color": "#2C2C2C"}, "id": "fiscal_worries", "label": "US fiscal worries", "shape": "dot", "size": 22, "title": "US fiscal worries\nWorries about US debt and deficits push investors towards assets no government can print.\nMeasured by: 10-year term premium (Kim-Wright) (FRED: THREEFYTP10)\n\nMeasured correlation with gold: -0.24 (2010-now)\n  2010-2021: -0.29   2022-now: -0.17\n  Verdict: CONTRADICTED (since 2022: CONTRADICTED)"}, {"color": "#1D9E75", "font": {"color": "#2C2C2C"}, "id": "central_bank_buying", "label": "Central bank buying", "shape": "dot", "size": 22, "title": "Central bank buying\nCentral banks diversify reserves away from the dollar.\nMeasured by: Central bank net purchases (World Gold Council: manual_quarterly)\nNo free data series yet: strength is a guess."}, {"color": "#1D9E75", "font": {"color": "#2C2C2C"}, "id": "pboc_buying", "label": "PBoC (China) buying", "shape": "dot", "size": 22, "title": "PBoC (China) buying\nChina\u0027s central bank is one of the largest and most watched official buyers.\nMeasured by: PBoC reported gold reserves (PBoC: manual_monthly)\nNo free data series yet: strength is a guess."}, {"color": "#1D9E75", "font": {"color": "#2C2C2C"}, "id": "shanghai_premium", "label": "Shanghai gold premium", "shape": "dot", "size": 22, "title": "Shanghai gold premium\nShanghai price minus London price; a high premium signals strong Chinese demand.\nMeasured by: Shanghai premium over London (World Gold Council: manual_daily)\nNo free data series yet: strength is a guess."}, {"color": "#1D9E75", "font": {"color": "#2C2C2C"}, "id": "etf_flows", "label": "Gold ETF flows", "shape": "dot", "size": 22, "title": "Gold ETF flows\nThe clearest view of Western investor demand.\nMeasured by: Gold ETF holdings (World Gold Council: manual_monthly)\nNo free data series yet: strength is a guess."}, {"color": "#1D9E75", "font": {"color": "#2C2C2C"}, "id": "jewellery_demand", "label": "Jewellery demand", "shape": "dot", "size": 22, "title": "Jewellery demand\nLarge in volume (India, China) but price-sensitive, so a weak price driver.\nMeasured by: Jewellery demand (World Gold Council: manual_quarterly)\nNo free data series yet: strength is a guess."}, {"color": "#1D9E75", "font": {"color": "#2C2C2C"}, "id": "festive_season", "label": "Festive and wedding season", "shape": "dot", "size": 22, "title": "Festive and wedding season\nDiwali, Dhanteras and weddings lift Indian demand; the effect on price is weak.\nMeasured by: Indian price premium/discount (World Gold Council: manual_monthly)\nNo free data series yet: strength is a guess."}, {"color": "#1D9E75", "font": {"color": "#2C2C2C"}, "id": "india_import_duty", "label": "India import duty", "shape": "dot", "size": 22, "title": "India import duty\nA duty cut makes gold cheaper in India and lifts demand (e.g. the 2024 cut).\nMeasured by: Import duty changes (news: event)\nNo free data series yet: strength is a guess."}, {"color": "#D85A30", "font": {"color": "#2C2C2C"}, "id": "geopolitical_risk", "label": "Geopolitical risk", "shape": "dot", "size": 22, "title": "Geopolitical risk\nSafe-haven buying during wars and crises.\nMeasured by: Geopolitical Risk Index (Caldara and Iacoviello: GPR)\nNo free data series yet: strength is a guess."}, {"color": "#D85A30", "font": {"color": "#2C2C2C"}, "id": "sanctions", "label": "Sanctions and de-dollarisation", "shape": "dot", "size": 22, "title": "Sanctions and de-dollarisation\nFrozen dollar reserves (e.g. Russia, 2022) push countries towards gold.\nMeasured by: Sanctions events (news: event)\nNo free data series yet: strength is a guess."}, {"color": "#D85A30", "font": {"color": "#2C2C2C"}, "id": "recession_fears", "label": "Recession fears", "shape": "dot", "size": 22, "title": "Recession fears\nInvestors hedge and markets expect rate cuts.\nMeasured by: 10-year minus 2-year yield spread (FRED: T10Y2Y)\n\nMeasured correlation with gold: +0.07 (2010-now)\n  2010-2021: +0.16   2022-now: -0.08\n  Verdict: weak / no link (since 2022: weak / no link)"}, {"color": "#D85A30", "font": {"color": "#2C2C2C"}, "id": "equity_stress", "label": "Stock market stress", "shape": "dot", "size": 22, "title": "Stock market stress\nWhen stocks are falling and fear is high, some money moves into gold.\nMeasured by: VIX volatility index (FRED: VIXCLS)\n\nMeasured correlation with gold: -0.08 (2010-now)\n  2010-2021: -0.06   2022-now: -0.12\n  Verdict: weak / no link (since 2022: CONTRADICTED)"}, {"color": "#D85A30", "font": {"color": "#2C2C2C"}, "id": "policy_uncertainty", "label": "Policy uncertainty", "shape": "dot", "size": 22, "title": "Policy uncertainty\nUncertainty about economic policy (tariffs, budgets, elections) raises hedging demand.\nMeasured by: US Economic Policy Uncertainty Index (FRED: USEPUINDXD)\nNo free data series yet: strength is a guess."}, {"color": "#D4537E", "font": {"color": "#2C2C2C"}, "id": "futures_positioning", "label": "Futures positioning", "shape": "dot", "size": 22, "title": "Futures positioning\nCrowded speculative longs raise the risk of a pullback.\nMeasured by: Commitments of Traders (CFTC: manual_weekly)\nNo free data series yet: strength is a guess."}, {"color": "#D4537E", "font": {"color": "#2C2C2C"}, "id": "gold_momentum", "label": "Momentum (12-week trend)", "shape": "dot", "size": 22, "title": "Momentum (12-week trend)\nTrend-following funds buy what has been rising, so past gains can carry on.\nMeasured by: Gold\u0027s 12-week return up to last week (derived: gold_momentum_12w)\n\nMeasured correlation with gold: -0.01 (2010-now)\n  2010-2021: -0.03   2022-now: +0.00\n  Verdict: weak / no link (since 2022: weak / no link)"}, {"color": "#D4537E", "font": {"color": "#2C2C2C"}, "id": "gold_volatility", "label": "Gold volatility", "shape": "dot", "size": 22, "title": "Gold volatility\nUnlike stocks, gold volatility tends to rise when gold rallies.\nMeasured by: CBOE Gold Volatility Index (GVZ) (FRED: GVZCLS)\nNo free data series yet: strength is a guess."}, {"color": "#D4537E", "font": {"color": "#2C2C2C"}, "id": "comex_inventories", "label": "COMEX inventories", "shape": "dot", "size": 22, "title": "COMEX inventories\nGold moving into New York vaults (e.g. tariff scares) tightens supply elsewhere.\nMeasured by: COMEX registered and eligible stocks (CME: manual_daily)\nNo free data series yet: strength is a guess."}, {"color": "#D4537E", "font": {"color": "#2C2C2C"}, "id": "bitcoin", "label": "Bitcoin", "shape": "dot", "size": 22, "title": "Bitcoin\nA rival \u0027hard asset\u0027 for some investors; the direction of the link is disputed.\nMeasured by: Bitcoin price (yfinance: BTC-USD)\n\nMeasured correlation with gold: +0.08 (2010-now)\n  2010-2021: +0.07   2022-now: +0.12\n  Verdict: weak / no link (since 2022: CONTRADICTED)"}, {"color": "#7F77DD", "font": {"color": "#2C2C2C"}, "id": "energy_costs", "label": "Energy costs", "shape": "dot", "size": 22, "title": "Energy costs\nDiesel and electricity are among the biggest mining expenses.\nMeasured by: Crude oil futures (yfinance: CL=F)\n\nMeasured correlation with gold: +0.10 (2010-now)\n  2010-2021: +0.12   2022-now: +0.07\n  Verdict: confirmed (since 2022: weak / no link)"}, {"color": "#7F77DD", "font": {"color": "#2C2C2C"}, "id": "mining_cost", "label": "Mining cost (AISC)", "shape": "dot", "size": 22, "title": "Mining cost (AISC)\nAll-in sustaining cost acts as a soft long-run floor under the price.\nMeasured by: Industry average AISC (Company reports: manual_quarterly)\nNo free data series yet: strength is a guess."}]);
+                  edges = new vis.DataSet([{"arrows": "to", "color": "#A32D2D", "dashes": false, "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "real_yields", "label": "-0.35", "title": "Real yields lowers Gold price (expected)\nMeasured correlation with gold: -0.35 (2010-now)\n  2010-2021: -0.44   2022-now: -0.22\n  Verdict: confirmed (since 2022: confirmed)\n  (my original guess was 0.7)\nHistorically strongest link; weakened after 2022", "to": "gold_price", "width": 6.8999999999999995}, {"arrows": "to", "color": "#A32D2D", "dashes": false, "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "us_dollar", "label": "-0.43", "title": "US dollar lowers Gold price (expected)\nMeasured correlation with gold: -0.43 (2010-now)\n  2010-2021: -0.47   2022-now: -0.36\n  Verdict: confirmed (since 2022: confirmed)\n  (my original guess was 0.6)", "to": "gold_price", "width": 8.02}, {"arrows": "to", "color": "#3B6D11", "dashes": false, "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "inflation_expectations", "label": "+0.13", "title": "Inflation expectations raises Gold price (expected)\nMeasured correlation with gold: +0.13 (2010-now)\n  2010-2021: +0.20   2022-now: +0.00\n  Verdict: confirmed (since 2022: weak / no link)\n  (my original guess was 0.4)", "to": "gold_price", "width": 3.8200000000000003}, {"arrows": "to", "color": "#A32D2D", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "inflation_expectations", "label": "-", "title": "Inflation expectations lowers Real yields (expected)\nStrength 0.5: a guess, not yet measured\nReal yield = nominal yield - inflation expectations", "to": "real_yields", "width": 3.0}, {"arrows": "to", "color": "#3B6D11", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "fed_policy", "label": "+", "title": "Fed policy raises Real yields (expected)\nStrength 0.6: a guess, not yet measured\nHigher expected policy rate, higher real yields", "to": "real_yields", "width": 3.4}, {"arrows": "to", "color": "#3B6D11", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "fed_policy", "label": "+", "title": "Fed policy raises US dollar (expected)\nStrength 0.5: a guess, not yet measured", "to": "us_dollar", "width": 3.0}, {"arrows": "to", "color": "#A32D2D", "dashes": false, "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "fiscal_worries", "label": "-0.24", "title": "US fiscal worries raises Gold price (expected)\nMeasured correlation with gold: -0.24 (2010-now)\n  2010-2021: -0.29   2022-now: -0.17\n  Verdict: CONTRADICTED (since 2022: CONTRADICTED)\n  (my original guess was 0.3)\nAmbiguous: also lifts yields", "to": "gold_price", "width": 5.359999999999999}, {"arrows": "to", "color": "#3B6D11", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "central_bank_buying", "label": "+", "title": "Central bank buying raises Gold price (expected)\nStrength 0.6: a guess, not yet measured", "to": "gold_price", "width": 3.4}, {"arrows": "to", "color": "#3B6D11", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "pboc_buying", "label": "+", "title": "PBoC (China) buying raises Central bank buying (expected)\nStrength 0.6: a guess, not yet measured", "to": "central_bank_buying", "width": 3.4}, {"arrows": "to", "color": "#3B6D11", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "shanghai_premium", "label": "+", "title": "Shanghai gold premium raises Gold price (expected)\nStrength 0.3: a guess, not yet measured", "to": "gold_price", "width": 2.2}, {"arrows": "to", "color": "#3B6D11", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "etf_flows", "label": "+", "title": "Gold ETF flows raises Gold price (expected)\nStrength 0.5: a guess, not yet measured", "to": "gold_price", "width": 3.0}, {"arrows": "to", "color": "#3B6D11", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "jewellery_demand", "label": "+", "title": "Jewellery demand raises Gold price (expected)\nStrength 0.2: a guess, not yet measured", "to": "gold_price", "width": 1.8}, {"arrows": "to", "color": "#3B6D11", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "festive_season", "label": "+", "title": "Festive and wedding season raises Jewellery demand (expected)\nStrength 0.6: a guess, not yet measured", "to": "jewellery_demand", "width": 3.4}, {"arrows": "to", "color": "#A32D2D", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "india_import_duty", "label": "-", "title": "India import duty lowers Jewellery demand (expected)\nStrength 0.4: a guess, not yet measured", "to": "jewellery_demand", "width": 2.6}, {"arrows": "to", "color": "#3B6D11", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "geopolitical_risk", "label": "+", "title": "Geopolitical risk raises Gold price (expected)\nStrength 0.4: a guess, not yet measured", "to": "gold_price", "width": 2.6}, {"arrows": "to", "color": "#3B6D11", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "geopolitical_risk", "label": "+", "title": "Geopolitical risk raises Central bank buying (expected)\nStrength 0.4: a guess, not yet measured", "to": "central_bank_buying", "width": 2.6}, {"arrows": "to", "color": "#3B6D11", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "sanctions", "label": "+", "title": "Sanctions and de-dollarisation raises Central bank buying (expected)\nStrength 0.5: a guess, not yet measured\ne.g. frozen Russian reserves in 2022", "to": "central_bank_buying", "width": 3.0}, {"arrows": "to", "color": "#B3B3B3", "dashes": [6, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "recession_fears", "label": "+0.07", "title": "Recession fears raises Gold price (expected)\nMeasured correlation with gold: +0.07 (2010-now)\n  2010-2021: +0.16   2022-now: -0.08\n  Verdict: weak / no link (since 2022: weak / no link)\n  (my original guess was 0.3)", "to": "gold_price", "width": 1.5}, {"arrows": "to", "color": "#A32D2D", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "recession_fears", "label": "-", "title": "Recession fears lowers Fed policy (expected)\nStrength 0.5: a guess, not yet measured\nRecession fears bring rate cuts", "to": "fed_policy", "width": 3.0}, {"arrows": "to", "color": "#B3B3B3", "dashes": [6, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "equity_stress", "label": "-0.08", "title": "Stock market stress raises Gold price (expected)\nMeasured correlation with gold: -0.08 (2010-now)\n  2010-2021: -0.06   2022-now: -0.12\n  Verdict: weak / no link (since 2022: CONTRADICTED)\n  (my original guess was 0.3)", "to": "gold_price", "width": 1.5}, {"arrows": "to", "color": "#3B6D11", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "policy_uncertainty", "label": "+", "title": "Policy uncertainty raises Gold price (expected)\nStrength 0.3: a guess, not yet measured", "to": "gold_price", "width": 2.2}, {"arrows": "to", "color": "#A32D2D", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "futures_positioning", "label": "-", "title": "Futures positioning lowers Gold price (expected)\nStrength 0.3: a guess, not yet measured\nExtreme longs tend to reverse", "to": "gold_price", "width": 2.2}, {"arrows": "to", "color": "#B3B3B3", "dashes": [6, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "gold_momentum", "label": "-0.01", "title": "Momentum (12-week trend) raises Gold price (expected)\nMeasured correlation with gold: -0.01 (2010-now)\n  2010-2021: -0.03   2022-now: +0.00\n  Verdict: weak / no link (since 2022: weak / no link)\n  (my original guess was 0.2)", "to": "gold_price", "width": 1.5}, {"arrows": "to", "color": "#3B6D11", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "gold_volatility", "label": "+", "title": "Gold volatility raises Gold price (expected)\nStrength 0.3: a guess, not yet measured", "to": "gold_price", "width": 2.2}, {"arrows": "to", "color": "#3B6D11", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "comex_inventories", "label": "+", "title": "COMEX inventories raises Gold price (expected)\nStrength 0.2: a guess, not yet measured", "to": "gold_price", "width": 1.8}, {"arrows": "to", "color": "#B3B3B3", "dashes": [6, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "bitcoin", "label": "+0.08", "title": "Bitcoin lowers Gold price (expected)\nMeasured correlation with gold: +0.08 (2010-now)\n  2010-2021: +0.07   2022-now: +0.12\n  Verdict: weak / no link (since 2022: CONTRADICTED)\n  (my original guess was 0.1)\nDisputed: competitor or fellow hedge?", "to": "gold_price", "width": 1.5}, {"arrows": "to", "color": "#3B6D11", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "energy_costs", "label": "+", "title": "Energy costs raises Mining cost (AISC) (expected)\nStrength 0.6: a guess, not yet measured", "to": "mining_cost", "width": 3.4}, {"arrows": "to", "color": "#3B6D11", "dashes": [2, 6], "font": {"background": "#ffffff", "size": 16, "strokeWidth": 0}, "from": "mining_cost", "label": "+", "title": "Mining cost (AISC) raises Gold price (expected)\nStrength 0.2: a guess, not yet measured\nLong-run floor only", "to": "gold_price", "width": 1.8}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {
+    "configure": {
+        "enabled": false
+    },
+    "edges": {
+        "color": {
+            "inherit": true
+        },
+        "smooth": {
+            "enabled": true,
+            "type": "dynamic"
+        }
+    },
+    "interaction": {
+        "dragNodes": true,
+        "hideEdgesOnDrag": false,
+        "hideNodesOnDrag": false
+    },
+    "physics": {
+        "barnesHut": {
+            "avoidOverlap": 0,
+            "centralGravity": 0.4,
+            "damping": 0.09,
+            "gravitationalConstant": -4000,
+            "springConstant": 0.001,
+            "springLength": 120
+        },
+        "enabled": true,
+        "stabilization": {
+            "enabled": true,
+            "fit": true,
+            "iterations": 1000,
+            "onlyDynamicEdges": false,
+            "updateInterval": 50
+        }
+    }
+};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>

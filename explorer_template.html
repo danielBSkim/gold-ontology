@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold price ontology</title>
+<meta name="claude:search" content="An interactive map of what moves the gold price: news types, the economic drivers they push, and the trading strategies built on them, with every link labelled by what real data showed. Click any part of the graph to see its mechanism, data source, measured evidence and test results. A knowledge graph and research explorer on a gold background, like an annotated network diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14110b);--ink:light-dark(#18140c,#f3ecdc);--soft:light-dark(#5d5545,#b9ae96);--line:light-dark(#e7e0cf,#3a3326);--panel:light-dark(#fbf8f1,#1d1910);--gold:#e3b23c;--gold-ink:#1b1505;--cobalt:light-dark(#1f4fd8,#7fa2ff);--red:light-dark(#c8281c,#ff6f61);--grey:light-dark(#9a917f,#7d7462);--faint:light-dark(#cfc6b2,#4d4535)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+p{margin:.4em 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--gold);color:var(--gold-ink)}
+.hero h1{font-size:clamp(34px,5vw,52px);font-weight:700;letter-spacing:-.01em}
+.hero .lede{font-size:clamp(17px,1.6vw,20px);max-width:62ch;margin-top:12px}
+.by{margin-top:6px;font-size:14px;opacity:.8}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 28px;margin-top:28px}
+.stat b{display:block;font-family:Sora,sans-serif;font-size:clamp(30px,3.6vw,42px);line-height:1}
+.stat span{font-size:14px}
+</style>
+<header class="band hero"><div class="wrap">
+  <h1>What moves gold, and what survived testing</h1>
+  <p class="lede">A working ontology of the gold price: the news that hits it, the economic drivers that news pushes, and the trading strategies built on top. Every link is labelled with what real market data showed.</p>
+  <p class="by">A research project by Daniel Byung Soo Kim · ontology version 0.4, December 2026</p>
+  <div class="stats" id="stats"></div>
+</div></header>
+
+<style>
+.graph-band{background:var(--bg)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.controls h2{font-size:clamp(24px,2.6vw,32px);margin-right:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{font:500 14px Inter,sans-serif;min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--soft);margin:0 0 10px}
+.key i{display:inline-block;width:26px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:6px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:1100px){.layout{grid-template-columns:minmax(0,1fr) 340px}}
+.gwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#g{display:block;min-width:860px;width:100%;height:auto}
+#g text{font:14px Inter,sans-serif;fill:var(--ink)}
+#g .colh{font:600 15px Sora,sans-serif;fill:var(--soft)}
+#g .grph{font:600 13px Inter,sans-serif;fill:var(--soft)}
+#g .node rect{fill:var(--bg);stroke:var(--line);stroke-width:1}
+#g .node{cursor:pointer}
+#g .node.news rect{stroke:var(--grey)}
+#g .node.drv rect{stroke:var(--ink);stroke-opacity:.35}
+#g .node.clock rect{stroke-dasharray:3 3}
+#g .node.str rect{stroke-width:1.5}
+#g .node.str.forward_test rect{stroke:var(--cobalt);stroke-width:2.5}
+#g .node.str.rejected text{fill:var(--soft)}
+#g .node.sel rect{stroke:var(--cobalt);stroke-width:3}
+#g .node:focus-visible rect{stroke:var(--cobalt);stroke-width:3}
+#g .gold rect{fill:var(--gold);stroke:none}
+#g .gold text{fill:var(--gold-ink);font:700 19px Sora,sans-serif}
+#g path{fill:none;stroke-width:1.6;transition:opacity .15s}
+#g .measured{stroke:var(--ink);stroke-width:2.6}
+#g .weak{stroke:var(--grey)}
+#g .contradicted{stroke:var(--red);stroke-width:2.6}
+#g .definition{stroke:var(--ink);stroke-dasharray:1 4;stroke-linecap:round}
+#g .untested{stroke:var(--faint);stroke-dasharray:5 4}
+#g .uses{stroke:var(--cobalt);stroke-width:1.4;opacity:.16}
+#g .timed{stroke:var(--grey);stroke-dasharray:2 3;opacity:0}
+#g.hide-untested .untested{display:none}
+#g.hide-uses .uses{display:none}
+#g.focus path,#g.focus .node{opacity:.12}
+#g.focus .on{opacity:1!important}
+#g.focus path.uses.on,#g.focus path.timed.on{opacity:1!important;display:inline}
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--panel);align-self:start}
+@media(min-width:1100px){.panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+.panel h3{font-size:22px;margin-bottom:6px}
+.panel .kind{font-size:13px;color:var(--soft)}
+.panel dl{margin:12px 0 0;display:grid;gap:10px}
+.panel dt{font-size:13px;color:var(--soft)}
+.panel dd{margin:0}
+.panel ul{margin:4px 0 0;padding-left:18px}
+.chip{display:inline-block;font:600 12px Inter,sans-serif;padding:2px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.c-measured{color:var(--ink)}.c-weak{color:var(--grey)}.c-contradicted{color:var(--red)}.c-untested{color:var(--soft)}.c-definition{color:var(--soft)}
+.c-rejected{color:var(--grey)}.c-not_proven{color:var(--soft)}.c-forward_test{color:var(--cobalt)}
+.panel a.lnk{color:var(--cobalt);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.hint{font-size:13px;color:var(--soft);margin-top:8px}
+</style>
+<section class="band graph-band" id="map"><div class="wrap">
+  <div class="controls">
+    <h2>The ontology map</h2>
+    <div class="seg" role="group" aria-label="Which links to show">
+      <button id="b-all" aria-pressed="true">All links</button>
+      <button id="b-tested" aria-pressed="false">Tested only</button>
+    </div>
+    <div class="seg" role="group" aria-label="Strategy links">
+      <button id="b-uses" aria-pressed="true">Strategy links</button>
+    </div>
+  </div>
+  <p class="key">
+    <span><i style="border-color:var(--ink);border-top-width:3px"></i>measured and confirmed</span>
+    <span><i style="border-color:var(--grey)"></i>tested, weak</span>
+    <span><i style="border-color:var(--red);border-top-width:3px"></i>tested, contradicted</span>
+    <span><i style="border-color:var(--faint);border-top-style:dashed"></i>not tested yet</span>
+    <span><i style="border-color:var(--cobalt)"></i>strategy uses</span>
+  </p>
+  <div class="layout">
+    <div class="gwrap"><svg id="g" role="img" aria-label="Network diagram: news types on the left push economic drivers in the middle, which push the gold price; trading strategies on the right draw on the drivers. Line style shows what testing found."></svg></div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+  <p class="hint">Click any box to trace its links; click it again, or the background, to clear. On a phone, scroll the map sideways.</p>
+</div></section>
+
+<style>
+.news-band{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.news-band h2,.conf-band h2,.str-band h2{font-size:clamp(26px,3vw,38px);max-width:24ch}
+.sub{color:var(--soft);max-width:68ch;margin-top:8px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:30px;margin-top:26px}
+#slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px 32px}
+.princ{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.pr{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.pr h3{font-size:17px;margin-bottom:6px}
+.pr p{font-size:15px}
+.pr .chip{margin-top:8px}
+.slots h3{font-size:18px;margin-bottom:12px}
+.slot{margin-bottom:16px}
+.slot .nm{font-weight:600}
+.slot .t{font-size:13px;color:var(--soft)}
+.bar{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:5px}
+.bar .lab{width:92px;flex:none;color:var(--soft)}
+.bar .tr{flex:1;height:14px;background:transparent}
+.bar .fill{height:100%;border-radius:3px}
+.bar .v{width:58px;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+</style>
+<section class="band news-band" id="news"><div class="wrap">
+  <h2>How news reaches the gold price</h2>
+  <p class="sub">News never moves gold directly: it shifts a driver (rates, the dollar, risk, demand), and the driver moves gold. The ontology holds 18 news types with their channels, and six rules about how reactions play out.</p>
+  <div class="cols">
+    <div class="slots">
+      <h3>Gold's average move in the first 5 minutes after big US releases, IC Markets 5-minute data</h3>
+      <div id="slots"></div>
+      <p class="note">After those first 5 minutes the direction was close to a coin flip: none of 144 follow or fade rules held up on unseen data.</p>
+    </div>
+    <div class="princ" id="princ"></div>
+  </div>
+</div></section>
+
+<style>
+.conf-band{background:var(--bg)}
+.corr,.axlab{max-width:980px}.corr{margin-top:22px}
+.cr{display:grid;grid-template-columns:minmax(120px,250px) minmax(0,1fr) 64px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.cr .nm{font-weight:500}
+.cr .nm small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.ax{position:relative;height:18px}
+.ax::before{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;border-left:1px solid var(--line)}
+.ax b{position:absolute;top:2px;height:14px;border-radius:3px}
+.cr .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.axlab{display:grid;grid-template-columns:minmax(120px,250px) minmax(0,1fr) 64px;gap:12px;font-size:13px;color:var(--soft);margin-top:6px}
+.axlab div{display:flex;justify-content:space-between}
+</style>
+<section class="band conf-band" id="drivers"><div class="wrap">
+  <h2>The dollar and real yields are the links that held</h2>
+  <p class="sub">Weekly correlation between each driver's data and gold, January 2010 to December 2026 (FRED and Yahoo Finance). Bars left of the line move against gold. The real-yield link roughly halved after 2022, as central banks bought record amounts of gold.</p>
+  <div class="corr" id="corr"></div>
+  <div class="axlab"><span></span><div><span>-0.5 · moves against gold</span><span>moves with gold · +0.5</span></div><span></span></div>
+</div></section>
+
+<style>
+.str-band{background:var(--panel);border-top:1px solid var(--line)}
+.srow{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 24px;padding:16px 0;border-bottom:1px solid var(--line)}
+@media(min-width:800px){.srow{grid-template-columns:110px minmax(0,1.1fr) minmax(0,1fr)}}
+.srow .tn{font-size:13px;color:var(--soft)}
+.srow h3{font-size:18px}
+.srow .hl{font-weight:600;font-variant-numeric:tabular-nums}
+.srow .ls{font-size:15px;color:var(--soft)}
+.srow .chip{margin-top:6px}
+.srow.forward_test h3{color:var(--cobalt)}
+</style>
+<section class="band str-band" id="strategies"><div class="wrap">
+  <h2>Eight trading ideas, tested on real broker data</h2>
+  <p class="sub">Each idea was coded with its rules fixed before testing, run on IC Markets prices after real spreads, commissions and swaps, and judged on data it had never seen. Five failed, one is unproven, and two are in locked forward tests. Trend following is also running on a demo account.</p>
+  <div id="strs" style="margin-top:18px"></div>
+</div></section>
+
+<style>
+.foot{background:var(--ink);color:var(--bg)}
+.foot h2{font-size:22px;margin-bottom:10px}
+.foot .fc{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;font-size:15px}
+.foot ul{margin:6px 0 0;padding-left:18px}
+.foot code{font-size:14px}
+</style>
+<footer class="band foot"><div class="wrap">
+  <div class="fc">
+    <div><h2>Method</h2><p>Rules fixed before each test; results split into halves or run on later, unseen data; real IC Markets costs; t-statistics reported, and a result counts only if it survives new data. Two simulator bugs found along the way are written up rather than hidden.</p></div>
+    <div><h2>Data</h2><ul><li>IC Markets prices via the MetaTrader 5 Python API (1-minute to daily)</li><li>FRED (US yields, inflation expectations)</li><li>Yahoo Finance (dollar index, oil, Bitcoin, stocks)</li><li>World Gold Council, CFTC, PBoC for untested demand drivers</li></ul></div>
+    <div><h2>Built with</h2><p>Python (pandas, NumPy), TradingView Pine Script, MQL5. The ontology lives in <code>gold_ontology.yaml</code>; this page is generated from it.</p></div>
+  </div>
+</div></footer>
+
+<script>
+{
+const D = __DATA__;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const fmt = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+const STATUS = {measured:"measured, confirmed", weak:"tested, weak", contradicted:"tested, contradicted", untested:"not tested yet", definition:"true by definition"};
+const SSTAT = {rejected:"rejected", not_proven:"not proven", forward_test:"in a forward test"};
+
+// ---------- header figures
+const rel = D.relationships, nt = D.news, st = D.strategies;
+const cnt = (a, k, v) => a.filter(x => x[k] === v).length;
+document.getElementById("stats").innerHTML = [
+  [D.drivers.length, "economic drivers"],
+  [nt.length, "news types and their channels"],
+  [rel.filter(r => r.evidence.status !== "untested").length + " of " + rel.length, "driver links tested on data"],
+  [st.length, "strategies tested on broker data"],
+  [cnt(st, "status", "forward_test"), "in locked forward tests"]
+].map(([n, t]) => `<div class="stat"><b>${esc(n)}</b><span>${esc(t)}</span></div>`).join("");
+
+// ---------- graph layout
+const W = 1200, RH = 27, HH = 30;
+const X = {news: 8, drv: 400, gold: 735, str: 930}, CW = {news: 268, drv: 250, gold: 110, str: 262};
+const nodes = {}, edges = [];
+let y = 36;
+const put = (id, col, label, cls, data) => { nodes[id] = {id, col, label, cls, data, x: X[col], y, w: CW[col]}; y += RH; };
+const heads = [];
+heads.push({col: "news", t: "News", y: 22});
+y = 36;
+for (const n of nt) put(n.id, "news", n.label, "news", n);
+y += 12; heads.push({col: "news", t: "Market clock (UK time)", y: y + 4}); y += HH - 6;
+for (const s of D.sessions) put(s.id, "news", s.label + "  " + s.time, "news clock", Object.assign({kind: "session"}, s));
+for (const s of D.slots) put(s.id, "news", "US data " + s.time_uk + " UK", "news clock", Object.assign({kind: "slot"}, s));
+const leftH = y;
+heads.push({col: "drv", t: "Drivers", y: 22});
+y = 36;
+const groups = [];
+for (const [cat, catLabel] of Object.entries(D.categories)) {
+  const ds = D.drivers.filter(d => d.category === cat);
+  if (!ds.length) continue;
+  groups.push({t: catLabel, y: y + 14}); y += 24;
+  for (const d of ds) put(d.id, "drv", d.label, "drv", d);
+  y += 6;
+}
+const midH = y;
+const H = Math.max(leftH, midH) + 20;
+heads.push({col: "str", t: "Strategies tested", y: 22});
+const sGap = (H - 70) / st.length;
+st.forEach((s, i) => { y = 46 + i * sGap; put(s.id, "str", s.label, "str " + s.status, s); nodes[s.id].h = 42; });
+nodes.gold_price = {id: "gold_price", col: "gold", label: "Gold price", cls: "gold", x: X.gold, y: 60, w: CW.gold, h: midH - 90, data: {kind: "asset"}};
+
+// edges
+for (const n of nt) for (const a of n.affects) edges.push({from: n.id, to: a.to, cls: n.evidence.status, kind: "affects", sign: a.sign});
+for (const r of rel) edges.push({from: r.from, to: r.to, cls: r.evidence.status, kind: "influences", sign: r.sign, ev: r.evidence, note: r.note});
+for (const s of st) for (const u of s.uses) if (nodes[u]) edges.push({from: u, to: s.id, cls: "uses", kind: "uses"});
+for (const n of nt) if (n.timed_by && nodes[n.timed_by]) edges.push({from: n.timed_by, to: n.id, cls: "timed", kind: "timed"});
+
+const svg = document.getElementById("g");
+const cy = n => n.y + (n.h || 23) / 2;
+function path(e) {
+  const a = nodes[e.from], b = nodes[e.to];
+  if (!a || !b) return "";
+  if (a.col === b.col) {                         // within a column: an arc on its left side
+    const x = a.x, y1 = cy(a), y2 = cy(b), bend = 26 + Math.abs(y2 - y1) * .18;
+    return `M${x},${y1} C${x - bend},${y1} ${x - bend},${y2} ${x},${y2}`;
+  }
+  const x1 = a.x + a.w, y1 = cy(a);
+  let x2 = b.x, y2 = cy(b);
+  if (b.col === "gold") { const g = b; y2 = g.y + 20 + (y1 - 36) / (midH - 36) * (g.h - 40); }
+  const dx = (x2 - x1) * .5;
+  return `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`;
+}
+const order = ["uses", "timed", "untested", "weak", "definition", "measured", "contradicted"];
+const sorted = edges.slice().sort((p, q) => order.indexOf(p.cls) - order.indexOf(q.cls));
+const g = nodes.gold_price;
+const nodeSvg = n => {
+  if (n.col === "gold") return `<g class="node gold" data-id="gold_price" tabindex="0" role="button" aria-label="Gold price"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="16"/><text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 - 6}" text-anchor="middle">Gold</text><text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 + 14}" text-anchor="middle">price</text></g>`;
+  const h = n.h || 23, lim = n.col === "str" ? 28 : 31, lab = n.label.length > lim ? n.label.slice(0, lim - 1).trimEnd() + "…" : n.label;
+  const badge = n.col === "str" ? `<text x="${n.x + 10}" y="${n.y + 34}" style="font-size:12.5px;fill:var(--soft)">${esc(n.data.test + " · " + SSTAT[n.data.status])}</text>` : "";
+  const ty = n.col === "str" ? n.y + 17 : n.y + 16.5;
+  return `<g class="node ${n.cls}" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.label)}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${h}" rx="6"/><text x="${n.x + 10}" y="${ty}">${esc(lab)}</text>${badge}</g>`;
+};
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+svg.innerHTML =
+  heads.map(h => `<text class="colh" x="${X[h.col]}" y="${h.y}">${esc(h.t)}</text>`).join("") +
+  groups.map(gp => `<text class="grph" x="${X.drv}" y="${gp.y}">${esc(gp.t)}</text>`).join("") +
+  sorted.map((e, i) => `<path class="${e.cls}" data-i="${edges.indexOf(e)}" d="${path(e)}"/>`).join("") +
+  Object.values(nodes).map(nodeSvg).join("");
+
+// ---------- detail panel
+const panel = document.getElementById("panel");
+const nameOf = id => nodes[id] ? nodes[id].label : id;
+const link = id => `<a class="lnk" data-go="${esc(id)}">${esc(nameOf(id))}</a>`;
+const chip = s => `<span class="chip c-${esc(s)}">${esc(STATUS[s] || SSTAT[s] || s)}</span>`;
+const signTxt = s => s === "+" ? "pushes up" : "pushes down";
+function intro() {
+  panel.innerHTML = `<h3>How to read the map</h3><p class="kind">News on the left pushes the drivers in the middle, the drivers push the gold price, and the strategies on the right were built on those drivers and tested.</p>
+  <dl><dt>Start here</dt><dd>${link("us_dollar")}: the strongest measured link<br>${link("us_inflation_data")}: how one release reaches gold<br>${link("s_turtle")}: the strategy that survived testing</dd>
+  <dt>Line styles</dt><dd>Solid dark lines were confirmed by data; grey were weak; red were contradicted; dashed have not been tested yet.</dd></dl>`;
+}
+function show(id) {
+  const n = nodes[id]; if (!n) return intro();
+  const d = n.data; let h = "";
+  if (n.col === "gold") {
+    const ins = rel.filter(r => r.to === "gold_price");
+    h = `<h3>Gold price</h3><p class="kind">XAUUSD spot gold, the asset being explained</p><dl><dt>Drivers with a direct link (${ins.length})</dt><dd><ul>${ins.map(r => `<li>${link(r.from)}: ${signTxt(r.sign)} ${chip(r.evidence.status)}</li>`).join("")}</ul></dd></dl>`;
+  } else if (n.cls.startsWith("drv")) {
+    const out = rel.filter(r => r.from === id), inn = rel.filter(r => r.to === id);
+    const news = nt.filter(x => x.affects.some(a => a.to === id)), strs = st.filter(s => s.uses.includes(id));
+    const e = d.evidence || {};
+    h = `<h3>${esc(d.label)}</h3><p class="kind">Driver · ${esc(D.categories[d.category])}</p><dl>
+    <dt>Mechanism</dt><dd>${esc(d.mechanism)}</dd>
+    ${d.indicator ? `<dt>Measured by</dt><dd>${esc(d.indicator.name)} (${esc(d.indicator.source)}${d.indicator.code ? ", " + esc(d.indicator.code) : ""})</dd>` : ""}
+    ${e.weekly_corr_2010_2026 !== undefined ? `<dt>Weekly correlation with gold</dt><dd><b>${fmt(e.weekly_corr_2010_2026)}</b> since 2010 · ${fmt(e.weekly_corr_2010_2021)} in 2010-21 · ${fmt(e.weekly_corr_2022_on)} since 2022<br>${esc(e.verdict)}</dd>` : ""}
+    ${d.evidence_hourly ? `<dt>Hourly evidence</dt><dd>${esc(d.evidence_hourly.result)} (${esc(d.evidence_hourly.test)})</dd>` : ""}
+    ${out.length ? `<dt>Pushes</dt><dd><ul>${out.map(r => `<li>${link(r.to)}: ${r.sign === "+" ? "same direction" : "opposite direction"} ${chip(r.evidence.status)}${r.evidence.note ? `<br><small>${esc(r.evidence.note)}</small>` : ""}</li>`).join("")}</ul></dd>` : ""}
+    ${inn.length ? `<dt>Pushed by</dt><dd>${inn.map(r => link(r.from)).join(", ")}</dd>` : ""}
+    ${news.length ? `<dt>News that moves it</dt><dd>${news.map(x => link(x.id)).join(", ")}</dd>` : ""}
+    ${strs.length ? `<dt>Used by strategies</dt><dd>${strs.map(s => link(s.id)).join(", ")}</dd>` : ""}</dl>`;
+  } else if (n.cls.startsWith("news clock")) {
+    h = d.kind === "slot"
+      ? `<h3>US data at ${esc(d.time_uk)} UK</h3><p class="kind">Release slot · ${esc(d.time_ny)} New York</p><dl><dt>Typical releases</dt><dd>${esc((d.examples || []).join(", "))}</dd><dt>Measured</dt><dd>${esc(d.measured.events)} big releases; first 5 minutes $${esc(d.measured.first_5min_move_usd)} vs $${esc(d.measured.quiet_day_move_usd)} on quiet days; follow-through: ${esc(d.measured.follow_through)}</dd><dt>News in this slot</dt><dd>${nt.filter(x => x.timed_by === id).map(x => link(x.id)).join(", ")}</dd></dl>`
+      : `<h3>${esc(d.label)}</h3><p class="kind">Trading session · ${esc(d.time)} UK</p>${d.note ? `<p>${esc(d.note)}</p>` : ""}<dl><dt>Used by strategies</dt><dd>${st.filter(s => s.uses.includes(id)).map(s => link(s.id)).join(", ") || "none"}</dd></dl>`;
+  } else if (n.cls.startsWith("news")) {
+    h = `<h3>${esc(d.label)}</h3><p class="kind">News · ${esc(d.kind)} · ${esc(d.when)}</p><dl>
+    <dt>What it does to gold</dt><dd>${esc(d.gold_reaction)}</dd>
+    <dt>Channels (its strong or hawkish form)</dt><dd><ul>${d.affects.map(a => `<li>${link(a.to)} ${a.sign === "+" ? "up" : "down"}</li>`).join("")}</ul></dd>
+    <dt>Reported by</dt><dd>${esc((d.reported_by || []).join(", "))}</dd>
+    <dt>Evidence</dt><dd>${chip(d.evidence.status)}${d.evidence.note ? `<br>${esc(d.evidence.note)}` : ""}</dd>
+    ${d.timed_by ? `<dt>Release slot</dt><dd>${link(d.timed_by)}</dd>` : ""}</dl>`;
+  } else {
+    const r = d.result || {};
+    h = `<h3>${esc(d.label)}</h3><p class="kind">${esc(d.test)} · ${chip(d.status)}</p><dl>
+    <dt>Idea</dt><dd>${esc(d.idea)}</dd>
+    <dt>Result</dt><dd><b>${esc(d.headline)}</b><ul>${Object.entries(r).map(([k, v]) => `<li>${esc(k.replace(/_/g, " "))}: ${esc(v)}</li>`).join("")}</ul></dd>
+    <dt>Lesson</dt><dd>${esc(d.lesson)}</dd>
+    <dt>Built on</dt><dd>${d.uses.map(link).join(", ")}</dd>
+    <dt>Data and method</dt><dd>${esc(d.data)}. ${esc(d.method)}.</dd>
+    ${d.also ? `<dt>Live</dt><dd>${esc(d.also)}</dd>` : ""}
+    <dt>Code</dt><dd>${esc(d.files.join(", "))}</dd></dl>`;
+  }
+  panel.innerHTML = h;
+}
+
+// ---------- interaction
+let sel = null;
+function focusOn(id) {
+  sel = id === sel ? null : id;
+  svg.classList.toggle("focus", !!sel);
+  svg.querySelectorAll(".on,.sel").forEach(el => el.classList.remove("on", "sel"));
+  if (!sel) { intro(); return; }
+  const keep = new Set([sel]);
+  svg.querySelectorAll("path").forEach(p => {
+    const e = edges[+p.dataset.i];
+    if (e.from === sel || e.to === sel) { p.classList.add("on"); keep.add(e.from); keep.add(e.to); }
+  });
+  svg.querySelectorAll(".node").forEach(el => { if (keep.has(el.dataset.id)) el.classList.add("on"); if (el.dataset.id === sel) el.classList.add("sel"); });
+  show(sel);
+}
+svg.addEventListener("click", ev => { const n = ev.target.closest(".node"); focusOn(n ? n.dataset.id : sel); });
+svg.addEventListener("keydown", ev => { const n = ev.target.closest(".node"); if (n && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); focusOn(n.dataset.id); } });
+panel.addEventListener("click", ev => { const a = ev.target.closest("[data-go]"); if (a) { sel = null; focusOn(a.dataset.go); } });
+const seg = (on, off, fn) => { on.setAttribute("aria-pressed", "true"); if (off) off.setAttribute("aria-pressed", "false"); fn(); };
+const bAll = document.getElementById("b-all"), bT = document.getElementById("b-tested"), bU = document.getElementById("b-uses");
+bAll.onclick = () => seg(bAll, bT, () => svg.classList.remove("hide-untested"));
+bT.onclick = () => seg(bT, bAll, () => svg.classList.add("hide-untested"));
+bU.onclick = () => { const on = bU.getAttribute("aria-pressed") !== "true"; bU.setAttribute("aria-pressed", String(on)); svg.classList.toggle("hide-uses", !on); };
+intro();
+
+// ---------- news principles and release slots
+document.getElementById("princ").innerHTML = D.principles.map(p => `<div class="pr"><h3>${esc(p.label)}</h3><p>${esc(p.text)}</p>${chip(p.evidence.status)}</div>`).join("");
+const mx = Math.max(...D.slots.map(s => s.measured.first_5min_move_usd));
+document.getElementById("slots").innerHTML = D.slots.map(s => `<div class="slot"><div class="nm">${esc(s.time_uk)} UK <span class="t">(${esc(s.time_ny)} New York) · ${esc(s.examples.slice(0, 3).join(", "))}</span></div>
+  <div class="bar"><span class="lab">quiet day</span><span class="tr"><span class="fill" style="display:block;width:${s.measured.quiet_day_move_usd / mx * 100}%;background:var(--grey)"></span></span><span class="v">$${s.measured.quiet_day_move_usd.toFixed(2)}</span></div>
+  <div class="bar"><span class="lab">release day</span><span class="tr"><span class="fill" style="display:block;width:${s.measured.first_5min_move_usd / mx * 100}%;background:var(--gold)"></span></span><span class="v">$${s.measured.first_5min_move_usd.toFixed(2)}</span></div></div>`).join("");
+
+// ---------- weekly correlations
+document.getElementById("corr").innerHTML = D.correlations.map(c => {
+  const v = c.corr, w = Math.min(Math.abs(v) / .5, 1) * 50, left = v < 0 ? 50 - w : 50;
+  const col = c.verdict === "CONTRADICTED" ? "var(--red)" : c.verdict === "confirmed" ? "var(--ink)" : "var(--grey)";
+  return `<div class="cr"><div class="nm">${esc(c.driver)}<small>${esc(c.verdict === "CONTRADICTED" ? "contradicted: expected " + (c.expected === "+" ? "up" : "down") : c.verdict)} · since 2022 ${fmt(c.since2022)}</small></div><div class="ax"><b style="left:${left}%;width:${w}%;background:${col}"></b></div><div class="v">${fmt(v)}</div></div>`;
+}).join("");
+
+// ---------- strategies
+document.getElementById("strs").innerHTML = st.map(s => `<div class="srow ${esc(s.status)}"><div class="tn">${esc(s.test)}<br>${chip(s.status)}</div><div><h3>${esc(s.label)}</h3><p class="hl">${esc(s.headline)}</p></div><div class="ls">${esc(s.lesson)}</div></div>`).join("");
+addEventListener("claude:export", e => e.detail.setRows("#strs", st.map(s => ({Test: s.test, Strategy: s.label, Status: SSTAT[s.status], Result: s.headline, Lesson: s.lesson}))));
+}
+</script>
+</body>
+</html>

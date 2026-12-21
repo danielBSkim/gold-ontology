@@ -1,0 +1,139 @@
+//@version=6
+// ICT OTE strategy, version 1 (no market structure shift yet).
+// Use on an ICMARKETS:XAUUSD 1-hour chart. Results appear in the Strategy Tester tab.
+//
+// Bias (daily):  bullish after a daily close above the latest daily swing high,
+//                bearish after a close below the latest daily swing low.
+//                Dealing range = latest daily swing high and low; 50% = equilibrium.
+// Setup (4H):    bullish leg = 4H swing low then a higher 4H swing high (shorts mirror).
+//                Legs smaller than (min leg x 4H ATR) are ignored.
+// Trade (1H):    limit order at the OTE entry (70.5% retracement), stop beyond the
+//                leg's swing low/high plus a buffer, target back to the swing high/low.
+//
+// Higher-timeframe values are taken from the last CLOSED daily / 4H candle, so the
+// backtest does not repaint. Commission is set to IC Markets via TradingView
+// ($3 per $100k per side, about $0.11/oz each way at current prices).
+strategy("ICT OTE strategy (v1)", shorttitle = "ICT OTE", overlay = true,
+     initial_capital = 10000, currency = currency.USD,
+     default_qty_type = strategy.fixed, default_qty_value = 1,
+     commission_type = strategy.commission.cash_per_contract, commission_value = 0.11,
+     slippage = 3, pyramiding = 0,
+     margin_long = 5, margin_short = 5)   // 5% margin = 20:1, the UK retail limit on gold.
+     // Without this, TradingView demands the full value of each ounce (~$3,650) and
+     // rejects every order on a small account, so the tester shows no trades.
+
+// ---------------------------------------------------------------- settings
+k          = input.int(2, "Swing strength (candles each side)", minval = 1)
+minLegAtr  = input.float(2.0, "Ignore 4H legs smaller than (x 4H ATR)", minval = 0, step = 0.5)
+oteEntry   = input.float(0.705, "OTE entry (retracement of the leg)", minval = 0.5, maxval = 0.9, step = 0.005)
+stopBuffer = input.float(0.5, "Stop buffer beyond the swing ($)", minval = 0, step = 0.1)
+targetMode = input.string("Swing", "Target", options = ["Swing", "Fixed R"])
+targetR    = input.float(2.0, "Fixed R target (if Target = Fixed R)", minval = 0.5, step = 0.25)
+useBias    = input.bool(true, "Trade with the daily bias only")
+usePD      = input.bool(true, "Longs in discount, shorts in premium")
+direction  = input.string("Both", "Direction", options = ["Both", "Long only", "Short only"])
+expiryBars = input.int(120, "Cancel an unfilled order after (bars)", minval = 1)
+showZones  = input.bool(true, "Show entry, stop and target lines")
+
+// ---------------------------------------------------------------- daily bias + dealing range
+dailyState() =>
+    ph = ta.pivothigh(high, k, k)
+    pl = ta.pivotlow(low, k, k)
+    var float sh = na
+    var float sl = na
+    var int bias = 0
+    if not na(ph)
+        sh := ph
+    if not na(pl)
+        sl := pl
+    if not na(sh) and close > sh
+        bias := 1
+    else if not na(sl) and close < sl
+        bias := -1
+    eq = na(sh) or na(sl) ? na : (sh + sl) / 2
+    [bias[1], eq[1]]
+
+// ---------------------------------------------------------------- 4H impulse legs
+legState() =>
+    ph = ta.pivothigh(high, k, k)
+    pl = ta.pivotlow(low, k, k)
+    a = ta.atr(14)
+    var float lastHigh = na
+    var int lastHighBar = na
+    var float lastLow = na
+    var int lastLowBar = na
+    var int legId = 0
+    var int legDir = 0
+    var float legOrigin = na
+    var float legExtreme = na
+    pivotBar = bar_index - k
+    pivotAtr = a[k]
+    if not na(ph)
+        if not na(lastLow) and lastLowBar < pivotBar and lastLow < ph and ph - lastLow >= minLegAtr * pivotAtr
+            legId += 1
+            legDir := 1
+            legOrigin := lastLow
+            legExtreme := ph
+        lastHigh := ph
+        lastHighBar := pivotBar
+    if not na(pl)
+        if not na(lastHigh) and lastHighBar < pivotBar and lastHigh > pl and lastHigh - pl >= minLegAtr * pivotAtr
+            legId += 1
+            legDir := -1
+            legOrigin := lastHigh
+            legExtreme := pl
+        lastLow := pl
+        lastLowBar := pivotBar
+    [legId[1], legDir[1], legOrigin[1], legExtreme[1]]
+
+[dBias, dEq] = request.security(syminfo.tickerid, "D", dailyState(), lookahead = barmerge.lookahead_on)
+[legId, legDir, legOrigin, legExtreme] = request.security(syminfo.tickerid, "240", legState(), lookahead = barmerge.lookahead_on)
+
+// ---------------------------------------------------------------- orders
+var float oEntry = na
+var float oStop = na
+var float oTarget = na
+var int oDir = 0
+var int placedBar = na
+
+flat = strategy.position_size == 0
+newLeg = legId != legId[1] and not na(legId[1])
+
+if newLeg and flat and legDir != 0 and not na(legOrigin)
+    size = math.abs(legExtreme - legOrigin)
+    entry = legExtreme - legDir * oteEntry * size
+    stop = legOrigin - legDir * stopBuffer
+    target = targetMode == "Swing" ? legExtreme : entry + legDir * targetR * math.abs(entry - stop)
+    dirOk = direction == "Both" or (direction == "Long only" and legDir == 1) or (direction == "Short only" and legDir == -1)
+    biasOk = not useBias or dBias == legDir
+    pdOk = not usePD or (not na(dEq) and (legDir == 1 ? entry < dEq : entry > dEq))
+    if dirOk and biasOk and pdOk
+        // A new entry with the same id replaces any unfilled OTE order
+        oEntry := entry
+        oStop := stop
+        oTarget := target
+        oDir := legDir
+        placedBar := bar_index
+        strategy.entry("OTE", legDir == 1 ? strategy.long : strategy.short, limit = entry)
+        strategy.exit("OTE exit", "OTE", stop = stop, limit = target)
+
+// An unfilled order is cancelled if price reaches the target first, or it expires
+waiting = flat and not na(oEntry)
+if waiting and bar_index > placedBar
+    ranAway = oDir == 1 ? high >= oTarget : low <= oTarget
+    expired = bar_index - placedBar >= expiryBars
+    if ranAway or expired
+        strategy.cancel("OTE")
+        oEntry := na
+
+// Clear the levels once a trade has closed
+if flat and strategy.position_size[1] != 0
+    oEntry := na
+
+// ---------------------------------------------------------------- drawing
+active = showZones and not na(oEntry)
+plot(active ? oEntry : na, "OTE entry", color = color.new(#257de0, 0), linewidth = 2, style = plot.style_linebr)
+plot(active ? oStop : na, "Stop", color = color.new(#A32D2D, 0), style = plot.style_linebr)
+plot(active ? oTarget : na, "Target", color = color.new(#3B6D11, 0), style = plot.style_linebr)
+plot(dEq, "Daily equilibrium (50%)", color = color.new(#878787, 40), style = plot.style_stepline)
+bgcolor(dBias == 1 ? color.new(#3B6D11, 95) : dBias == -1 ? color.new(#A32D2D, 95) : na, title = "Daily bias")

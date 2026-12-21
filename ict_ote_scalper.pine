@@ -1,0 +1,153 @@
+//@version=6
+// ICT OTE scalper: the same rules as ote_scalper.py, for the TradingView Strategy Tester.
+// Use on an ICMARKETS:XAUUSD 1-minute or 3-minute chart.
+//
+// Leg:     a swing low followed by a swing high that takes out the previous swing high
+//          (buy-side liquidity swept) = bullish leg; the mirror image = bearish leg.
+//          Swings are 5-candle fractals (2 candles each side), confirmed 2 candles later.
+//          Legs smaller than 2 x ATR are ignored.
+// Entry:   limit order at the 62% retracement of the leg (where the OTE zone starts):
+//          buys in the leg's discount, sells in its premium. No MSS, no FVG.
+// Stop:    at the start of the leg (its swing low for longs, swing high for shorts).
+// Target:  3R (beyond the end of the leg).
+// Cancel:  if price makes a new high (low) beyond the leg before reaching the entry, or a
+//          newer leg forms first. A leg whose stop was already hit while its swing was being
+//          confirmed is skipped.
+// Hours:   all day (optionally London and New York only). One position at a time.
+//
+// Differences from ote_scalper.py:
+//  - When one candle touches both the stop and the target, Python always counts the stop.
+//    TradingView guesses from the candle's shape. Turn on "Bar Magnifier" if your plan has it.
+//  - When one candle both reaches the entry and makes a new high, Python skips the trade;
+//    TradingView may fill it.
+//  - TradingView keeps a limited number of minute candles, so it covers far less than 2025-2026.
+strategy("ICT OTE scalper", shorttitle = "OTE scalper", overlay = true,
+     initial_capital = 10000, currency = currency.USD,
+     default_qty_type = strategy.fixed, default_qty_value = 1,
+     commission_type = strategy.commission.cash_per_contract, commission_value = 0.11,
+     slippage = 0, pyramiding = 0,
+     margin_long = 5, margin_short = 5)   // 5% margin, so small test accounts aren't rejected
+
+// ---------------------------------------------------------------- settings
+k            = input.int(2, "Swing strength (candles each side)", minval = 1)
+minLegAtr    = input.float(2.0, "Ignore legs smaller than (x ATR)", minval = 0, step = 0.5)
+atrLen       = input.int(14, "ATR length", minval = 1)
+requireSweep = input.bool(true, "Leg must take out the previous swing")
+entryLevel   = input.float(0.62, "Entry: retracement of the leg", minval = 0.3, maxval = 0.95, step = 0.005)
+stopLevel    = input.float(1.0, "Stop: retracement of the leg (1 = start of the leg)", minval = 0.3, maxval = 1.0, step = 0.005)
+stopBuffer   = input.float(0.0, "Extra stop buffer ($)", minval = 0, step = 0.05)
+targetMode   = input.string("R multiple", "Take profit", options = ["End of leg", "R multiple"])
+targetR      = input.float(3.0, "Take profit (R), if R multiple", minval = 0.5, step = 0.25)
+direction    = input.string("Both", "Direction", options = ["Both", "Long only", "Short only"])
+useKZ        = input.bool(false, "Only fill in the kill zone")
+kzSess       = input.session("0700-1630", "Kill zone (UK time)")
+showLevels   = input.bool(true, "Show entry, stop and target lines")
+
+if barstate.isfirst and stopLevel <= entryLevel
+    runtime.error("The stop level must be a deeper retracement than the entry level.")
+
+kzStartMin = int(str.tonumber(str.substring(kzSess, 0, 2))) * 60 + int(str.tonumber(str.substring(kzSess, 2, 4)))
+kzEndMin   = int(str.tonumber(str.substring(kzSess, 5, 7))) * 60 + int(str.tonumber(str.substring(kzSess, 7, 9)))
+inKZ(t) =>
+    m = hour(t, "Europe/London") * 60 + minute(t, "Europe/London")
+    m >= kzStartMin and m < kzEndMin
+
+// ---------------------------------------------------------------- confirmed swings
+// A swing high is higher than the k candles before it and at least as high as the k after.
+swHigh = high[k] > ta.highest(high, k)[k + 1] and high[k] >= ta.highest(high, k)
+swLow  = low[k] < ta.lowest(low, k)[k + 1] and low[k] <= ta.lowest(low, k)
+a = ta.atr(atrLen)
+rightLow = ta.lowest(low, k)      // the k candles that confirmed the swing
+rightHigh = ta.highest(high, k)
+
+var float lastHigh = na
+var int   lastHighBar = na
+var float lastLow = na
+var int   lastLowBar = na
+
+// ---------------------------------------------------------------- waiting order
+var bool  pActive = false
+var int   pDir = 0
+var float pEntry = na
+var float pStop = na
+var float pTarget = na
+var float pExtreme = na
+
+inTrade = strategy.position_size != 0
+nFills = strategy.opentrades + strategy.closedtrades
+filledNow = nFills > nz(nFills[1])
+bool newLegNow = false
+
+// 1. The order filled: it is used up
+if pActive and filledNow
+    pActive := false
+
+// 2. Unfilled order: cancel if price made a new high (low) beyond the leg first
+if pActive and not filledNow and not inTrade
+    if pDir == 1 ? high > pExtreme : low < pExtreme
+        strategy.cancel("OTE")
+        pActive := false
+
+// 3. Swings confirmed at this close, and the legs they complete
+newLeg(d, origin, extreme) =>
+    size = math.abs(extreme - origin)
+    entry = extreme - d * entryLevel * size
+    stop = extreme - d * stopLevel * size - d * stopBuffer
+    [size, entry, stop]
+
+if swHigh
+    ph = high[k]
+    pBar = bar_index - k
+    if not na(lastLow) and lastLowBar < pBar and ph > lastLow and (not requireSweep or (not na(lastHigh) and ph > lastHigh))
+        if ph - lastLow >= minLegAtr * a[k] and not inTrade and direction != "Short only"
+            [size, entry, stop] = newLeg(1, lastLow, ph)
+            // skip if the stop was already hit while the swing was being confirmed
+            if rightLow <= stop
+                pActive := false
+            else
+                pActive := true
+                pDir := 1
+                pEntry := entry
+                pStop := stop
+                pTarget := targetMode == "End of leg" ? ph : entry + targetR * (entry - stop)
+                pExtreme := ph
+                newLegNow := true
+    lastHigh := ph
+    lastHighBar := pBar
+
+if swLow
+    pl = low[k]
+    pBar = bar_index - k
+    if not na(lastHigh) and lastHighBar < pBar and pl < lastHigh and (not requireSweep or (not na(lastLow) and pl < lastLow))
+        if lastHigh - pl >= minLegAtr * a[k] and not inTrade and direction != "Long only"
+            [size, entry, stop] = newLeg(-1, lastHigh, pl)
+            if rightHigh >= stop
+                pActive := false
+            else
+                pActive := true
+                pDir := -1
+                pEntry := entry
+                pStop := stop
+                pTarget := targetMode == "End of leg" ? pl : entry - targetR * (stop - entry)
+                pExtreme := pl
+                newLegNow := true
+    lastLow := pl
+    lastLowBar := pBar
+
+// 4. Orders: the newest leg replaces a waiting order; outside the kill zone nothing is live
+if pActive and not inTrade
+    if not useKZ or inKZ(time_close)
+        strategy.entry("OTE", pDir == 1 ? strategy.long : strategy.short, limit = pEntry)
+        strategy.exit("OTE exit", "OTE", stop = pStop, limit = pTarget)
+    else
+        strategy.cancel("OTE")
+else if not pActive and not inTrade
+    strategy.cancel("OTE")
+
+// ---------------------------------------------------------------- drawing
+levelsOn = showLevels and (pActive or inTrade)
+plot(levelsOn ? pEntry : na, "Entry (62%)", color = color.new(#257de0, 0), linewidth = 2, style = plot.style_linebr)
+plot(levelsOn ? pStop : na, "Stop", color = color.new(#A32D2D, 0), style = plot.style_linebr)
+plot(levelsOn ? pTarget : na, "Target", color = color.new(#3B6D11, 0), style = plot.style_linebr)
+plotshape(newLegNow and pDir == 1, "Bullish leg (swept a high)", shape.triangleup, location.belowbar, color.new(#3B6D11, 0), size = size.tiny)
+plotshape(newLegNow and pDir == -1, "Bearish leg (swept a low)", shape.triangledown, location.abovebar, color.new(#A32D2D, 0), size = size.tiny)

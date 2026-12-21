@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold price ontology</title>
+<meta name="claude:search" content="An interactive map of what moves the gold price: news types, the economic drivers they push, and the trading strategies built on them, with every link labelled by what real data showed. Click any part of the graph to see its mechanism, data source, measured evidence and test results. A knowledge graph and research explorer on a gold background, like an annotated network diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14110b);--ink:light-dark(#18140c,#f3ecdc);--soft:light-dark(#5d5545,#b9ae96);--line:light-dark(#e7e0cf,#3a3326);--panel:light-dark(#fbf8f1,#1d1910);--gold:#e3b23c;--gold-ink:#1b1505;--cobalt:light-dark(#1f4fd8,#7fa2ff);--red:light-dark(#c8281c,#ff6f61);--grey:light-dark(#9a917f,#7d7462);--faint:light-dark(#cfc6b2,#4d4535)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+p{margin:.4em 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--gold);color:var(--gold-ink)}
+.hero h1{font-size:clamp(34px,5vw,52px);font-weight:700;letter-spacing:-.01em}
+.hero .lede{font-size:clamp(17px,1.6vw,20px);max-width:62ch;margin-top:12px}
+.by{margin-top:6px;font-size:14px;opacity:.8}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 28px;margin-top:28px}
+.stat b{display:block;font-family:Sora,sans-serif;font-size:clamp(30px,3.6vw,42px);line-height:1}
+.stat span{font-size:14px}
+</style>
+<header class="band hero"><div class="wrap">
+  <h1>What moves gold, and what survived testing</h1>
+  <p class="lede">A working ontology of the gold price: the news that hits it, the economic drivers that news pushes, and the trading strategies built on top. Every link is labelled with what real market data showed.</p>
+  <p class="by">A research project by Daniel Byung Soo Kim · ontology version 0.4, December 2026</p>
+  <div class="stats" id="stats"></div>
+</div></header>
+
+<style>
+.graph-band{background:var(--bg)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.controls h2{font-size:clamp(24px,2.6vw,32px);margin-right:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{font:500 14px Inter,sans-serif;min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--soft);margin:0 0 10px}
+.key i{display:inline-block;width:26px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:6px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:1100px){.layout{grid-template-columns:minmax(0,1fr) 340px}}
+.gwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#g{display:block;min-width:860px;width:100%;height:auto}
+#g text{font:14px Inter,sans-serif;fill:var(--ink)}
+#g .colh{font:600 15px Sora,sans-serif;fill:var(--soft)}
+#g .grph{font:600 13px Inter,sans-serif;fill:var(--soft)}
+#g .node rect{fill:var(--bg);stroke:var(--line);stroke-width:1}
+#g .node{cursor:pointer}
+#g .node.news rect{stroke:var(--grey)}
+#g .node.drv rect{stroke:var(--ink);stroke-opacity:.35}
+#g .node.clock rect{stroke-dasharray:3 3}
+#g .node.str rect{stroke-width:1.5}
+#g .node.str.forward_test rect{stroke:var(--cobalt);stroke-width:2.5}
+#g .node.str.rejected text{fill:var(--soft)}
+#g .node.sel rect{stroke:var(--cobalt);stroke-width:3}
+#g .node:focus-visible rect{stroke:var(--cobalt);stroke-width:3}
+#g .gold rect{fill:var(--gold);stroke:none}
+#g .gold text{fill:var(--gold-ink);font:700 19px Sora,sans-serif}
+#g path{fill:none;stroke-width:1.6;transition:opacity .15s}
+#g .measured{stroke:var(--ink);stroke-width:2.6}
+#g .weak{stroke:var(--grey)}
+#g .contradicted{stroke:var(--red);stroke-width:2.6}
+#g .definition{stroke:var(--ink);stroke-dasharray:1 4;stroke-linecap:round}
+#g .untested{stroke:var(--faint);stroke-dasharray:5 4}
+#g .uses{stroke:var(--cobalt);stroke-width:1.4;opacity:.16}
+#g .timed{stroke:var(--grey);stroke-dasharray:2 3;opacity:0}
+#g.hide-untested .untested{display:none}
+#g.hide-uses .uses{display:none}
+#g.focus path,#g.focus .node{opacity:.12}
+#g.focus .on{opacity:1!important}
+#g.focus path.uses.on,#g.focus path.timed.on{opacity:1!important;display:inline}
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--panel);align-self:start}
+@media(min-width:1100px){.panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+.panel h3{font-size:22px;margin-bottom:6px}
+.panel .kind{font-size:13px;color:var(--soft)}
+.panel dl{margin:12px 0 0;display:grid;gap:10px}
+.panel dt{font-size:13px;color:var(--soft)}
+.panel dd{margin:0}
+.panel ul{margin:4px 0 0;padding-left:18px}
+.chip{display:inline-block;font:600 12px Inter,sans-serif;padding:2px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.c-measured{color:var(--ink)}.c-weak{color:var(--grey)}.c-contradicted{color:var(--red)}.c-untested{color:var(--soft)}.c-definition{color:var(--soft)}
+.c-rejected{color:var(--grey)}.c-not_proven{color:var(--soft)}.c-forward_test{color:var(--cobalt)}
+.panel a.lnk{color:var(--cobalt);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.hint{font-size:13px;color:var(--soft);margin-top:8px}
+</style>
+<section class="band graph-band" id="map"><div class="wrap">
+  <div class="controls">
+    <h2>The ontology map</h2>
+    <div class="seg" role="group" aria-label="Which links to show">
+      <button id="b-all" aria-pressed="true">All links</button>
+      <button id="b-tested" aria-pressed="false">Tested only</button>
+    </div>
+    <div class="seg" role="group" aria-label="Strategy links">
+      <button id="b-uses" aria-pressed="true">Strategy links</button>
+    </div>
+  </div>
+  <p class="key">
+    <span><i style="border-color:var(--ink);border-top-width:3px"></i>measured and confirmed</span>
+    <span><i style="border-color:var(--grey)"></i>tested, weak</span>
+    <span><i style="border-color:var(--red);border-top-width:3px"></i>tested, contradicted</span>
+    <span><i style="border-color:var(--faint);border-top-style:dashed"></i>not tested yet</span>
+    <span><i style="border-color:var(--cobalt)"></i>strategy uses</span>
+  </p>
+  <div class="layout">
+    <div class="gwrap"><svg id="g" role="img" aria-label="Network diagram: news types on the left push economic drivers in the middle, which push the gold price; trading strategies on the right draw on the drivers. Line style shows what testing found."></svg></div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+  <p class="hint">Click any box to trace its links; click it again, or the background, to clear. On a phone, scroll the map sideways.</p>
+</div></section>
+
+<style>
+.news-band{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.news-band h2,.conf-band h2,.str-band h2{font-size:clamp(26px,3vw,38px);max-width:24ch}
+.sub{color:var(--soft);max-width:68ch;margin-top:8px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:30px;margin-top:26px}
+#slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px 32px}
+.princ{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.pr{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.pr h3{font-size:17px;margin-bottom:6px}
+.pr p{font-size:15px}
+.pr .chip{margin-top:8px}
+.slots h3{font-size:18px;margin-bottom:12px}
+.slot{margin-bottom:16px}
+.slot .nm{font-weight:600}
+.slot .t{font-size:13px;color:var(--soft)}
+.bar{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:5px}
+.bar .lab{width:92px;flex:none;color:var(--soft)}
+.bar .tr{flex:1;height:14px;background:transparent}
+.bar .fill{height:100%;border-radius:3px}
+.bar .v{width:58px;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+</style>
+<section class="band news-band" id="news"><div class="wrap">
+  <h2>How news reaches the gold price</h2>
+  <p class="sub">News never moves gold directly: it shifts a driver (rates, the dollar, risk, demand), and the driver moves gold. The ontology holds 18 news types with their channels, and six rules about how reactions play out.</p>
+  <div class="cols">
+    <div class="slots">
+      <h3>Gold's average move in the first 5 minutes after big US releases, IC Markets 5-minute data</h3>
+      <div id="slots"></div>
+      <p class="note">After those first 5 minutes the direction was close to a coin flip: none of 144 follow or fade rules held up on unseen data.</p>
+    </div>
+    <div class="princ" id="princ"></div>
+  </div>
+</div></section>
+
+<style>
+.conf-band{background:var(--bg)}
+.corr,.axlab{max-width:980px}.corr{margin-top:22px}
+.cr{display:grid;grid-template-columns:minmax(120px,250px) minmax(0,1fr) 64px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.cr .nm{font-weight:500}
+.cr .nm small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.ax{position:relative;height:18px}
+.ax::before{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;border-left:1px solid var(--line)}
+.ax b{position:absolute;top:2px;height:14px;border-radius:3px}
+.cr .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.axlab{display:grid;grid-template-columns:minmax(120px,250px) minmax(0,1fr) 64px;gap:12px;font-size:13px;color:var(--soft);margin-top:6px}
+.axlab div{display:flex;justify-content:space-between}
+</style>
+<section class="band conf-band" id="drivers"><div class="wrap">
+  <h2>The dollar and real yields are the links that held</h2>
+  <p class="sub">Weekly correlation between each driver's data and gold, January 2010 to December 2026 (FRED and Yahoo Finance). Bars left of the line move against gold. The real-yield link roughly halved after 2022, as central banks bought record amounts of gold.</p>
+  <div class="corr" id="corr"></div>
+  <div class="axlab"><span></span><div><span>-0.5 · moves against gold</span><span>moves with gold · +0.5</span></div><span></span></div>
+</div></section>
+
+<style>
+.str-band{background:var(--panel);border-top:1px solid var(--line)}
+.srow{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 24px;padding:16px 0;border-bottom:1px solid var(--line)}
+@media(min-width:800px){.srow{grid-template-columns:110px minmax(0,1.1fr) minmax(0,1fr)}}
+.srow .tn{font-size:13px;color:var(--soft)}
+.srow h3{font-size:18px}
+.srow .hl{font-weight:600;font-variant-numeric:tabular-nums}
+.srow .ls{font-size:15px;color:var(--soft)}
+.srow .chip{margin-top:6px}
+.srow.forward_test h3{color:var(--cobalt)}
+</style>
+<section class="band str-band" id="strategies"><div class="wrap">
+  <h2>Eight trading ideas, tested on real broker data</h2>
+  <p class="sub">Each idea was coded with its rules fixed before testing, run on IC Markets prices after real spreads, commissions and swaps, and judged on data it had never seen. Five failed, one is unproven, and two are in locked forward tests. Trend following is also running on a demo account.</p>
+  <div id="strs" style="margin-top:18px"></div>
+</div></section>
+
+<style>
+.foot{background:var(--ink);color:var(--bg)}
+.foot h2{font-size:22px;margin-bottom:10px}
+.foot .fc{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;font-size:15px}
+.foot ul{margin:6px 0 0;padding-left:18px}
+.foot code{font-size:14px}
+</style>
+<footer class="band foot"><div class="wrap">
+  <div class="fc">
+    <div><h2>Method</h2><p>Rules fixed before each test; results split into halves or run on later, unseen data; real IC Markets costs; t-statistics reported, and a result counts only if it survives new data. Two simulator bugs found along the way are written up rather than hidden.</p></div>
+    <div><h2>Data</h2><ul><li>IC Markets prices via the MetaTrader 5 Python API (1-minute to daily)</li><li>FRED (US yields, inflation expectations)</li><li>Yahoo Finance (dollar index, oil, Bitcoin, stocks)</li><li>World Gold Council, CFTC, PBoC for untested demand drivers</li></ul></div>
+    <div><h2>Built with</h2><p>Python (pandas, NumPy), TradingView Pine Script, MQL5. The ontology lives in <code>gold_ontology.yaml</code>; this page is generated from it.</p></div>
+  </div>
+</div></footer>
+
+<script>
+{
+const D = {"categories": {"macro": "Macro and rates", "demand": "Demand", "risk": "Risk and sentiment", "market": "Market structure", "environment": "Environment and supply"}, "drivers": [{"id": "real_yields", "label": "Real yields", "category": "macro", "mechanism": "Gold pays no interest, so higher real bond returns raise the cost of holding it.", "indicator": {"name": "US 10-year TIPS yield", "source": "FRED", "code": "DFII10"}, "evidence": {"weekly_corr_2010_2026": -0.35, "weekly_corr_2010_2021": -0.44, "weekly_corr_2022_on": -0.22, "verdict": "confirmed, weaker since 2022", "tested": "2026-12-19"}}, {"id": "us_dollar", "label": "US dollar", "category": "macro", "mechanism": "Gold is priced in dollars, so a stronger dollar makes it pricier abroad.", "indicator": {"name": "US dollar index", "source": "yfinance", "code": "DX-Y.NYB"}, "evidence": {"weekly_corr_2010_2026": -0.43, "weekly_corr_2010_2021": -0.47, "weekly_corr_2022_on": -0.36, "verdict": "confirmed", "tested": "2026-12-19"}}, {"id": "inflation_expectations", "label": "Inflation expectations", "category": "macro", "mechanism": "Gold is bought as a store of value when money is expected to lose value.", "indicator": {"name": "10-year breakeven inflation", "source": "FRED", "code": "T10YIE"}, "evidence": {"weekly_corr_2010_2026": 0.13, "weekly_corr_2010_2021": 0.2, "weekly_corr_2022_on": 0.0, "verdict": "confirmed before 2022, no link since", "tested": "2026-12-19"}}, {"id": "fed_policy", "label": "Fed policy", "category": "macro", "mechanism": "Rate cuts tend to lower real yields and weaken the dollar.", "indicator": {"name": "US 2-year Treasury yield", "source": "FRED", "code": "DGS2"}, "evidence": {"weekly_corr_2010_2026": -0.23, "weekly_corr_2010_2021": -0.26, "weekly_corr_2022_on": -0.22, "verdict": "confirmed (indirect)", "tested": "2026-12-19"}}, {"id": "fiscal_worries", "label": "US fiscal worries", "category": "macro", "mechanism": "Worries about US debt and deficits push investors towards assets no government can print.", "indicator": {"name": "10-year term premium (Kim-Wright)", "source": "FRED", "code": "THREEFYTP10"}, "evidence": {"weekly_corr_2010_2026": -0.24, "weekly_corr_2010_2021": -0.29, "weekly_corr_2022_on": -0.17, "verdict": "contradicted: moves against gold", "tested": "2026-12-19"}}, {"id": "central_bank_buying", "label": "Central bank buying", "category": "demand", "mechanism": "Central banks diversify reserves away from the dollar.", "indicator": {"name": "Central bank net purchases", "source": "World Gold Council", "code": "manual_quarterly"}}, {"id": "pboc_buying", "label": "PBoC (China) buying", "category": "demand", "mechanism": "China's central bank is one of the largest and most watched official buyers.", "indicator": {"name": "PBoC reported gold reserves", "source": "PBoC", "code": "manual_monthly"}}, {"id": "shanghai_premium", "label": "Shanghai gold premium", "category": "demand", "mechanism": "Shanghai price minus London price; a high premium signals strong Chinese demand.", "indicator": {"name": "Shanghai premium over London", "source": "World Gold Council", "code": "manual_daily"}}, {"id": "etf_flows", "label": "Gold ETF flows", "category": "demand", "mechanism": "The clearest view of Western investor demand.", "indicator": {"name": "Gold ETF holdings", "source": "World Gold Council", "code": "manual_monthly"}}, {"id": "jewellery_demand", "label": "Jewellery demand", "category": "demand", "mechanism": "Large in volume (India, China) but price-sensitive, so a weak price driver.", "indicator": {"name": "Jewellery demand", "source": "World Gold Council", "code": "manual_quarterly"}}, {"id": "festive_season", "label": "Festive and wedding season", "category": "demand", "mechanism": "Diwali, Dhanteras and weddings lift Indian demand; the effect on price is weak.", "indicator": {"name": "Indian price premium/discount", "source": "World Gold Council", "code": "manual_monthly"}}, {"id": "india_import_duty", "label": "India import duty", "category": "demand", "mechanism": "A duty cut makes gold cheaper in India and lifts demand (e.g. the 2024 cut).", "indicator": {"name": "Import duty changes", "source": "news", "code": "event"}}, {"id": "geopolitical_risk", "label": "Geopolitical risk", "category": "risk", "mechanism": "Safe-haven buying during wars and crises.", "indicator": {"name": "Geopolitical Risk Index", "source": "Caldara and Iacoviello", "code": "GPR"}}, {"id": "sanctions", "label": "Sanctions and de-dollarisation", "category": "risk", "mechanism": "Frozen dollar reserves (e.g. Russia, 2022) push countries towards gold.", "indicator": {"name": "Sanctions events", "source": "news", "code": "event"}}, {"id": "recession_fears", "label": "Recession fears", "category": "risk", "mechanism": "Investors hedge and markets expect rate cuts.", "indicator": {"name": "10-year minus 2-year yield spread", "source": "FRED", "code": "T10Y2Y", "inverted": true}, "evidence": {"weekly_corr_2010_2026": 0.07, "weekly_corr_2010_2021": 0.16, "weekly_corr_2022_on": -0.08, "verdict": "no real link", "tested": "2026-12-19"}}, {"id": "equity_stress", "label": "Stock market stress", "category": "risk", "mechanism": "When stocks are falling and fear is high, some money moves into gold.", "indicator": {"name": "VIX volatility index", "source": "FRED", "code": "VIXCLS"}, "evidence": {"weekly_corr_2010_2026": -0.08, "weekly_corr_2010_2021": -0.06, "weekly_corr_2022_on": -0.12, "verdict": "no real link", "tested": "2026-12-19"}}, {"id": "policy_uncertainty", "label": "Policy uncertainty", "category": "risk", "mechanism": "Uncertainty about economic policy (tariffs, budgets, elections) raises hedging demand.", "indicator": {"name": "US Economic Policy Uncertainty Index", "source": "FRED", "code": "USEPUINDXD"}}, {"id": "futures_positioning", "label": "Futures positioning", "category": "market", "mechanism": "Crowded speculative longs raise the risk of a pullback.", "indicator": {"name": "Commitments of Traders", "source": "CFTC", "code": "manual_weekly"}}, {"id": "gold_momentum", "label": "Momentum (12-week trend)", "category": "market", "mechanism": "Trend-following funds buy what has been rising, so past gains can carry on.", "indicator": {"name": "Gold's 12-week return up to last week", "source": "derived", "code": "gold_momentum_12w"}, "evidence": {"weekly_corr_2010_2026": -0.01, "weekly_corr_2010_2021": -0.03, "weekly_corr_2022_on": 0.0, "verdict": "no link: last week's trend does not predict this week", "tested": "2026-12-19"}, "evidence_hourly": {"test": "Test 6 (Turtle)", "result": "55-hour breakouts kept going: +0.12R a position before costs across gold, silver, Brent and Bitcoin, t +3.5", "tested": "2026-12-20"}}, {"id": "gold_volatility", "label": "Gold volatility", "category": "market", "mechanism": "Unlike stocks, gold volatility tends to rise when gold rallies.", "indicator": {"name": "CBOE Gold Volatility Index (GVZ)", "source": "FRED", "code": "GVZCLS"}, "evidence_hourly": {"test": "12-hour regression lab", "result": "HAR model forecast next-day volatility well (out-of-sample correlation 0.73, R-squared 0.53) but not direction", "tested": "2026-12-20"}}, {"id": "comex_inventories", "label": "COMEX inventories", "category": "market", "mechanism": "Gold moving into New York vaults (e.g. tariff scares) tightens supply elsewhere.", "indicator": {"name": "COMEX registered and eligible stocks", "source": "CME", "code": "manual_daily"}}, {"id": "bitcoin", "label": "Bitcoin", "category": "market", "mechanism": "A rival 'hard asset' for some investors; the direction of the link is disputed.", "indicator": {"name": "Bitcoin price", "source": "yfinance", "code": "BTC-USD"}, "evidence": {"weekly_corr_2010_2026": 0.08, "weekly_corr_2010_2021": 0.07, "weekly_corr_2022_on": 0.12, "verdict": "no real link", "tested": "2026-12-19"}}, {"id": "energy_costs", "label": "Energy costs", "category": "environment", "mechanism": "Diesel and electricity are among the biggest mining expenses.", "indicator": {"name": "Crude oil futures", "source": "yfinance", "code": "CL=F"}, "evidence": {"weekly_corr_2010_2026": 0.1, "weekly_corr_2010_2021": 0.12, "weekly_corr_2022_on": 0.07, "verdict": "weak (indirect)", "tested": "2026-12-19"}}, {"id": "mining_cost", "label": "Mining cost (AISC)", "category": "environment", "mechanism": "All-in sustaining cost acts as a soft long-run floor under the price.", "indicator": {"name": "Industry average AISC", "source": "Company reports", "code": "manual_quarterly"}}], "relationships": [{"from": "real_yields", "to": "gold_price", "type": "influences", "sign": "-", "strength": 0.7, "note": "Historically strongest link; weakened after 2022", "evidence": {"status": "measured", "weekly_corr": -0.35, "note": "-0.44 in 2010-2021, -0.22 since 2022"}}, {"from": "us_dollar", "to": "gold_price", "type": "influences", "sign": "-", "strength": 0.6, "evidence": {"status": "measured", "weekly_corr": -0.43, "note": "Strongest weekly link"}}, {"from": "inflation_expectations", "to": "gold_price", "type": "influences", "sign": "+", "strength": 0.4, "evidence": {"status": "weak", "weekly_corr": 0.13, "note": "+0.20 before 2022, 0.00 since"}}, {"from": "inflation_expectations", "to": "real_yields", "type": "influences", "sign": "-", "strength": 0.5, "note": "Real yield = nominal yield - inflation expectations", "evidence": {"status": "definition"}}, {"from": "fed_policy", "to": "real_yields", "type": "influences", "sign": "+", "strength": 0.6, "note": "Higher expected policy rate, higher real yields", "evidence": {"status": "measured", "note": "2-year yield vs gold weekly -0.23 (indirect)"}}, {"from": "fed_policy", "to": "us_dollar", "type": "influences", "sign": "+", "strength": 0.5, "evidence": {"status": "measured", "note": "2-year yield vs gold weekly -0.23 (indirect)"}}, {"from": "fiscal_worries", "to": "gold_price", "type": "influences", "sign": "+", "strength": 0.3, "note": "Ambiguous: also lifts yields. Tested: weekly corr -0.24, so the yield effect dominates; the + claim is CONTRADICTED", "evidence": {"status": "contradicted", "weekly_corr": -0.24}}, {"from": "central_bank_buying", "to": "gold_price", "type": "influences", "sign": "+", "strength": 0.6, "evidence": {"status": "untested"}}, {"from": "pboc_buying", "to": "central_bank_buying", "type": "influences", "sign": "+", "strength": 0.6, "evidence": {"status": "untested"}}, {"from": "shanghai_premium", "to": "gold_price", "type": "influences", "sign": "+", "strength": 0.3, "evidence": {"status": "untested"}}, {"from": "etf_flows", "to": "gold_price", "type": "influences", "sign": "+", "strength": 0.5, "evidence": {"status": "untested"}}, {"from": "jewellery_demand", "to": "gold_price", "type": "influences", "sign": "+", "strength": 0.2, "evidence": {"status": "untested"}}, {"from": "festive_season", "to": "jewellery_demand", "type": "influences", "sign": "+", "strength": 0.6, "evidence": {"status": "untested"}}, {"from": "india_import_duty", "to": "jewellery_demand", "type": "influences", "sign": "-", "strength": 0.4, "evidence": {"status": "untested"}}, {"from": "geopolitical_risk", "to": "gold_price", "type": "influences", "sign": "+", "strength": 0.4, "evidence": {"status": "untested"}}, {"from": "geopolitical_risk", "to": "central_bank_buying", "type": "influences", "sign": "+", "strength": 0.4, "evidence": {"status": "untested"}}, {"from": "sanctions", "to": "central_bank_buying", "type": "influences", "sign": "+", "strength": 0.5, "note": "e.g. frozen Russian reserves in 2022", "evidence": {"status": "untested"}}, {"from": "recession_fears", "to": "gold_price", "type": "influences", "sign": "+", "strength": 0.3, "evidence": {"status": "weak", "weekly_corr": 0.07}}, {"from": "recession_fears", "to": "fed_policy", "type": "influences", "sign": "-", "strength": 0.5, "note": "Recession fears bring rate cuts", "evidence": {"status": "untested"}}, {"from": "equity_stress", "to": "gold_price", "type": "influences", "sign": "+", "strength": 0.3, "evidence": {"status": "weak", "weekly_corr": -0.08}}, {"from": "policy_uncertainty", "to": "gold_price", "type": "influences", "sign": "+", "strength": 0.3, "evidence": {"status": "untested"}}, {"from": "futures_positioning", "to": "gold_price", "type": "influences", "sign": "-", "strength": 0.3, "note": "Extreme longs tend to reverse", "evidence": {"status": "untested"}}, {"from": "gold_momentum", "to": "gold_price", "type": "influences", "sign": "+", "strength": 0.2, "evidence": {"status": "weak", "weekly_corr": -0.01, "note": "No weekly link, but hourly 55-candle breakouts carried +0.12R a position before costs across four markets (t +3.5, Test 6)"}}, {"from": "gold_volatility", "to": "gold_price", "type": "influences", "sign": "+", "strength": 0.3, "evidence": {"status": "untested", "note": "Volatility is predictable (HAR model, out-of-sample R-squared 0.53) but did not predict direction"}}, {"from": "comex_inventories", "to": "gold_price", "type": "influences", "sign": "+", "strength": 0.2, "evidence": {"status": "untested"}}, {"from": "bitcoin", "to": "gold_price", "type": "influences", "sign": "-", "strength": 0.1, "note": "Disputed: competitor or fellow hedge? Tested: weekly corr +0.08, no real link", "evidence": {"status": "weak", "weekly_corr": 0.08}}, {"from": "energy_costs", "to": "mining_cost", "type": "influences", "sign": "+", "strength": 0.6, "evidence": {"status": "untested"}}, {"from": "mining_cost", "to": "gold_price", "type": "influences", "sign": "+", "strength": 0.2, "note": "Long-run floor only", "evidence": {"status": "untested"}}], "news": [{"id": "us_inflation_data", "label": "US inflation data (CPI, PCE, PPI)", "kind": "scheduled", "when": "13:30 UK (08:30 New York), monthly", "reported_by": ["US Bureau of Labor Statistics", "US Bureau of Economic Analysis"], "affects": [{"to": "fed_policy", "sign": "+"}, {"to": "real_yields", "sign": "+"}, {"to": "us_dollar", "sign": "+"}, {"to": "inflation_expectations", "sign": "+"}], "gold_reaction": "Hotter than forecast: gold usually falls (rates and dollar channel); cooler: gold rises", "timed_by": "ny_0830", "evidence": {"status": "measured", "note": "08:30 slot: 71 big releases, first 5 minutes $11.73 vs $1.53 on quiet days; no follow-through after that"}}, {"id": "us_jobs_data", "label": "US jobs data (payrolls, unemployment, jobless claims)", "kind": "scheduled", "when": "13:30 UK; payrolls on the first Friday of the month, claims every Thursday", "reported_by": ["US Bureau of Labor Statistics", "US Department of Labor"], "affects": [{"to": "fed_policy", "sign": "+"}, {"to": "us_dollar", "sign": "+"}, {"to": "recession_fears", "sign": "-"}], "gold_reaction": "Stronger than forecast: gold usually falls; weak jobs raise recession and rate-cut hopes, gold rises", "timed_by": "ny_0830", "evidence": {"status": "measured", "note": "Part of the 08:30 slot measurement"}}, {"id": "us_growth_data", "label": "US growth data (ISM surveys, retail sales, GDP, JOLTS, consumer sentiment)", "kind": "scheduled", "when": "13:30 UK (retail sales, GDP) or 15:00 UK (ISM, JOLTS, sentiment), monthly or quarterly", "reported_by": ["Institute for Supply Management", "US Census Bureau", "University of Michigan"], "affects": [{"to": "recession_fears", "sign": "-"}, {"to": "fed_policy", "sign": "+"}, {"to": "us_dollar", "sign": "+"}], "gold_reaction": "Stronger growth: gold usually falls; weak growth: recession fears and rate-cut hopes lift gold", "timed_by": "ny_1000", "evidence": {"status": "measured", "note": "10:00 slot: 50 big releases, first 5 minutes $12.14 vs $2.14 on quiet days; no follow-through"}}, {"id": "fomc_decision", "label": "Fed interest-rate decision (FOMC)", "kind": "scheduled", "when": "19:00 UK (14:00 New York), 8 meetings a year; press conference 30 minutes later", "reported_by": ["US Federal Reserve"], "affects": [{"to": "fed_policy", "sign": "+"}, {"to": "real_yields", "sign": "+"}, {"to": "us_dollar", "sign": "+"}], "gold_reaction": "Hawkish (higher rates for longer): gold falls; dovish or cuts: gold rises", "timed_by": "ny_1400", "evidence": {"status": "measured", "note": "14:00 slot: first 5 minutes $6.72 vs $0.95 on quiet days (includes other volatile afternoons); no follow-through"}}, {"id": "fed_speeches", "label": "Fed speeches and meeting minutes", "kind": "scheduled", "when": "Speeches most weekdays; minutes 3 weeks after each meeting, 19:00 UK", "reported_by": ["US Federal Reserve"], "affects": [{"to": "fed_policy", "sign": "+"}, {"to": "real_yields", "sign": "+"}], "gold_reaction": "Same direction as a decision, usually smaller", "evidence": {"status": "untested"}}, {"id": "geopolitical_shock", "label": "War, attacks and military escalation", "kind": "unscheduled", "when": "Any time; weekend news shows up at the Sunday-night open", "reported_by": ["Reuters", "Bloomberg", "AP"], "affects": [{"to": "geopolitical_risk", "sign": "+"}, {"to": "central_bank_buying", "sign": "+"}], "gold_reaction": "Safe-haven buying: gold rises, often fading unless the crisis widens", "evidence": {"status": "untested", "note": "Needs a dated list of shocks"}}, {"id": "sanctions_news", "label": "Sanctions and frozen reserves", "kind": "unscheduled", "when": "Any time", "reported_by": ["US Treasury (OFAC)", "EU Council"], "affects": [{"to": "sanctions", "sign": "+"}, {"to": "central_bank_buying", "sign": "+"}], "gold_reaction": "Slow: central banks move reserves into gold over months (e.g. after Russia's reserves were frozen in 2022)", "evidence": {"status": "untested"}}, {"id": "us_fiscal_news", "label": "US debt, deficits and credit downgrades", "kind": "unscheduled", "when": "Budget deals, debt-ceiling deadlines, rating agency announcements", "reported_by": ["US Treasury", "Congressional Budget Office", "rating agencies"], "affects": [{"to": "fiscal_worries", "sign": "+"}, {"to": "real_yields", "sign": "+"}], "gold_reaction": "Claimed to lift gold, but higher yields push the other way", "evidence": {"status": "contradicted", "note": "Weekly correlation -0.24: the yield effect wins, so the 'fiscal fear lifts gold' claim fails"}}, {"id": "trade_policy_news", "label": "Tariffs and trade wars", "kind": "unscheduled", "when": "Any time", "reported_by": ["White House", "US Trade Representative", "Reuters"], "affects": [{"to": "policy_uncertainty", "sign": "+"}, {"to": "us_dollar", "sign": "-"}], "gold_reaction": "Uncertainty and a weaker dollar: gold usually rises", "evidence": {"status": "untested", "note": "Policy uncertainty series not downloaded yet"}}, {"id": "market_crash", "label": "Stock market crashes and banking stress", "kind": "unscheduled", "when": "Any time", "reported_by": ["Reuters", "Bloomberg", "central banks"], "affects": [{"to": "equity_stress", "sign": "+"}, {"to": "recession_fears", "sign": "+"}, {"to": "fed_policy", "sign": "-"}], "gold_reaction": "Mixed: gold is often sold first to cover losses elsewhere (2008, March 2020), then rises as rates are cut", "evidence": {"status": "weak", "note": "Weekly correlation with stock-market stress -0.08: no reliable link"}}, {"id": "central_bank_reports", "label": "Central bank gold purchase reports", "kind": "scheduled", "when": "PBoC reserves around the 7th of each month; World Gold Council monthly and quarterly data", "reported_by": ["People's Bank of China", "World Gold Council", "IMF"], "affects": [{"to": "pboc_buying", "sign": "+"}, {"to": "central_bank_buying", "sign": "+"}], "gold_reaction": "More buying than expected supports gold, mostly over weeks and months", "evidence": {"status": "untested"}}, {"id": "etf_flow_reports", "label": "Gold ETF holdings (GLD, IAU and others)", "kind": "scheduled", "when": "Daily holdings; World Gold Council monthly flow report", "reported_by": ["SPDR", "iShares", "World Gold Council"], "affects": [{"to": "etf_flows", "sign": "+"}], "gold_reaction": "Inflows lift gold; they also follow the price, so cause and effect run both ways", "evidence": {"status": "untested"}}, {"id": "cot_report", "label": "CFTC positioning report (Commitments of Traders)", "kind": "scheduled", "when": "Fridays 20:30 UK, data as of Tuesday", "reported_by": ["CFTC"], "affects": [{"to": "futures_positioning", "sign": "+"}], "gold_reaction": "Record speculator longs are a warning sign of a pullback", "evidence": {"status": "untested"}}, {"id": "india_budget", "label": "India's budget and gold import duty", "kind": "scheduled", "when": "Union Budget, usually 1 February; duty changes at other times too", "reported_by": ["Government of India"], "affects": [{"to": "india_import_duty", "sign": "+"}], "gold_reaction": "Higher duty cuts Indian jewellery demand; a small effect on the world price", "evidence": {"status": "untested"}}, {"id": "festive_calendar", "label": "Indian festivals and wedding season (Diwali, Dhanteras, Akshaya Tritiya)", "kind": "scheduled", "when": "Autumn festival season and spring wedding season", "reported_by": ["World Gold Council"], "affects": [{"to": "festive_season", "sign": "+"}], "gold_reaction": "Higher physical demand; little visible effect on the price", "evidence": {"status": "weak", "note": "World Gold Council data show the demand; studies find a weak price effect"}}, {"id": "china_holidays", "label": "Chinese holidays (Lunar New Year, Golden Week)", "kind": "scheduled", "when": "Lunar New Year (January or February) and Golden Week (1-7 October): Shanghai closed", "reported_by": ["Shanghai Gold Exchange"], "affects": [{"to": "shanghai_premium", "sign": "-"}], "gold_reaction": "Less Asian buying overnight while Shanghai is shut", "evidence": {"status": "weak", "note": "Asia-session test: nights with China closed were 1.24 basis points weaker, t -1.4: not significant"}}, {"id": "oil_shock", "label": "Oil supply shocks and OPEC decisions", "kind": "unscheduled", "when": "OPEC+ meetings and supply disruptions", "reported_by": ["OPEC", "Reuters"], "affects": [{"to": "energy_costs", "sign": "+"}, {"to": "inflation_expectations", "sign": "+"}], "gold_reaction": "Slightly supportive through inflation fears and mining costs", "evidence": {"status": "weak", "note": "Weekly correlation with oil +0.10"}}, {"id": "crypto_news", "label": "Bitcoin and crypto news", "kind": "unscheduled", "when": "Any time, including weekends", "reported_by": ["Crypto news sites", "exchanges"], "affects": [{"to": "bitcoin", "sign": "+"}], "gold_reaction": "Often described as a rival 'digital gold', but no reliable link", "evidence": {"status": "weak", "note": "Weekly correlation +0.08"}}], "principles": [{"id": "surprise_not_news", "label": "It is the surprise, not the news", "text": "Markets price the consensus forecast before a release; only actual minus forecast moves the price. A figure that matches the forecast barely moves gold.", "evidence": {"status": "untested", "note": "Next test: forecast-vs-actual surprises from an economic calendar (findings.open_questions)"}}, {"id": "fast_pricing", "label": "Gold prices news in about five minutes", "text": "The first 5 minutes after a US release move gold 5 to 8 times more than the same minutes on a quiet day. After that, direction is close to a coin flip.", "evidence": {"status": "measured", "data": "IC Markets 5-minute bars, Nov 2025 - Dec 2026", "first_5min_move_usd": {"ny_0830": 11.73, "ny_1000": 12.14, "ny_1400": 6.72}, "quiet_day_usd": {"ny_0830": 1.53, "ny_1000": 2.14, "ny_1400": 0.95}, "follow_through": "0 of 144 rules reached t > 2; best first-half rule lost on unseen data (t -0.5)"}}, {"id": "two_channels", "label": "One headline can push gold both ways", "text": "Hot inflation raises inflation-hedge demand (gold up) but also raises expected Fed rates, real yields and the dollar (gold down). In the short run the rates and dollar channel usually wins.", "evidence": {"status": "measured", "note": "Weekly: dollar -0.43 and real yields -0.35 are the strongest links; inflation expectations only +0.13, and zero since 2022"}}, {"id": "safe_haven_fades", "label": "Safe-haven spikes often fade", "text": "Gold jumps on wars and crises, but the move often fades within days unless the crisis widens or changes how central banks hold reserves.", "evidence": {"status": "untested", "note": "Needs a dated shock list (e.g. the Caldara-Iacoviello geopolitical risk index)"}}, {"id": "slow_news_changes_the_rules", "label": "Slow news changes which drivers matter", "text": "Structural news such as reserve freezes and central bank buying works over months, not minutes. It can weaken old relationships: the real-yield link fell from -0.44 (2010-2021) to -0.22 (since 2022).", "evidence": {"status": "measured", "note": "findings.weekly_drivers.regime_change"}}, {"id": "news_costs_more", "label": "Trading the news costs more", "text": "Spreads widen and fills slip around releases, so a signal must beat higher costs (an extra $0.10/oz slippage assumed).", "evidence": {"status": "measured", "note": "execution.costs; event_test.py"}}], "sessions": [{"id": "asia", "label": "Asia session", "time": "23:00-08:00", "note": "Thinner trading; wider typical spread"}, {"id": "london", "label": "London session", "time": "08:00-16:30"}, {"id": "us_data", "label": "US data window", "time": "13:30", "note": "08:30 New York"}], "slots": [{"id": "ny_0830", "time_ny": "08:30", "time_uk": "13:30", "examples": ["CPI", "Nonfarm payrolls", "PPI", "Retail sales", "Jobless claims"], "affects": ["inflation_expectations", "fed_policy", "real_yields", "us_dollar"], "measured": {"events": 71, "first_5min_move_usd": 11.73, "quiet_day_move_usd": 1.53, "follow_through": "none"}}, {"id": "ny_1000", "time_ny": "10:00", "time_uk": "15:00", "examples": ["ISM surveys", "JOLTS", "Consumer sentiment"], "affects": ["recession_fears", "fed_policy"], "measured": {"events": 50, "first_5min_move_usd": 12.14, "quiet_day_move_usd": 2.14, "follow_through": "none"}}, {"id": "ny_1400", "time_ny": "14:00", "time_uk": "19:00", "examples": ["FOMC decision", "Fed minutes"], "affects": ["fed_policy", "real_yields", "us_dollar"], "measured": {"events": 64, "first_5min_move_usd": 6.72, "quiet_day_move_usd": 0.95, "follow_through": "none", "note": "64 is more than 8 FOMC meetings a year: includes ordinary volatile afternoons"}}], "strategies": [{"id": "s_driver_pressure", "label": "Driver-pressure signal", "test": "Test 1", "idea": "Add up how hard the live drivers (dollar, yields, stocks, oil, VIX, Bitcoin) are pushing gold, and fade or follow extreme readings.", "uses": ["us_dollar", "real_yields", "fed_policy", "equity_stress", "energy_costs", "bitcoin"], "data": "IC Markets hourly via MT5, Jul 2024 - Dec 2026", "method": "Best of 216 settings chosen on the first half, run once on the unseen second half", "result": {"first_half": "+$6.32/oz a trade, t +3.8", "unseen_second_half": "-$0.23/oz a trade, t -0.1"}, "status": "rejected", "headline": "Unseen half: -$0.23/oz a trade (t -0.1)", "lesson": "The 'snap-back' was the 2024-25 uptrend in disguise.", "files": ["gold_drivers.pine", "signal_test.py", "mt5_test.py"]}, {"id": "s_news_follow", "label": "Trading US data releases", "test": "Test 2", "idea": "After a big first move on a US release, follow (or fade) it for 15-120 minutes.", "uses": ["us_inflation_data", "us_jobs_data", "us_growth_data", "fomc_decision", "ny_0830", "ny_1000", "ny_1400"], "data": "IC Markets 5-minute bars, Nov 2025 - Dec 2026, real spread + commission + $0.10 slippage", "method": "A textbook rule fixed in advance, then the best of 144 rules from the first half run on the unseen second half", "result": {"textbook_rule": "-$1.32/oz a trade, t -0.5", "best_rule_unseen_half": "-$1.69/oz a trade, t -0.5"}, "status": "rejected", "headline": "Best rule on the unseen half: -$1.69/oz a trade (t -0.5)", "lesson": "Gold prices the news in about five minutes; after that it is a coin flip.", "files": ["event_test.py"]}, {"id": "s_ict_mss", "label": "ICT price action (OTE + market structure shift)", "test": "Test 3", "idea": "Daily bias and premium/discount arrays; enter on a market structure shift inside the 62-79% retracement (OTE), in the London and New York kill zones.", "uses": ["gold_momentum", "london", "us_data", "us_dollar"], "data": "IC Markets 1-hour legs with 15-minute entries, Apr 2017 - Dec 2026", "method": "Rules from the trader's own method, fixed before testing; checked by half and by year", "result": {"all": "+0.34R a trade, 79 trades, t +1.6", "first_half": "+0.08R", "second_half": "+0.72R", "entries_on_1m_charts": "-0.15R"}, "status": "not_proven", "headline": "+0.34R a trade, but only 79 trades (t +1.6)", "lesson": "About 8 trades a year is too few to tell skill from luck; the filters that 'helped' were chosen on the same data.", "files": ["backtest.py", "ict_mss_strategy.pine"]}, {"id": "s_ict_scalper", "label": "ICT scalper (1- and 3-minute charts)", "test": "Test 4", "idea": "After a swing is swept, enter the 62% retracement with the stop at 79% and a 3R target; also tried on daily charts and on the Nasdaq.", "uses": ["gold_momentum", "gold_volatility"], "data": "IC Markets 1-minute and 3-minute bars, 2025-2026; daily since 1998; US100", "method": "Rules fixed before testing; several stop and target versions", "result": {"gold_1m": "-0.26R a trade, 28,581 trades, t -12", "gold_daily": "-0.13R", "nasdaq_1m": "-0.31R"}, "status": "rejected", "headline": "Gold 1-minute: -0.26R a trade over 28,581 trades (t -12)", "lesson": "Whatever the stop and target, the win rate moved to cancel it out: no edge.", "files": ["ote_scalper.py", "ict_ote_scalper.pine"]}, {"id": "s_quant_lab", "label": "12-hour regression forecast", "test": "Exploration", "idea": "Forecast the next 12 hours from returns, the dollar, the S&P 500, sessions and volatility with a rolling regression.", "uses": ["us_dollar", "equity_stress", "gold_momentum", "gold_volatility", "asia", "london"], "data": "IC Markets hourly, 2016-2026", "method": "Walk-forward: refit monthly on the past 12 months, predict the next month", "result": {"forecast_skill": "information coefficient -0.02, t -1.4 (none)", "volatility_model": "HAR model predicted volatility well: out-of-sample R-squared 0.53"}, "status": "rejected", "headline": "No forecasting skill (information coefficient -0.02)", "lesson": "Volatility is predictable; direction is not.", "files": ["quant_lab.py"]}, {"id": "s_asia_session", "label": "Asia-session drift", "test": "Exploration", "idea": "Buy just after the daily reopen and sell an hour later, when Asian buyers dominate.", "uses": ["asia", "shanghai_premium", "china_holidays"], "data": "IC Markets 1-minute bars, 1,750 nights; silver as a check", "method": "Pre-registered after an exploration, then corrected for a selection error", "result": {"gold_after_costs": "-0.31 basis points a night, t -0.9", "gold_before_costs": "+0.74 bp, t 2.1", "silver": "-8.6 bp after costs"}, "status": "rejected", "headline": "After costs: -0.31 basis points a night (t -0.9)", "lesson": "A small real tendency, smaller than the cost of trading it; the first estimate was inflated by a data-selection mistake.", "files": ["asia_session.py"]}, {"id": "s_regression_channel", "label": "Regression-channel mean reversion", "test": "Test 5", "idea": "Fit a straight line through the last 200 hourly closes; when price stretches 2 standard deviations away in a clean trend, bet on a return to the line.", "uses": ["gold_momentum", "gold_volatility"], "data": "IC Markets hourly 2016-2026 (gold), plus US500, US100, EURUSD; 15-minute check", "method": "Two rule sets fixed in advance; the second locked for a forward test", "result": {"version_1": "-0.10R a trade, t -3.9", "version_2_hourly": "-0.04R, t -0.6", "version_2_15min": "-0.19R, t -4.9"}, "status": "forward_test", "headline": "Locked version, gold hourly: -0.04R a trade (t -0.6)", "lesson": "Prices that stretch from a trend line tend to keep going; recent years looked better, so new data will decide.", "files": ["regression_channel.py", "forward_test.py"]}, {"id": "s_turtle", "label": "Turtle trend following", "test": "Test 6", "idea": "Buy a break of the 55-hour high, sell a break of the 55-hour low, add up to 4 units every 0.5 ATR, exit on a 2 ATR stop or a 4 ATR trailing stop.", "uses": ["gold_momentum", "gold_volatility", "futures_positioning"], "data": "IC Markets 1-minute data executed under hourly signals, 2017-2026: gold, silver, Brent, Bitcoin, Nasdaq", "method": "Original Turtle rules, every timeframe from 1 minute to 4 hours, then intraday vs overnight and trailing-stop versions; best version locked", "result": {"minute_charts": "-0.2R to -0.9R a position", "hourly_four_markets_overnight": "+0.16R a position, t +2.0", "gold": "+0.33R", "before_costs": "positive on every market"}, "status": "forward_test", "headline": "+0.16R a position across four markets (t +2.0)", "also": "Running on the IC Markets demo account (live_turtle.py) since 21 Dec 2026", "lesson": "Hourly breakouts carry a small trend edge across markets; it comes mostly from longs in rising markets and needs room to run.", "files": ["turtle.py", "turtle_forward.py", "live_turtle.py", "turtle_s2_trailing.pine", "TurtleChannel.mq5"]}], "correlations": [{"driver": "US dollar", "expected": "-", "corr": -0.43, "before2022": -0.47, "since2022": -0.36, "verdict": "confirmed"}, {"driver": "Real yields", "expected": "-", "corr": -0.35, "before2022": -0.44, "since2022": -0.22, "verdict": "confirmed"}, {"driver": "US fiscal worries", "expected": "+", "corr": -0.24, "before2022": -0.29, "since2022": -0.17, "verdict": "CONTRADICTED"}, {"driver": "Fed policy", "expected": "-", "corr": -0.23, "before2022": -0.26, "since2022": -0.22, "verdict": "confirmed"}, {"driver": "Inflation expectations", "expected": "+", "corr": 0.13, "before2022": 0.2, "since2022": 0.0, "verdict": "confirmed"}, {"driver": "Energy costs", "expected": "+", "corr": 0.1, "before2022": 0.12, "since2022": 0.07, "verdict": "confirmed"}, {"driver": "Bitcoin", "expected": "-", "corr": 0.08, "before2022": 0.07, "since2022": 0.12, "verdict": "weak / no link"}, {"driver": "Stock market stress", "expected": "+", "corr": -0.08, "before2022": -0.06, "since2022": -0.12, "verdict": "weak / no link"}, {"driver": "Recession fears", "expected": "+", "corr": 0.07, "before2022": 0.16, "since2022": -0.08, "verdict": "weak / no link"}, {"driver": "Momentum (12-week trend)", "expected": "+", "corr": -0.01, "before2022": -0.03, "since2022": 0.0, "verdict": "weak / no link"}]};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const fmt = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+const STATUS = {measured:"measured, confirmed", weak:"tested, weak", contradicted:"tested, contradicted", untested:"not tested yet", definition:"true by definition"};
+const SSTAT = {rejected:"rejected", not_proven:"not proven", forward_test:"in a forward test"};
+
+// ---------- header figures
+const rel = D.relationships, nt = D.news, st = D.strategies;
+const cnt = (a, k, v) => a.filter(x => x[k] === v).length;
+document.getElementById("stats").innerHTML = [
+  [D.drivers.length, "economic drivers"],
+  [nt.length, "news types and their channels"],
+  [rel.filter(r => r.evidence.status !== "untested").length + " of " + rel.length, "driver links tested on data"],
+  [st.length, "strategies tested on broker data"],
+  [cnt(st, "status", "forward_test"), "in locked forward tests"]
+].map(([n, t]) => `<div class="stat"><b>${esc(n)}</b><span>${esc(t)}</span></div>`).join("");
+
+// ---------- graph layout
+const W = 1200, RH = 27, HH = 30;
+const X = {news: 8, drv: 400, gold: 735, str: 930}, CW = {news: 268, drv: 250, gold: 110, str: 262};
+const nodes = {}, edges = [];
+let y = 36;
+const put = (id, col, label, cls, data) => { nodes[id] = {id, col, label, cls, data, x: X[col], y, w: CW[col]}; y += RH; };
+const heads = [];
+heads.push({col: "news", t: "News", y: 22});
+y = 36;
+for (const n of nt) put(n.id, "news", n.label, "news", n);
+y += 12; heads.push({col: "news", t: "Market clock (UK time)", y: y + 4}); y += HH - 6;
+for (const s of D.sessions) put(s.id, "news", s.label + "  " + s.time, "news clock", Object.assign({kind: "session"}, s));
+for (const s of D.slots) put(s.id, "news", "US data " + s.time_uk + " UK", "news clock", Object.assign({kind: "slot"}, s));
+const leftH = y;
+heads.push({col: "drv", t: "Drivers", y: 22});
+y = 36;
+const groups = [];
+for (const [cat, catLabel] of Object.entries(D.categories)) {
+  const ds = D.drivers.filter(d => d.category === cat);
+  if (!ds.length) continue;
+  groups.push({t: catLabel, y: y + 14}); y += 24;
+  for (const d of ds) put(d.id, "drv", d.label, "drv", d);
+  y += 6;
+}
+const midH = y;
+const H = Math.max(leftH, midH) + 20;
+heads.push({col: "str", t: "Strategies tested", y: 22});
+const sGap = (H - 70) / st.length;
+st.forEach((s, i) => { y = 46 + i * sGap; put(s.id, "str", s.label, "str " + s.status, s); nodes[s.id].h = 42; });
+nodes.gold_price = {id: "gold_price", col: "gold", label: "Gold price", cls: "gold", x: X.gold, y: 60, w: CW.gold, h: midH - 90, data: {kind: "asset"}};
+
+// edges
+for (const n of nt) for (const a of n.affects) edges.push({from: n.id, to: a.to, cls: n.evidence.status, kind: "affects", sign: a.sign});
+for (const r of rel) edges.push({from: r.from, to: r.to, cls: r.evidence.status, kind: "influences", sign: r.sign, ev: r.evidence, note: r.note});
+for (const s of st) for (const u of s.uses) if (nodes[u]) edges.push({from: u, to: s.id, cls: "uses", kind: "uses"});
+for (const n of nt) if (n.timed_by && nodes[n.timed_by]) edges.push({from: n.timed_by, to: n.id, cls: "timed", kind: "timed"});
+
+const svg = document.getElementById("g");
+const cy = n => n.y + (n.h || 23) / 2;
+function path(e) {
+  const a = nodes[e.from], b = nodes[e.to];
+  if (!a || !b) return "";
+  if (a.col === b.col) {                         // within a column: an arc on its left side
+    const x = a.x, y1 = cy(a), y2 = cy(b), bend = 26 + Math.abs(y2 - y1) * .18;
+    return `M${x},${y1} C${x - bend},${y1} ${x - bend},${y2} ${x},${y2}`;
+  }
+  const x1 = a.x + a.w, y1 = cy(a);
+  let x2 = b.x, y2 = cy(b);
+  if (b.col === "gold") { const g = b; y2 = g.y + 20 + (y1 - 36) / (midH - 36) * (g.h - 40); }
+  const dx = (x2 - x1) * .5;
+  return `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`;
+}
+const order = ["uses", "timed", "untested", "weak", "definition", "measured", "contradicted"];
+const sorted = edges.slice().sort((p, q) => order.indexOf(p.cls) - order.indexOf(q.cls));
+const g = nodes.gold_price;
+const nodeSvg = n => {
+  if (n.col === "gold") return `<g class="node gold" data-id="gold_price" tabindex="0" role="button" aria-label="Gold price"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="16"/><text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 - 6}" text-anchor="middle">Gold</text><text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 + 14}" text-anchor="middle">price</text></g>`;
+  const h = n.h || 23, lim = n.col === "str" ? 28 : 31, lab = n.label.length > lim ? n.label.slice(0, lim - 1).trimEnd() + "…" : n.label;
+  const badge = n.col === "str" ? `<text x="${n.x + 10}" y="${n.y + 34}" style="font-size:12.5px;fill:var(--soft)">${esc(n.data.test + " · " + SSTAT[n.data.status])}</text>` : "";
+  const ty = n.col === "str" ? n.y + 17 : n.y + 16.5;
+  return `<g class="node ${n.cls}" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.label)}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${h}" rx="6"/><text x="${n.x + 10}" y="${ty}">${esc(lab)}</text>${badge}</g>`;
+};
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+svg.innerHTML =
+  heads.map(h => `<text class="colh" x="${X[h.col]}" y="${h.y}">${esc(h.t)}</text>`).join("") +
+  groups.map(gp => `<text class="grph" x="${X.drv}" y="${gp.y}">${esc(gp.t)}</text>`).join("") +
+  sorted.map((e, i) => `<path class="${e.cls}" data-i="${edges.indexOf(e)}" d="${path(e)}"/>`).join("") +
+  Object.values(nodes).map(nodeSvg).join("");
+
+// ---------- detail panel
+const panel = document.getElementById("panel");
+const nameOf = id => nodes[id] ? nodes[id].label : id;
+const link = id => `<a class="lnk" data-go="${esc(id)}">${esc(nameOf(id))}</a>`;
+const chip = s => `<span class="chip c-${esc(s)}">${esc(STATUS[s] || SSTAT[s] || s)}</span>`;
+const signTxt = s => s === "+" ? "pushes up" : "pushes down";
+function intro() {
+  panel.innerHTML = `<h3>How to read the map</h3><p class="kind">News on the left pushes the drivers in the middle, the drivers push the gold price, and the strategies on the right were built on those drivers and tested.</p>
+  <dl><dt>Start here</dt><dd>${link("us_dollar")}: the strongest measured link<br>${link("us_inflation_data")}: how one release reaches gold<br>${link("s_turtle")}: the strategy that survived testing</dd>
+  <dt>Line styles</dt><dd>Solid dark lines were confirmed by data; grey were weak; red were contradicted; dashed have not been tested yet.</dd></dl>`;
+}
+function show(id) {
+  const n = nodes[id]; if (!n) return intro();
+  const d = n.data; let h = "";
+  if (n.col === "gold") {
+    const ins = rel.filter(r => r.to === "gold_price");
+    h = `<h3>Gold price</h3><p class="kind">XAUUSD spot gold, the asset being explained</p><dl><dt>Drivers with a direct link (${ins.length})</dt><dd><ul>${ins.map(r => `<li>${link(r.from)}: ${signTxt(r.sign)} ${chip(r.evidence.status)}</li>`).join("")}</ul></dd></dl>`;
+  } else if (n.cls.startsWith("drv")) {
+    const out = rel.filter(r => r.from === id), inn = rel.filter(r => r.to === id);
+    const news = nt.filter(x => x.affects.some(a => a.to === id)), strs = st.filter(s => s.uses.includes(id));
+    const e = d.evidence || {};
+    h = `<h3>${esc(d.label)}</h3><p class="kind">Driver · ${esc(D.categories[d.category])}</p><dl>
+    <dt>Mechanism</dt><dd>${esc(d.mechanism)}</dd>
+    ${d.indicator ? `<dt>Measured by</dt><dd>${esc(d.indicator.name)} (${esc(d.indicator.source)}${d.indicator.code ? ", " + esc(d.indicator.code) : ""})</dd>` : ""}
+    ${e.weekly_corr_2010_2026 !== undefined ? `<dt>Weekly correlation with gold</dt><dd><b>${fmt(e.weekly_corr_2010_2026)}</b> since 2010 · ${fmt(e.weekly_corr_2010_2021)} in 2010-21 · ${fmt(e.weekly_corr_2022_on)} since 2022<br>${esc(e.verdict)}</dd>` : ""}
+    ${d.evidence_hourly ? `<dt>Hourly evidence</dt><dd>${esc(d.evidence_hourly.result)} (${esc(d.evidence_hourly.test)})</dd>` : ""}
+    ${out.length ? `<dt>Pushes</dt><dd><ul>${out.map(r => `<li>${link(r.to)}: ${r.sign === "+" ? "same direction" : "opposite direction"} ${chip(r.evidence.status)}${r.evidence.note ? `<br><small>${esc(r.evidence.note)}</small>` : ""}</li>`).join("")}</ul></dd>` : ""}
+    ${inn.length ? `<dt>Pushed by</dt><dd>${inn.map(r => link(r.from)).join(", ")}</dd>` : ""}
+    ${news.length ? `<dt>News that moves it</dt><dd>${news.map(x => link(x.id)).join(", ")}</dd>` : ""}
+    ${strs.length ? `<dt>Used by strategies</dt><dd>${strs.map(s => link(s.id)).join(", ")}</dd>` : ""}</dl>`;
+  } else if (n.cls.startsWith("news clock")) {
+    h = d.kind === "slot"
+      ? `<h3>US data at ${esc(d.time_uk)} UK</h3><p class="kind">Release slot · ${esc(d.time_ny)} New York</p><dl><dt>Typical releases</dt><dd>${esc((d.examples || []).join(", "))}</dd><dt>Measured</dt><dd>${esc(d.measured.events)} big releases; first 5 minutes $${esc(d.measured.first_5min_move_usd)} vs $${esc(d.measured.quiet_day_move_usd)} on quiet days; follow-through: ${esc(d.measured.follow_through)}</dd><dt>News in this slot</dt><dd>${nt.filter(x => x.timed_by === id).map(x => link(x.id)).join(", ")}</dd></dl>`
+      : `<h3>${esc(d.label)}</h3><p class="kind">Trading session · ${esc(d.time)} UK</p>${d.note ? `<p>${esc(d.note)}</p>` : ""}<dl><dt>Used by strategies</dt><dd>${st.filter(s => s.uses.includes(id)).map(s => link(s.id)).join(", ") || "none"}</dd></dl>`;
+  } else if (n.cls.startsWith("news")) {
+    h = `<h3>${esc(d.label)}</h3><p class="kind">News · ${esc(d.kind)} · ${esc(d.when)}</p><dl>
+    <dt>What it does to gold</dt><dd>${esc(d.gold_reaction)}</dd>
+    <dt>Channels (its strong or hawkish form)</dt><dd><ul>${d.affects.map(a => `<li>${link(a.to)} ${a.sign === "+" ? "up" : "down"}</li>`).join("")}</ul></dd>
+    <dt>Reported by</dt><dd>${esc((d.reported_by || []).join(", "))}</dd>
+    <dt>Evidence</dt><dd>${chip(d.evidence.status)}${d.evidence.note ? `<br>${esc(d.evidence.note)}` : ""}</dd>
+    ${d.timed_by ? `<dt>Release slot</dt><dd>${link(d.timed_by)}</dd>` : ""}</dl>`;
+  } else {
+    const r = d.result || {};
+    h = `<h3>${esc(d.label)}</h3><p class="kind">${esc(d.test)} · ${chip(d.status)}</p><dl>
+    <dt>Idea</dt><dd>${esc(d.idea)}</dd>
+    <dt>Result</dt><dd><b>${esc(d.headline)}</b><ul>${Object.entries(r).map(([k, v]) => `<li>${esc(k.replace(/_/g, " "))}: ${esc(v)}</li>`).join("")}</ul></dd>
+    <dt>Lesson</dt><dd>${esc(d.lesson)}</dd>
+    <dt>Built on</dt><dd>${d.uses.map(link).join(", ")}</dd>
+    <dt>Data and method</dt><dd>${esc(d.data)}. ${esc(d.method)}.</dd>
+    ${d.also ? `<dt>Live</dt><dd>${esc(d.also)}</dd>` : ""}
+    <dt>Code</dt><dd>${esc(d.files.join(", "))}</dd></dl>`;
+  }
+  panel.innerHTML = h;
+}
+
+// ---------- interaction
+let sel = null;
+function focusOn(id) {
+  sel = id === sel ? null : id;
+  svg.classList.toggle("focus", !!sel);
+  svg.querySelectorAll(".on,.sel").forEach(el => el.classList.remove("on", "sel"));
+  if (!sel) { intro(); return; }
+  const keep = new Set([sel]);
+  svg.querySelectorAll("path").forEach(p => {
+    const e = edges[+p.dataset.i];
+    if (e.from === sel || e.to === sel) { p.classList.add("on"); keep.add(e.from); keep.add(e.to); }
+  });
+  svg.querySelectorAll(".node").forEach(el => { if (keep.has(el.dataset.id)) el.classList.add("on"); if (el.dataset.id === sel) el.classList.add("sel"); });
+  show(sel);
+}
+svg.addEventListener("click", ev => { const n = ev.target.closest(".node"); focusOn(n ? n.dataset.id : sel); });
+svg.addEventListener("keydown", ev => { const n = ev.target.closest(".node"); if (n && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); focusOn(n.dataset.id); } });
+panel.addEventListener("click", ev => { const a = ev.target.closest("[data-go]"); if (a) { sel = null; focusOn(a.dataset.go); } });
+const seg = (on, off, fn) => { on.setAttribute("aria-pressed", "true"); if (off) off.setAttribute("aria-pressed", "false"); fn(); };
+const bAll = document.getElementById("b-all"), bT = document.getElementById("b-tested"), bU = document.getElementById("b-uses");
+bAll.onclick = () => seg(bAll, bT, () => svg.classList.remove("hide-untested"));
+bT.onclick = () => seg(bT, bAll, () => svg.classList.add("hide-untested"));
+bU.onclick = () => { const on = bU.getAttribute("aria-pressed") !== "true"; bU.setAttribute("aria-pressed", String(on)); svg.classList.toggle("hide-uses", !on); };
+intro();
+
+// ---------- news principles and release slots
+document.getElementById("princ").innerHTML = D.principles.map(p => `<div class="pr"><h3>${esc(p.label)}</h3><p>${esc(p.text)}</p>${chip(p.evidence.status)}</div>`).join("");
+const mx = Math.max(...D.slots.map(s => s.measured.first_5min_move_usd));
+document.getElementById("slots").innerHTML = D.slots.map(s => `<div class="slot"><div class="nm">${esc(s.time_uk)} UK <span class="t">(${esc(s.time_ny)} New York) · ${esc(s.examples.slice(0, 3).join(", "))}</span></div>
+  <div class="bar"><span class="lab">quiet day</span><span class="tr"><span class="fill" style="display:block;width:${s.measured.quiet_day_move_usd / mx * 100}%;background:var(--grey)"></span></span><span class="v">$${s.measured.quiet_day_move_usd.toFixed(2)}</span></div>
+  <div class="bar"><span class="lab">release day</span><span class="tr"><span class="fill" style="display:block;width:${s.measured.first_5min_move_usd / mx * 100}%;background:var(--gold)"></span></span><span class="v">$${s.measured.first_5min_move_usd.toFixed(2)}</span></div></div>`).join("");
+
+// ---------- weekly correlations
+document.getElementById("corr").innerHTML = D.correlations.map(c => {
+  const v = c.corr, w = Math.min(Math.abs(v) / .5, 1) * 50, left = v < 0 ? 50 - w : 50;
+  const col = c.verdict === "CONTRADICTED" ? "var(--red)" : c.verdict === "confirmed" ? "var(--ink)" : "var(--grey)";
+  return `<div class="cr"><div class="nm">${esc(c.driver)}<small>${esc(c.verdict === "CONTRADICTED" ? "contradicted: expected " + (c.expected === "+" ? "up" : "down") : c.verdict)} · since 2022 ${fmt(c.since2022)}</small></div><div class="ax"><b style="left:${left}%;width:${w}%;background:${col}"></b></div><div class="v">${fmt(v)}</div></div>`;
+}).join("");
+
+// ---------- strategies
+document.getElementById("strs").innerHTML = st.map(s => `<div class="srow ${esc(s.status)}"><div class="tn">${esc(s.test)}<br>${chip(s.status)}</div><div><h3>${esc(s.label)}</h3><p class="hl">${esc(s.headline)}</p></div><div class="ls">${esc(s.lesson)}</div></div>`).join("");
+addEventListener("claude:export", e => e.detail.setRows("#strs", st.map(s => ({Test: s.test, Strategy: s.label, Status: SSTAT[s.status], Result: s.headline, Lesson: s.lesson}))));
+}
+</script>
+</body>
+</html>

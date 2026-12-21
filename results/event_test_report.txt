@@ -1,0 +1,41 @@
+
+IC Markets XAUUSD 5-minute data: 03 Nov 2025 to 18 Dec 2026
+First half until 29 May 2026, second half after. Costs: raw account via tradingview, real spread at entry + commission + $0.10 news slippage.
+
+1. DETECTED RELEASES (first 5-minute move at least 2x that slot's usual size)
+  08:30 New York (CPI, jobs, PPI, retail sales, claims): 71 events, typical first-5-minute move $11.73 vs $1.53 on quiet days
+  10:00 New York (ISM, JOLTS, consumer sentiment): 50 events, typical first-5-minute move $12.14 vs $2.14 on quiet days
+  14:00 New York (FOMC decisions, Fed minutes): 64 events, typical first-5-minute move $6.72 vs $0.95 on quiet days
+  Full list saved to results/event_list.csv - check a few against a news calendar.
+
+2. WHAT GOLD DID NEXT, after big 08:30 moves (z >= 2), whole period, before costs
+   $ per oz in the direction of the first move: + means it carried on, - means it snapped back
+   wait            hold 15m        hold 30m        hold 60m       hold 120m
+   5m       $ -0.39 (t-0.2) $ +0.39 (t+0.2) $ -0.90 (t-0.3) $ +2.76 (t+0.4)
+   10m      $ -1.33 (t-0.9) $ +1.04 (t+0.6) $ +2.24 (t+0.8) $ +7.24 (t+1.3)
+   15m      $ -1.47 (t-1.0) $ -0.70 (t-0.4) $ +0.00 (t+0.0) $ -3.83 (t-0.6)
+   This table describes the whole period. Don't pick settings from it: that's what
+   the first-half / second-half test below is for.
+
+A. TEXTBOOK RULE, fixed in advance: 08:30, wait 5 min, FOLLOW the move, hold 60 min, z >= 2
+                                         n     win       avg       net      t
+  First half                            33     61%  $  +1.18  $  +0.74   +0.2   cost $0.44
+  Second half                           38     45%  $  -2.70  $  -3.11   -0.8   cost $0.41
+  Whole period                          71     52%  $  -0.90  $  -1.32   -0.5   cost $0.42
+
+B. SEARCHING 216 RULES ON THE FIRST HALF ONLY...
+  Top 5 of 144 rules with 20+ trades (first half):
+  14:00, wait 15m, hold 60m, z2.0, follow    31     71%  $  +4.90  $  +4.46   +1.5   cost $0.43
+  08:30, wait 15m, hold 15m, z2.0, fade    33     64%  $  +3.22  $  +2.77   +1.4   cost $0.44
+  14:00, wait 15m, hold 30m, z2.0, follow    31     58%  $  +5.53  $  +5.10   +1.3   cost $0.43
+  08:30, wait 15m, hold 15m, z1.5, fade    47     62%  $  +3.16  $  +2.72   +1.3   cost $0.44
+  14:00, wait 10m, hold 120m, z1.5, fade    45     49%  $  +5.60  $  +5.17   +1.3   cost $0.43
+  0 of 144 rules had t > 2; roughly 4 would by pure luck.
+
+C. OUT-OF-SAMPLE TEST: the best first-half rule, run once on the unseen second half
+                                         n     win       avg       net      t
+  First half (chosen here)              31     71%  $  +4.90  $  +4.46   +1.5   cost $0.43
+  Second half (never seen)              33     52%  $  -1.29  $  -1.69   -0.5   cost $0.40
+  Rule: 14:00 New York, wait 15 min, follow the move, hold 60 min, z >= 2.0
+
+VERDICT: FAILED: it lost money on unseen data, so the first-half result was most likely luck.

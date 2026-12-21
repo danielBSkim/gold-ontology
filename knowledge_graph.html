@@ -1,0 +1,330 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script>function neighbourhoodHighlight(params) {
+  // console.log("in nieghbourhoodhighlight");
+  allNodes = nodes.get({ returnType: "Object" });
+  // originalNodes = JSON.parse(JSON.stringify(allNodes));
+  // if something is selected:
+  if (params.nodes.length > 0) {
+    highlightActive = true;
+    var i, j;
+    var selectedNode = params.nodes[0];
+    var degrees = 2;
+
+    // mark all nodes as hard to read.
+    for (let nodeId in allNodes) {
+      // nodeColors[nodeId] = allNodes[nodeId].color;
+      allNodes[nodeId].color = "rgba(200,200,200,0.5)";
+      if (allNodes[nodeId].hiddenLabel === undefined) {
+        allNodes[nodeId].hiddenLabel = allNodes[nodeId].label;
+        allNodes[nodeId].label = undefined;
+      }
+    }
+    var connectedNodes = network.getConnectedNodes(selectedNode);
+    var allConnectedNodes = [];
+
+    // get the second degree nodes
+    for (i = 1; i < degrees; i++) {
+      for (j = 0; j < connectedNodes.length; j++) {
+        allConnectedNodes = allConnectedNodes.concat(
+          network.getConnectedNodes(connectedNodes[j])
+        );
+      }
+    }
+
+    // all second degree nodes get a different color and their label back
+    for (i = 0; i < allConnectedNodes.length; i++) {
+      // allNodes[allConnectedNodes[i]].color = "pink";
+      allNodes[allConnectedNodes[i]].color = "rgba(150,150,150,0.75)";
+      if (allNodes[allConnectedNodes[i]].hiddenLabel !== undefined) {
+        allNodes[allConnectedNodes[i]].label =
+          allNodes[allConnectedNodes[i]].hiddenLabel;
+        allNodes[allConnectedNodes[i]].hiddenLabel = undefined;
+      }
+    }
+
+    // all first degree nodes get their own color and their label back
+    for (i = 0; i < connectedNodes.length; i++) {
+      // allNodes[connectedNodes[i]].color = undefined;
+      allNodes[connectedNodes[i]].color = nodeColors[connectedNodes[i]];
+      if (allNodes[connectedNodes[i]].hiddenLabel !== undefined) {
+        allNodes[connectedNodes[i]].label =
+          allNodes[connectedNodes[i]].hiddenLabel;
+        allNodes[connectedNodes[i]].hiddenLabel = undefined;
+      }
+    }
+
+    // the main node gets its own color and its label back.
+    // allNodes[selectedNode].color = undefined;
+    allNodes[selectedNode].color = nodeColors[selectedNode];
+    if (allNodes[selectedNode].hiddenLabel !== undefined) {
+      allNodes[selectedNode].label = allNodes[selectedNode].hiddenLabel;
+      allNodes[selectedNode].hiddenLabel = undefined;
+    }
+  } else if (highlightActive === true) {
+    // console.log("highlightActive was true");
+    // reset all nodes
+    for (let nodeId in allNodes) {
+      // allNodes[nodeId].color = "purple";
+      allNodes[nodeId].color = nodeColors[nodeId];
+      // delete allNodes[nodeId].color;
+      if (allNodes[nodeId].hiddenLabel !== undefined) {
+        allNodes[nodeId].label = allNodes[nodeId].hiddenLabel;
+        allNodes[nodeId].hiddenLabel = undefined;
+      }
+    }
+    highlightActive = false;
+  }
+
+  // transform the object into an array
+  var updateArray = [];
+  if (params.nodes.length > 0) {
+    for (let nodeId in allNodes) {
+      if (allNodes.hasOwnProperty(nodeId)) {
+        // console.log(allNodes[nodeId]);
+        updateArray.push(allNodes[nodeId]);
+      }
+    }
+    nodes.update(updateArray);
+  } else {
+    // console.log("Nothing was selected");
+    for (let nodeId in allNodes) {
+      if (allNodes.hasOwnProperty(nodeId)) {
+        // console.log(allNodes[nodeId]);
+        // allNodes[nodeId].color = {};
+        updateArray.push(allNodes[nodeId]);
+      }
+    }
+    nodes.update(updateArray);
+  }
+}
+
+function filterHighlight(params) {
+  allNodes = nodes.get({ returnType: "Object" });
+  // if something is selected:
+  if (params.nodes.length > 0) {
+    filterActive = true;
+    let selectedNodes = params.nodes;
+
+    // hiding all nodes and saving the label
+    for (let nodeId in allNodes) {
+      allNodes[nodeId].hidden = true;
+      if (allNodes[nodeId].savedLabel === undefined) {
+        allNodes[nodeId].savedLabel = allNodes[nodeId].label;
+        allNodes[nodeId].label = undefined;
+      }
+    }
+
+    for (let i=0; i < selectedNodes.length; i++) {
+      allNodes[selectedNodes[i]].hidden = false;
+      if (allNodes[selectedNodes[i]].savedLabel !== undefined) {
+        allNodes[selectedNodes[i]].label = allNodes[selectedNodes[i]].savedLabel;
+        allNodes[selectedNodes[i]].savedLabel = undefined;
+      }
+    }
+
+  } else if (filterActive === true) {
+    // reset all nodes
+    for (let nodeId in allNodes) {
+      allNodes[nodeId].hidden = false;
+      if (allNodes[nodeId].savedLabel !== undefined) {
+        allNodes[nodeId].label = allNodes[nodeId].savedLabel;
+        allNodes[nodeId].savedLabel = undefined;
+      }
+    }
+    filterActive = false;
+  }
+
+  // transform the object into an array
+  var updateArray = [];
+  if (params.nodes.length > 0) {
+    for (let nodeId in allNodes) {
+      if (allNodes.hasOwnProperty(nodeId)) {
+        updateArray.push(allNodes[nodeId]);
+      }
+    }
+    nodes.update(updateArray);
+  } else {
+    for (let nodeId in allNodes) {
+      if (allNodes.hasOwnProperty(nodeId)) {
+        updateArray.push(allNodes[nodeId]);
+      }
+    }
+    nodes.update(updateArray);
+  }
+}
+
+function selectNode(nodes) {
+  network.selectNodes(nodes);
+  neighbourhoodHighlight({ nodes: nodes });
+  return nodes;
+}
+
+function selectNodes(nodes) {
+  network.selectNodes(nodes);
+  filterHighlight({nodes: nodes});
+  return nodes;
+}
+
+function highlightFilter(filter) {
+  let selectedNodes = []
+  let selectedProp = filter['property']
+  if (filter['item'] === 'node') {
+    let allNodes = nodes.get({ returnType: "Object" });
+    for (let nodeId in allNodes) {
+      if (allNodes[nodeId][selectedProp] && filter['value'].includes((allNodes[nodeId][selectedProp]).toString())) {
+        selectedNodes.push(nodeId)
+      }
+    }
+  }
+  else if (filter['item'] === 'edge'){
+    let allEdges = edges.get({returnType: 'object'});
+    // check if the selected property exists for selected edge and select the nodes connected to the edge
+    for (let edge in allEdges) {
+      if (allEdges[edge][selectedProp] && filter['value'].includes((allEdges[edge][selectedProp]).toString())) {
+        selectedNodes.push(allEdges[edge]['from'])
+        selectedNodes.push(allEdges[edge]['to'])
+      }
+    }
+  }
+  selectNodes(selectedNodes)
+}</script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+            
+            
+            
+            
+            
+
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 900px;
+                 background-color: #ffffff;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+<div style="position:absolute;bottom:12px;right:12px;z-index:10;background:#fff;
+     border:1px solid #ddd;border-radius:8px;padding:10px 14px;font:13px sans-serif;
+     color:#2C2C2C;line-height:1.6">
+  <b>Gold mining knowledge layer</b><br>
+  Left: what is produced. Right: raw materials.<br>
+  <span style="color:#EF9F27">&#9679;</span> Asset / output<br><span style="color:#185FA5">&#9679;</span> Mining company<br><span style="color:#378ADD">&#9679;</span> Company factor<br><span style="color:#0F6E56">&#9679;</span> Mine type<br><span style="color:#1D9E75">&#9679;</span> Process<br><span style="color:#5E5E5E">&#9679;</span> Equipment<br><span style="color:#D85A30">&#9679;</span> Input<br><span style="color:#993C1D">&#9679;</span> Material<br><span style="color:#A32D2D">&#9679;</span> Risk<br><span style="color:#7F77DD">&#9679;</span> Signal-layer driver<br>
+  Arrow labels show the relationship. Hover for details.
+</div>
+
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "#EF9F27", "font": {"color": "#2C2C2C"}, "id": "gold_miner_equities", "label": "Gold mining stocks (GDX, GDXJ)", "level": 0, "margin": 8, "shape": "box", "title": "Gold mining stocks (GDX, GDXJ) (Asset)\nMiners\u0027 profits move more than the gold price (operating leverage), so their shares amplify gold\u0027s moves."}, {"color": "#BA7517", "font": {"color": "#2C2C2C"}, "id": "mine_supply", "label": "Mine production", "level": 0, "margin": 8, "shape": "box", "title": "Mine production (Output)\nAbout 3,700t a year, roughly 1.7% of all gold above ground."}, {"color": "#BA7517", "font": {"color": "#2C2C2C"}, "id": "recycled_gold", "label": "Recycled gold", "level": 0, "margin": 8, "shape": "box", "title": "Recycled gold (Output)\nOld jewellery and scrap; rises when prices are high."}, {"color": "#185FA5", "font": {"color": "#2C2C2C"}, "id": "miners_major", "label": "Major producers", "level": 1, "margin": 8, "shape": "box", "title": "Major producers (MiningCompany)\nLarge listed companies running many big mines worldwide."}, {"color": "#185FA5", "font": {"color": "#2C2C2C"}, "id": "miners_midtier", "label": "Mid-tier producers", "level": 1, "margin": 8, "shape": "box", "title": "Mid-tier producers (MiningCompany)\nOne to a few producing mines; sensitive to the gold price and financing."}, {"color": "#185FA5", "font": {"color": "#2C2C2C"}, "id": "miners_junior", "label": "Junior explorers", "level": 1, "margin": 8, "shape": "box", "title": "Junior explorers (MiningCompany)\nExplore and develop new deposits; usually no revenue, depend on raising money."}, {"color": "#185FA5", "font": {"color": "#2C2C2C"}, "id": "miners_artisanal", "label": "Artisanal and small-scale miners", "level": 1, "margin": 8, "shape": "box", "title": "Artisanal and small-scale miners (MiningCompany)\nIndividuals and small groups, often informal; a meaningful share of world supply."}, {"color": "#378ADD", "font": {"color": "#2C2C2C"}, "id": "capital_access", "label": "Access to capital", "level": 1, "margin": 8, "shape": "box", "title": "Access to capital (CompanyFactor)\nEquity, debt and streaming deals that fund mines and exploration."}, {"color": "#378ADD", "font": {"color": "#2C2C2C"}, "id": "exploration_spending", "label": "Exploration spending", "level": 1, "margin": 8, "shape": "box", "title": "Exploration spending (CompanyFactor)\nMoney spent finding new deposits; rises with the gold price, with a lag."}, {"color": "#378ADD", "font": {"color": "#2C2C2C"}, "id": "reserves_grade", "label": "Reserves and ore grade", "level": 1, "margin": 8, "shape": "box", "title": "Reserves and ore grade (CompanyFactor)\nHow much gold is left and how many grams per tonne of rock; falling grades raise costs."}, {"color": "#378ADD", "font": {"color": "#2C2C2C"}, "id": "production_guidance", "label": "Production guidance", "level": 1, "margin": 8, "shape": "box", "title": "Production guidance (CompanyFactor)\nEach company\u0027s forecast of next year\u0027s output and costs."}, {"color": "#0F6E56", "font": {"color": "#2C2C2C"}, "id": "open_pit", "label": "Open-pit mining", "level": 2, "margin": 8, "shape": "box", "title": "Open-pit mining (MineType)\nA huge terraced hole for large, low-grade deposits near the surface."}, {"color": "#0F6E56", "font": {"color": "#2C2C2C"}, "id": "underground", "label": "Underground mining", "level": 2, "margin": 8, "shape": "box", "title": "Underground mining (MineType)\nShafts and tunnels to reach deeper, richer veins (up to ~4km deep in South Africa)."}, {"color": "#0F6E56", "font": {"color": "#2C2C2C"}, "id": "placer", "label": "Placer mining", "level": 2, "margin": 8, "shape": "box", "title": "Placer mining (MineType)\nWashing gold out of river gravels; common in artisanal mining."}, {"color": "#1D9E75", "font": {"color": "#2C2C2C"}, "id": "exploration_drilling", "label": "Exploration drilling", "level": 2, "margin": 8, "shape": "box", "title": "Exploration drilling (Process)\nCore samples map the deposit."}, {"color": "#1D9E75", "font": {"color": "#2C2C2C"}, "id": "blasting", "label": "Drilling and blasting", "level": 2, "margin": 8, "shape": "box", "title": "Drilling and blasting (Process)\nExplosives break the rock."}, {"color": "#1D9E75", "font": {"color": "#2C2C2C"}, "id": "haulage", "label": "Loading and haulage", "level": 2, "margin": 8, "shape": "box", "title": "Loading and haulage (Process)\nOre is loaded and carried to the plant."}, {"color": "#1D9E75", "font": {"color": "#2C2C2C"}, "id": "crushing", "label": "Crushing", "level": 2, "margin": 8, "shape": "box", "title": "Crushing (Process)\nRock is broken into gravel."}, {"color": "#1D9E75", "font": {"color": "#2C2C2C"}, "id": "grinding", "label": "Grinding", "level": 2, "margin": 8, "shape": "box", "title": "Grinding (Process)\nMills turn ore into fine powder; very energy-hungry."}, {"color": "#1D9E75", "font": {"color": "#2C2C2C"}, "id": "leaching", "label": "Cyanide leaching (heap or CIL)", "level": 2, "margin": 8, "shape": "box", "title": "Cyanide leaching (heap or CIL) (Process)\nCyanide dissolves the gold; activated carbon recovers it."}, {"color": "#1D9E75", "font": {"color": "#2C2C2C"}, "id": "smelting", "label": "Smelting", "level": 2, "margin": 8, "shape": "box", "title": "Smelting (Process)\nProduces dore bars, roughly 80-90% gold."}, {"color": "#1D9E75", "font": {"color": "#2C2C2C"}, "id": "refining", "label": "Refining", "level": 2, "margin": 8, "shape": "box", "title": "Refining (Process)\nSpecialist refineries bring it to 99.5-99.99% purity."}, {"color": "#5E5E5E", "font": {"color": "#2C2C2C"}, "id": "drill_rigs", "label": "Drill rigs", "level": 3, "margin": 8, "shape": "box", "title": "Drill rigs (Equipment)\nBore blast holes and exploration cores."}, {"color": "#5E5E5E", "font": {"color": "#2C2C2C"}, "id": "haul_trucks", "label": "Haul trucks", "level": 3, "margin": 8, "shape": "box", "title": "Haul trucks (Equipment)\nGiant trucks, some carrying over 300 tonnes."}, {"color": "#5E5E5E", "font": {"color": "#2C2C2C"}, "id": "excavators", "label": "Excavators and shovels", "level": 3, "margin": 8, "shape": "box", "title": "Excavators and shovels (Equipment)\nLoad broken rock into trucks."}, {"color": "#5E5E5E", "font": {"color": "#2C2C2C"}, "id": "lhd_loaders", "label": "Underground loaders (LHD)", "level": 3, "margin": 8, "shape": "box", "title": "Underground loaders (LHD) (Equipment)\nLoad-haul-dump machines for tunnels."}, {"color": "#5E5E5E", "font": {"color": "#2C2C2C"}, "id": "crushers", "label": "Crushers", "level": 3, "margin": 8, "shape": "box", "title": "Crushers (Equipment)\nJaw and cone crushers."}, {"color": "#5E5E5E", "font": {"color": "#2C2C2C"}, "id": "grinding_mills", "label": "Grinding mills (SAG and ball)", "level": 3, "margin": 8, "shape": "box", "title": "Grinding mills (SAG and ball) (Equipment)\nRotating drums filled with steel balls."}, {"color": "#D85A30", "font": {"color": "#2C2C2C"}, "id": "diesel", "label": "Diesel", "level": 4, "margin": 8, "shape": "box", "title": "Diesel (Input)\nFuel for trucks, excavators and drills."}, {"color": "#D85A30", "font": {"color": "#2C2C2C"}, "id": "electricity", "label": "Electricity", "level": 4, "margin": 8, "shape": "box", "title": "Electricity (Input)\nPowers crushers, mills and pumps."}, {"color": "#D85A30", "font": {"color": "#2C2C2C"}, "id": "cyanide", "label": "Cyanide", "level": 4, "margin": 8, "shape": "box", "title": "Cyanide (Input)\nDissolves gold out of ore."}, {"color": "#D85A30", "font": {"color": "#2C2C2C"}, "id": "explosives", "label": "Explosives", "level": 4, "margin": 8, "shape": "box", "title": "Explosives (Input)\nMostly ammonium-nitrate based."}, {"color": "#D85A30", "font": {"color": "#2C2C2C"}, "id": "grinding_media", "label": "Grinding media (steel balls)", "level": 4, "margin": 8, "shape": "box", "title": "Grinding media (steel balls) (Input)\nWorn away inside the mills."}, {"color": "#D85A30", "font": {"color": "#2C2C2C"}, "id": "tyres", "label": "Haul truck tyres", "level": 4, "margin": 8, "shape": "box", "title": "Haul truck tyres (Input)\nHuge, expensive and sometimes in short supply."}, {"color": "#D85A30", "font": {"color": "#2C2C2C"}, "id": "water", "label": "Water", "level": 4, "margin": 8, "shape": "box", "title": "Water (Input)\nProcessing uses huge volumes; scarce in Chile, Australia and South Africa."}, {"color": "#D85A30", "font": {"color": "#2C2C2C"}, "id": "labour", "label": "Labour", "level": 4, "margin": 8, "shape": "box", "title": "Labour (Input)\nSkilled workforce; wages are a major cost."}, {"color": "#993C1D", "font": {"color": "#2C2C2C"}, "id": "steel", "label": "Steel", "level": 5, "margin": 8, "shape": "box", "title": "Steel (Material)\nTrucks, mills, grinding balls."}, {"color": "#993C1D", "font": {"color": "#2C2C2C"}, "id": "rubber", "label": "Rubber", "level": 5, "margin": 8, "shape": "box", "title": "Rubber (Material)\nTyres and conveyor belts."}, {"color": "#993C1D", "font": {"color": "#2C2C2C"}, "id": "natural_gas", "label": "Natural gas", "level": 5, "margin": 8, "shape": "box", "title": "Natural gas (Material)\nFeedstock for ammonia and cyanide."}, {"color": "#993C1D", "font": {"color": "#2C2C2C"}, "id": "ammonia", "label": "Ammonia", "level": 5, "margin": 8, "shape": "box", "title": "Ammonia (Material)\nTurned into ammonium nitrate explosives."}, {"color": "#A32D2D", "font": {"color": "#2C2C2C"}, "id": "jurisdiction_risk", "label": "Country (jurisdiction) risk", "level": 1, "margin": 8, "shape": "box", "title": "Country (jurisdiction) risk (Risk)\nTax rises, nationalisation and instability in mining countries."}, {"color": "#A32D2D", "font": {"color": "#2C2C2C"}, "id": "labour_strikes", "label": "Labour strikes", "level": 1, "margin": 8, "shape": "box", "title": "Labour strikes (Risk)\nCan halt production for weeks."}, {"color": "#A32D2D", "font": {"color": "#2C2C2C"}, "id": "permitting", "label": "Permitting delays", "level": 1, "margin": 8, "shape": "box", "title": "Permitting delays (Risk)\nSlower approvals mean fewer new mines over time."}, {"color": "#A32D2D", "font": {"color": "#2C2C2C"}, "id": "tailings_failures", "label": "Tailings dam failures", "level": 1, "margin": 8, "shape": "box", "title": "Tailings dam failures (Risk)\nCollapses of waste dams trigger shutdowns and tighter rules."}, {"color": "#A32D2D", "font": {"color": "#2C2C2C"}, "id": "extreme_weather", "label": "Extreme weather", "level": 1, "margin": 8, "shape": "box", "title": "Extreme weather (Risk)\nFloods and droughts can shut mines or stop processing."}, {"color": "#A32D2D", "font": {"color": "#2C2C2C"}, "id": "mercury_rules", "label": "Mercury rules (Minamata Convention)", "level": 1, "margin": 8, "shape": "box", "title": "Mercury rules (Minamata Convention) (Risk)\nPressure on artisanal mining, which relies on mercury."}, {"color": "#7F77DD", "font": {"color": "#2C2C2C"}, "id": "gold_price", "label": "Gold price", "level": 1, "margin": 8, "shape": "box", "title": "Gold price (SignalNode)\nAlso part of the signal layer (gold price drivers)."}, {"color": "#7F77DD", "font": {"color": "#2C2C2C"}, "id": "mining_cost", "label": "Mining cost (AISC)", "level": 1, "margin": 8, "shape": "box", "title": "Mining cost (AISC) (SignalNode)\nAlso part of the signal layer (gold price drivers)."}, {"color": "#7F77DD", "font": {"color": "#2C2C2C"}, "id": "energy_costs", "label": "Energy costs", "level": 1, "margin": 8, "shape": "box", "title": "Energy costs (SignalNode)\nAlso part of the signal layer (gold price drivers)."}]);
+                  edges = new vis.DataSet([{"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "mine_supply", "label": "affects", "title": "Mine production changes the level of Gold price\nSmall effect: ~1.7% of above-ground stock per year", "to": "gold_price", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "recycled_gold", "label": "affects", "title": "Recycled gold changes the level of Gold price", "to": "gold_price", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "miners_major", "label": "produces", "title": "Major producers makes or supplies Mine production", "to": "mine_supply", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "miners_major", "label": "listed_in", "title": "Major producers is part of a traded index Gold mining stocks (GDX, GDXJ)", "to": "gold_miner_equities", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "miners_major", "label": "uses", "title": "Major producers needs this to operate Open-pit mining", "to": "open_pit", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "miners_major", "label": "uses", "title": "Major producers needs this to operate Underground mining", "to": "underground", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "miners_midtier", "label": "produces", "title": "Mid-tier producers makes or supplies Mine production", "to": "mine_supply", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "miners_midtier", "label": "listed_in", "title": "Mid-tier producers is part of a traded index Gold mining stocks (GDX, GDXJ)", "to": "gold_miner_equities", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "miners_junior", "label": "affects", "title": "Junior explorers changes the level of Mid-tier producers\nJuniors find deposits that producers buy or develop", "to": "miners_midtier", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "miners_junior", "label": "listed_in", "title": "Junior explorers is part of a traded index Gold mining stocks (GDX, GDXJ)", "to": "gold_miner_equities", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "miners_artisanal", "label": "produces", "title": "Artisanal and small-scale miners makes or supplies Mine production", "to": "mine_supply", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "miners_artisanal", "label": "uses", "title": "Artisanal and small-scale miners needs this to operate Placer mining", "to": "placer", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "capital_access", "label": "affects", "title": "Access to capital changes the level of Junior explorers", "to": "miners_junior", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "capital_access", "label": "affects", "title": "Access to capital changes the level of Exploration spending", "to": "exploration_spending", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "exploration_spending", "label": "affects", "title": "Exploration spending changes the level of Reserves and ore grade", "to": "reserves_grade", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "reserves_grade", "label": "affects", "title": "Reserves and ore grade changes the level of Mining cost (AISC)\nLower grade, more rock per ounce, higher cost", "to": "mining_cost", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "production_guidance", "label": "affects", "title": "Production guidance changes the level of Gold mining stocks (GDX, GDXJ)", "to": "gold_miner_equities", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "open_pit", "label": "uses", "title": "Open-pit mining needs this to operate Haul trucks", "to": "haul_trucks", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "open_pit", "label": "uses", "title": "Open-pit mining needs this to operate Excavators and shovels", "to": "excavators", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "open_pit", "label": "uses", "title": "Open-pit mining needs this to operate Drill rigs", "to": "drill_rigs", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "underground", "label": "uses", "title": "Underground mining needs this to operate Underground loaders (LHD)", "to": "lhd_loaders", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "underground", "label": "uses", "title": "Underground mining needs this to operate Drill rigs", "to": "drill_rigs", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "placer", "label": "uses", "title": "Placer mining needs this to operate Water", "to": "water", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "exploration_drilling", "label": "next_step", "title": "Exploration drilling is followed by Drilling and blasting", "to": "blasting", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "exploration_drilling", "label": "uses", "title": "Exploration drilling needs this to operate Drill rigs", "to": "drill_rigs", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "blasting", "label": "next_step", "title": "Drilling and blasting is followed by Loading and haulage", "to": "haulage", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "blasting", "label": "consumes", "title": "Drilling and blasting uses up as it runs Explosives", "to": "explosives", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "haulage", "label": "next_step", "title": "Loading and haulage is followed by Crushing", "to": "crushing", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "haulage", "label": "uses", "title": "Loading and haulage needs this to operate Haul trucks", "to": "haul_trucks", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "crushing", "label": "next_step", "title": "Crushing is followed by Grinding", "to": "grinding", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "crushing", "label": "uses", "title": "Crushing needs this to operate Crushers", "to": "crushers", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "grinding", "label": "next_step", "title": "Grinding is followed by Cyanide leaching (heap or CIL)", "to": "leaching", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "grinding", "label": "uses", "title": "Grinding needs this to operate Grinding mills (SAG and ball)", "to": "grinding_mills", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "leaching", "label": "next_step", "title": "Cyanide leaching (heap or CIL) is followed by Smelting", "to": "smelting", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "leaching", "label": "consumes", "title": "Cyanide leaching (heap or CIL) uses up as it runs Cyanide", "to": "cyanide", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "leaching", "label": "consumes", "title": "Cyanide leaching (heap or CIL) uses up as it runs Water", "to": "water", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "smelting", "label": "next_step", "title": "Smelting is followed by Refining", "to": "refining", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "refining", "label": "produces", "title": "Refining makes or supplies Mine production", "to": "mine_supply", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "drill_rigs", "label": "consumes", "title": "Drill rigs uses up as it runs Diesel", "to": "diesel", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "haul_trucks", "label": "consumes", "title": "Haul trucks uses up as it runs Diesel", "to": "diesel", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "haul_trucks", "label": "consumes", "title": "Haul trucks uses up as it runs Haul truck tyres", "to": "tyres", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "haul_trucks", "label": "made_from", "title": "Haul trucks is manufactured from Steel", "to": "steel", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "excavators", "label": "consumes", "title": "Excavators and shovels uses up as it runs Diesel", "to": "diesel", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "crushers", "label": "consumes", "title": "Crushers uses up as it runs Electricity", "to": "electricity", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "grinding_mills", "label": "consumes", "title": "Grinding mills (SAG and ball) uses up as it runs Electricity", "to": "electricity", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "grinding_mills", "label": "consumes", "title": "Grinding mills (SAG and ball) uses up as it runs Grinding media (steel balls)", "to": "grinding_media", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "grinding_mills", "label": "made_from", "title": "Grinding mills (SAG and ball) is manufactured from Steel", "to": "steel", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "diesel", "label": "part_of", "title": "Diesel is a component of Energy costs", "to": "energy_costs", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "electricity", "label": "part_of", "title": "Electricity is a component of Energy costs", "to": "energy_costs", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "cyanide", "label": "made_from", "title": "Cyanide is manufactured from Natural gas", "to": "natural_gas", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "cyanide", "label": "cost_of", "title": "Cyanide is a cost in Mining cost (AISC)", "to": "mining_cost", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "explosives", "label": "made_from", "title": "Explosives is manufactured from Ammonia", "to": "ammonia", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "explosives", "label": "cost_of", "title": "Explosives is a cost in Mining cost (AISC)", "to": "mining_cost", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "grinding_media", "label": "made_from", "title": "Grinding media (steel balls) is manufactured from Steel", "to": "steel", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "grinding_media", "label": "cost_of", "title": "Grinding media (steel balls) is a cost in Mining cost (AISC)", "to": "mining_cost", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "tyres", "label": "made_from", "title": "Haul truck tyres is manufactured from Rubber", "to": "rubber", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "tyres", "label": "cost_of", "title": "Haul truck tyres is a cost in Mining cost (AISC)", "to": "mining_cost", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "labour", "label": "cost_of", "title": "Labour is a cost in Mining cost (AISC)", "to": "mining_cost", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "ammonia", "label": "made_from", "title": "Ammonia is manufactured from Natural gas", "to": "natural_gas", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "jurisdiction_risk", "label": "risk_to", "title": "Country (jurisdiction) risk can disrupt Mine production", "to": "mine_supply", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "labour_strikes", "label": "risk_to", "title": "Labour strikes can disrupt Mine production", "to": "mine_supply", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "labour_strikes", "label": "risk_to", "title": "Labour strikes can disrupt Labour", "to": "labour", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "permitting", "label": "risk_to", "title": "Permitting delays can disrupt Mine production", "to": "mine_supply", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "tailings_failures", "label": "risk_to", "title": "Tailings dam failures can disrupt Mine production", "to": "mine_supply", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "extreme_weather", "label": "risk_to", "title": "Extreme weather can disrupt Mine production", "to": "mine_supply", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "extreme_weather", "label": "risk_to", "title": "Extreme weather can disrupt Water", "to": "water", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "mercury_rules", "label": "risk_to", "title": "Mercury rules (Minamata Convention) can disrupt Artisanal and small-scale miners", "to": "miners_artisanal", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "gold_price", "label": "affects", "title": "Gold price changes the level of Recycled gold\nHigh prices bring out scrap", "to": "recycled_gold", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "gold_price", "label": "affects", "title": "Gold price changes the level of Gold mining stocks (GDX, GDXJ)\nOperating leverage: profits move more than the price", "to": "gold_miner_equities", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "gold_price", "label": "affects", "title": "Gold price changes the level of Exploration spending", "to": "exploration_spending", "width": 1}, {"arrows": "to", "color": "#B3B3B3", "font": {"background": "#ffffff", "color": "#5E5E5E", "size": 11, "strokeWidth": 0}, "from": "mining_cost", "label": "affects", "title": "Mining cost (AISC) changes the level of Gold mining stocks (GDX, GDXJ)\nHigher costs squeeze margins", "to": "gold_miner_equities", "width": 1}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {"layout": {"hierarchical": {"enabled": true, "direction": "LR", "levelSeparation": 300, "nodeSpacing": 48, "sortMethod": "directed", "shakeTowards": "roots"}}, "physics": {"enabled": false}, "edges": {"smooth": {"type": "cubicBezier", "forceDirection": "horizontal"}}, "interaction": {"hover": true}};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>
