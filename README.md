@@ -2,7 +2,7 @@
 
 A structured model of what moves the gold price, built in Python, with every link checked against real market data. On top of it sit eight trading strategies, each tested on IC Markets broker prices with real spreads, commissions and overnight fees.
 
-**[Open the interactive ontology map →](https://USERNAME.github.io/gold-ontology/)**
+**[Open the interactive ontology map →](https://danielbskim.github.io/gold-ontology/)**
 
 ![The ontology map: news types push economic drivers, drivers push the gold price, and tested strategies sit on the right](docs/ontology_map.png)
 
