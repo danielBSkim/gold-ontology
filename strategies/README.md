@@ -14,5 +14,7 @@ All the Python for the strategy research. The scripts share code (`backtest.py` 
 | `turtle.py`, `sweep_trend.py` | 6 | Turtle trend following on every timeframe, markets and trailing-stop versions |
 | `turtle_forward.py` | 6 | Locked forward test of the best Turtle version |
 | `live_turtle.py` | 6 | Trading bot for the Turtle rules; refuses to run on anything but a demo account |
+| `system_lab.py` | 7 | Six daily systems on six markets, judged against pass marks fixed in advance |
+| `squeeze_breakdown.py` | 7 | Splits the closest system's results by market, year and direction |
 
 Each script's opening comment lists its commands. Run them from the project folder, for example `py strategies/turtle.py markets`. Results go to `results/<test>/`.

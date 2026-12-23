@@ -1,4 +1,4 @@
-# Gold price ontology, version 0.4 (21 Dec 2026)
+# Gold price ontology, version 0.5 (23 Dec 2026)
 #
 # Six layers:
 #   SIGNAL LAYER    (asset, drivers, relationships): the forces that move the gold
@@ -13,7 +13,7 @@
 #                   gold that already exists.
 #   INTRADAY LAYER  (intraday): the live drivers on TradingView, the UK trading
 #                   sessions, and the fixed US data release times.
-#   STRATEGY LAYER  (strategies): the eight trading ideas built on the ontology,
+#   STRATEGY LAYER  (strategies): the fourteen trading ideas built on the ontology,
 #                   which parts of it each one uses, and what testing showed.
 #   EXECUTION LAYER (execution): what turning a signal into a trade costs at
 #                   IC Markets, measured from the broker's own data.
@@ -817,6 +817,78 @@ strategies:
       also: "Running on the IC Markets demo account (live_turtle.py) since 21 Dec 2026"
       lesson: "Hourly breakouts carry a small trend edge across markets; it comes mostly from longs in rising markets and needs room to run."
       files: [turtle.py, turtle_forward.py, live_turtle.py, turtle_s2_trailing.pine, TurtleChannel.mq5]
+    - id: s_daily_trend
+      label: Daily multi-market trend
+      test: Test 7
+      idea: "Go long or short by the average sign of the 21, 63 and 252-day returns, updated weekly, with every market sized to the same volatility."
+      uses: [gold_momentum, gold_volatility, energy_costs, bitcoin]
+      data: "IC Markets daily candles via MT5: gold from 1998, silver 2002, Bitcoin 2011, US500 and Nasdaq 2012, Brent 2016, all to Dec 2026"
+      method: "Rules and pass marks fixed before testing; judged on 2020 to 2026 after spread, commission and overnight fees, with the years before 2020 as a check"
+      result: {from_2020: "Sharpe 0.47, t +1.3, 253 trades, 28% won, average win 3.66x average loss", before_2020: "Sharpe 0.22, t +1.0"}
+      status: rejected
+      headline: "From 2020: Sharpe 0.47 (t +1.3), 28% of trades won"
+      lesson: "It made money, but no more per unit of risk than holding gold (Sharpe 0.47), and too little to rule out luck."
+      files: [system_lab.py]
+    - id: s_index_dip
+      label: US index dip buying
+      test: Test 7
+      idea: "Buy the US500 or Nasdaq when RSI(2) drops below 10 above the 200-day average; sell on a close above the 5-day average."
+      uses: [equity_stress]
+      data: "IC Markets daily candles via MT5: gold from 1998, silver 2002, Bitcoin 2011, US500 and Nasdaq 2012, Brent 2016, all to Dec 2026"
+      method: "Rules and pass marks fixed before testing; judged on 2020 to 2026 after spread, commission and overnight fees, with the years before 2020 as a check"
+      result: {from_2020: "Sharpe 0.54, t +1.4, 132 trades, 73% won, average win 0.58x average loss", before_2020: "Sharpe 0.68, t +1.8"}
+      status: rejected
+      headline: "From 2020: Sharpe 0.54 (t +1.4), 73% of trades won"
+      lesson: "A high hit rate is not an edge by itself: the average loss was bigger than the average win."
+      files: [system_lab.py]
+    - id: s_trend_pullback
+      label: Trend pullback, 2R target
+      test: Test 7
+      idea: "Buy a sharp dip in an uptrend, or sell a sharp rise in a downtrend, with a 1.5 ATR stop and a 3 ATR target."
+      uses: [gold_momentum, gold_volatility, energy_costs, bitcoin]
+      data: "IC Markets daily candles via MT5: gold from 1998, silver 2002, Bitcoin 2011, US500 and Nasdaq 2012, Brent 2016, all to Dec 2026"
+      method: "Rules and pass marks fixed before testing; judged on 2020 to 2026 after spread, commission and overnight fees, with the years before 2020 as a check"
+      result: {from_2020: "Sharpe 0.19, t +0.5, 412 trades, 39% won, average win 1.64x average loss", before_2020: "Sharpe 0.05, t +0.3"}
+      status: rejected
+      headline: "From 2020: Sharpe 0.19 (t +0.5)"
+      lesson: "A 2R target won too rarely to leave much after costs."
+      files: [system_lab.py]
+    - id: s_squeeze_breakout
+      label: Squeeze breakout, 3R target
+      test: Test 7
+      idea: "After an unusually quiet spell, trade a close beyond the 20-day range in the direction of the 200-day average, with a 1.5 ATR stop and a 4.5 ATR target."
+      uses: [gold_momentum, gold_volatility, energy_costs, bitcoin]
+      data: "IC Markets daily candles via MT5: gold from 1998, silver 2002, Bitcoin 2011, US500 and Nasdaq 2012, Brent 2016, all to Dec 2026"
+      method: "Rules and pass marks fixed before testing; judged on 2020 to 2026 after spread, commission and overnight fees, with the years before 2020 as a check"
+      result: {from_2020: "Sharpe 0.92, t +2.5, 134 trades, 43% won, average win 2.24x average loss", before_2020: "Sharpe 0.21, t +1.0", by_market_from_2020: "5 of 6 markets and 6 of 7 years made money; gold made 25.6R of 55.4R"}
+      status: not_proven
+      headline: "From 2020: Sharpe 0.92 (t +2.5), just under the 1.0 pass mark"
+      lesson: "The closest of six to passing, but it was weak before 2020 and the best of six can look good by luck."
+      files: [system_lab.py, squeeze_breakdown.py]
+    - id: s_pairs
+      label: "Pairs: gold/silver, Nasdaq/US500"
+      test: Test 7
+      idea: "When the 60-day z-score of the price ratio passes 2, bet on it returning to its average, with equal dollars on each side."
+      uses: [gold_momentum, equity_stress]
+      data: "IC Markets daily candles via MT5: gold from 1998, silver 2002, Bitcoin 2011, US500 and Nasdaq 2012, Brent 2016, all to Dec 2026"
+      method: "Rules and pass marks fixed before testing; judged on 2020 to 2026 after spread, commission and overnight fees, with the years before 2020 as a check"
+      result: {from_2020: "Sharpe -0.80, t -2.1, 59 trades, 51% won, average win 0.50x average loss", before_2020: "Sharpe -0.16, t -0.7"}
+      status: rejected
+      headline: "From 2020: Sharpe -0.80 (t -2.1), lost money"
+      lesson: "About half the trades won, but the average loss was twice the average win."
+      files: [system_lab.py]
+    - id: s_daily_combo
+      label: Trend, dip and pullback combined
+      test: Test 7
+      idea: "Hold the trend, index dip and pullback systems together in equal risk shares, chosen before seeing any result."
+      uses: [gold_momentum, gold_volatility, equity_stress]
+      data: "IC Markets daily candles via MT5: gold from 1998, silver 2002, Bitcoin 2011, US500 and Nasdaq 2012, Brent 2016, all to Dec 2026"
+      method: "Rules and pass marks fixed before testing; judged on 2020 to 2026 after spread, commission and overnight fees, with the years before 2020 as a check"
+      result: {from_2020: "Sharpe 0.21, t +0.6, 797 trades, 42% won, average win 1.76x average loss", before_2020: "Sharpe 0.23, t +1.1"}
+      status: rejected
+      headline: "From 2020: Sharpe 0.21 (t +0.6)"
+      lesson: "The sizing step has a flaw: after about a year without a trade, the index dip part looked almost risk-free and was given about 22 times its usual size in February 2023. The recorded fail stands, and no corrected version has been tested."
+      files: [system_lab.py]
 
 # ===============================================================
 # EXECUTION LAYER: what a trade costs at IC Markets
@@ -880,6 +952,15 @@ findings:
       verdict: FAILED
       interpretation: "Gold prices US data within about 5 minutes; afterwards direction is close to a coin flip"
 
+    - name: Six daily systems (system_lab.py)
+      data: IC Markets daily candles, six markets, 1998 - Dec 2026, costs and overnight fees included
+      pass_marks: {sharpe: 1.0, t: 2.4, hit_rate: 0.45, win_loss_ratio: 1.5, before_2020: "Sharpe above 0"}
+      passed: 0 of 6
+      closest: {system: squeeze breakout, trades: 134, hit_rate: 0.43, win_loss_ratio: 2.24, sharpe: 0.92, t: 2.47}
+      verdict: NONE PASSED
+      interpretation: "High hit rates came with small wins and big wins with low hit rates; only the squeeze breakout came near both"
+
   open_questions:
+    - Does the squeeze breakout hold up on new data? (Sharpe 0.92 from 2020, 0.21 before)
     - Does a forecast-vs-actual surprise (from an economic calendar) explain the direction of the first 5 minutes?
     - Do the weekly relationships (dollar, real yields, 2-year yield) support a daily-to-weekly regime model?

@@ -1,0 +1,56 @@
+                trades   hit  avg_R  total_R
+period  market                              
+2020 on brent       19  0.42   0.49     9.37
+        btc         20  0.40   0.63    12.52
+        gold        24  0.54   1.07    25.61
+        silver      19  0.42   0.31     5.93
+        us100       25  0.40   0.13     3.32
+        us500       27  0.37  -0.05    -1.32
+before  brent        8  0.25  -0.15    -1.22
+        btc         21  0.57   1.11    23.41
+        gold        72  0.32   0.10     7.05
+        silver      61  0.36   0.16     9.98
+        us100       24  0.33   0.01     0.13
+        us500       24  0.25  -0.42   -10.08 
+
+               trades   hit  avg_R  total_R
+period  side                               
+2020 on long      101  0.46   0.43    43.79
+        short      33  0.33   0.35    11.63
+before  long      143  0.33   0.06     8.42
+        short      67  0.39   0.31    20.84 
+
+              trades   hit  avg_R  total_R
+market side                               
+brent  long       10  0.40   0.31     3.08
+       short       9  0.44   0.70     6.29
+btc    long       14  0.43   0.63     8.89
+       short       6  0.33   0.61     3.63
+gold   long       18  0.56   1.09    19.67
+       short       6  0.50   0.99     5.94
+silver long       12  0.58   0.75     9.04
+       short       7  0.14  -0.44    -3.11
+us100  long       23  0.39   0.06     1.37
+       short       2  0.50   0.98     1.95
+us500  long       24  0.42   0.07     1.75
+       short       3  0.00  -1.02    -3.07 
+
+      trades   hit  avg_R  total_R
+year                              
+2020      15  0.60   1.19    17.89
+2021      28  0.29  -0.22    -6.14
+2022      13  0.38   0.45     5.81
+2023      18  0.39   0.08     1.49
+2024      26  0.46   0.57    14.84
+2025      22  0.55   0.83    18.34
+2026      12  0.33   0.27     3.20 
+
+From 2020, leaving out one market at a time:
+  without gold    Sharpe  0.54   total   29.8R
+  without silver  Sharpe  0.87   total   49.5R
+  without brent   Sharpe  0.87   total   46.1R
+  without btc     Sharpe  0.80   total   42.9R
+  without us500   Sharpe  1.09   total   56.7R
+  without us100   Sharpe  1.02   total   52.1R
+All: Sharpe 0.92, total 55.4R; five best trades 15.0R
+Markets up: 5 of 6. Years up: 6 of 7. Spread out: YES

@@ -1,0 +1,29 @@
+gold     7,430 days  22 Apr 1998 to 22 Dec 2026
+        round trip 0.020%, financing a year: long 5.2%, short 0.0%
+silver   6,218 days  16 Sep 2002 to 22 Dec 2026
+        round trip 0.075%, financing a year: long 5.3%, short 0.0%
+brent    2,660 days  25 Aug 2016 to 22 Dec 2026
+        round trip 0.050%, financing a year: long 6.0%, short 0.0%
+btc      4,096 days  24 Mar 2011 to 22 Dec 2026
+        round trip 0.060%, financing a year: long 20.0%, short 0.0%
+us500    3,716 days  06 Aug 2012 to 22 Dec 2026
+        round trip 0.015%, financing a year: long 10.2%, short 0.9%
+us100    3,716 days  06 Aug 2012 to 22 Dec 2026
+        round trip 0.015%, financing a year: long 10.2%, short 0.9%
+             system period  years  sharpe     t  trades  hit  payoff  drawdown_at_10pct_vol   verdict
+              Trend  early  21.40    0.22  1.03   438.0 0.25    3.79                  -0.51          
+              Trend  later   7.21    0.47  1.25   253.0 0.28    3.66                  -0.23      FAIL
+          Index dip  early   6.77    0.68  1.76   131.0 0.73    0.65                  -0.23          
+          Index dip  later   7.08    0.54  1.43   132.0 0.73    0.58                  -0.12      FAIL
+  Trend pullback 2R  early  21.52    0.05  0.25   593.0 0.42    1.42                  -0.31          
+  Trend pullback 2R  later   7.19    0.19  0.51   412.0 0.39    1.64                  -0.21      FAIL
+Squeeze breakout 3R  early  21.52    0.21  0.97   210.0 0.35    2.24                  -0.52          
+Squeeze breakout 3R  later   7.21    0.92  2.47   134.0 0.43    2.24                  -0.12 EDGE ONLY
+              Pairs  early  17.52   -0.16 -0.65    97.0 0.52    0.77                  -0.60          
+              Pairs  later   7.08   -0.80 -2.13    59.0 0.51    0.50                  -0.62      FAIL
+        Combination  early  21.52    0.23  1.05  1162.0 0.39    1.84                  -0.36          
+        Combination  later   7.21    0.21  0.57   797.0 0.42    1.76                  -0.25      FAIL
+       (hold us500)  early   7.59    0.15                                                            
+       (hold us500)  later   7.15    0.18                                                            
+        (hold gold)  early  22.34    0.21                                                            
+        (hold gold)  later   7.15    0.47                                                            

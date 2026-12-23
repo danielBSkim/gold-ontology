@@ -1,6 +1,6 @@
 # Gold market ontology and trading research
 
-A structured model of what moves the gold price, built in Python, with every link checked against real market data. On top of it sit eight trading strategies, each tested on IC Markets broker prices with real spreads, commissions and overnight fees.
+A structured model of what moves the gold price, built in Python, with every link checked against real market data. On top of it sit fourteen trading strategies, each tested on IC Markets broker prices with real spreads, commissions and overnight fees.
 
 **[Open the interactive ontology map →](https://danielbskim.github.io/gold-ontology/)**
 
@@ -16,7 +16,7 @@ The ontology (`ontology/gold_ontology.yaml`) describes the gold market in six la
 | Relationships | 28 links between drivers and gold, each labelled with what the data showed: confirmed, weak, contradicted or not yet tested |
 | News | 18 types of news (US inflation data, Fed decisions, geopolitical shocks, India's budget and more), the drivers each one pushes, and six rules about how gold reacts |
 | Market clock | Trading sessions and US data release times in UK time, with measured gold reactions |
-| Strategies | Eight trading ideas, what each one was built on, how it was tested and what happened |
+| Strategies | Fourteen trading ideas, what each one was built on, how it was tested and what happened |
 | Execution | Broker costs, leverage and contract details for IC Markets |
 
 The interactive map (`docs/index.html`) is generated from the YAML by `ontology/make_explorer.py`, so the page and the model never disagree.
@@ -29,7 +29,7 @@ The interactive map (`docs/index.html`) is generated from the YAML by `ontology/
 
 ## Strategy results
 
-Every strategy had its rules fixed before testing and was judged on data it had not seen. Results are in R (multiples of the amount risked per trade), after costs.
+Every strategy was tested out of sample, on years or months kept apart from the rest. Results are after costs, in R (multiples of the amount risked per trade) unless stated.
 
 | Test | Strategy | Result | Status |
 |---|---|---|---|
@@ -41,8 +41,29 @@ Every strategy had its rules fixed before testing and was judged on data it had 
 | – | Asia-session drift | −0.31 basis points a night after costs (t −0.9) | Rejected |
 | 5 | Regression-channel mean reversion | −0.04R a trade, gold hourly (t −0.6) | In a locked forward test |
 | 6 | Turtle trend following, hourly | +0.16R a position across four markets (t +2.0) | In a locked forward test |
+| 7 | Squeeze breakout, daily, six markets | Sharpe 0.92 from 2020 (t +2.5), 0.21 before | Not proven |
+| 7 | Five other daily systems | Sharpe −0.80 to 0.54 from 2020 | Rejected |
 
-Five of eight ideas failed, and this repository keeps them, because a record of what did not work is part of the evidence. The Turtle strategy's rules are locked with a fingerprint (a hash of the rules) so the forward test cannot be adjusted after the fact. It also runs on an IC Markets **demo** account through `strategies/live_turtle.py`.
+### Test 7: a search for a high-Sharpe system
+
+Six daily systems were run on six markets (gold, silver, Brent, Bitcoin, the US500 and the Nasdaq), with the rules and pass marks written down first in [`RULES.md`](results/test7_system_search/RULES.md). To pass, a system needed a Sharpe ratio of 1.0, a t-statistic of 2.4, a 45% hit rate and an average win 1.5 times the average loss from 2020 to 2026, after costs, plus a positive Sharpe before 2020. **None passed.**
+
+| System | Sharpe, 2020 on | t | Trades | Hit rate | Average win ÷ loss | Sharpe before 2020 |
+|---|---|---|---|---|---|---|
+| Squeeze breakout, 3R target | 0.92 | 2.5 | 134 | 43% | 2.24 | 0.21 |
+| US index dip buying | 0.54 | 1.4 | 132 | 73% | 0.58 | 0.68 |
+| Multi-market trend | 0.47 | 1.3 | 253 | 28% | 3.66 | 0.22 |
+| Trend, dip and pullback combined | 0.21 | 0.6 | 797 | 42% | 1.76 | 0.23 |
+| Trend pullback, 2R target | 0.19 | 0.5 | 412 | 39% | 1.64 | 0.05 |
+| Pairs (gold/silver, Nasdaq/US500) | −0.80 | −2.1 | 59 | 51% | 0.50 | −0.16 |
+
+The squeeze breakout came closest. Its profit was spread over five of six markets and six of seven years, but gold made almost half of it, it was weak before 2020, and the best of six systems can look good by luck. Dropping the one losing market would have lifted its Sharpe above 1.0; that was not done, because it would mean choosing the rules after seeing the answer.
+
+The combined system has a sizing flaw, found after the test. It sizes each part by its last 126 trading days, and the index dip system had not traded for about a year before February 2023, so it looked almost risk-free and was given about 22 times its usual size. The recorded result stays a fail. No corrected version has been tested, so it says little about whether combining the systems helps. The other five systems do not use this step.
+
+### What the results add up to
+
+Ten of the fourteen ideas were rejected, and this repository keeps them, because a record of what did not work is part of the evidence. The Turtle strategy's rules are locked with a fingerprint (a hash of the rules) so the forward test cannot be adjusted after the fact. It also runs on an IC Markets **demo** account through `strategies/live_turtle.py`.
 
 Two simulator bugs were found and fixed along the way: a fill model that counted too many same-candle stops, and a trailing stop that could jump past price without triggering. Both are fixed in `strategies/turtle.py`, and the results above come from the corrected code.
 
@@ -69,6 +90,7 @@ Each folder has its own short README. To follow one test from idea to result:
 | 4. ICT scalper | `ote_scalper.py` | `ict_ote_scalper.pine` | `results/test4_ict_scalper/` |
 | 5. Regression channel | `regression_channel.py`, `forward_test.py` | | `results/test5_regression_channel/` |
 | 6. Turtle trend following | `turtle.py`, `sweep_trend.py`, `turtle_forward.py`, `live_turtle.py` | `turtle_s2_trailing.pine` | `results/test6_turtle/` |
+| 7. High-Sharpe system search | `system_lab.py`, `squeeze_breakdown.py` | | `results/test7_system_search/` |
 | Explorations | `quant_lab.py`, `asia_session.py` | | `results/explorations/` |
 
 ## Running it
@@ -80,6 +102,7 @@ pip install -r requirements.txt
 py ontology/measure_drivers.py       # weekly driver data and correlations
 py ontology/make_explorer.py         # rebuild the interactive map in docs/
 py strategies/turtle.py markets      # Turtle backtest; needs MetaTrader 5 open and logged in
+py strategies/system_lab.py selftest # check the Test 7 simulator on made-up prices (no MetaTrader needed)
 ```
 
 Broker price data is not included in this repository. The scripts download it from a logged-in MetaTrader 5 terminal and cache it in `data/`.
