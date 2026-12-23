@@ -73,7 +73,7 @@ The Turtle rules buy or sell when price breaks its highest or lowest level of th
 | Sharpe ratio (monthly) | 1.04 | 0.62 |
 | Largest drawdown | 139R | 164R |
 
-Entries of 36 and 80 hours also beat 55, so nothing points to 24 in particular. With the wider spreads assumed in Test 7, the averages fall to +0.08R and +0.03R, too small to rule out luck. The locked forward test keeps its 55-hour rule. The full tables are in [`turtle_entry_hours_report.txt`](results/test6_turtle/turtle_entry_hours_report.txt). An illustrated study of the 24-hour trades from 2023 to 2026 is in [`turtle_24h_trades`](results/test6_turtle/turtle_24h_trades/README.md).
+Entries of 36 and 80 hours also beat 55, so nothing points to 24 in particular. With the wider spreads assumed in Test 7, the averages fall to +0.08R and +0.03R, too small to rule out luck. The locked forward test keeps its 55-hour rule. The full tables are in [`turtle_entry_hours_report.txt`](results/test6_turtle/turtle_entry_hours_report.txt). An illustrated study of the 24-hour trades from 2023 to 2026 is in [`turtle_24h_trades`](results/test6_turtle/turtle_24h_trades/README.md). The same study of the 55-hour trades is in [`turtle_55h_trades`](results/test6_turtle/turtle_55h_trades/README.md).
 
 The same rules were also tried on the Nasdaq. From March 2021 it made +0.15R a position after costs (t +0.8), but it lost money in 2025 and 2026. The demo bot now trades gold, Bitcoin and Brent only.
 
