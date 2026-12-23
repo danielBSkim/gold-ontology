@@ -999,7 +999,7 @@ strategies:
       headline: "+0.16R a position across four markets (t +2.0)"
       also: "The 55-hour version has run on the IC Markets demo account (live_turtle.py) since 21 Dec 2026, on gold, Bitcoin and Brent since 23 Dec. A 24-hour version (live_turtle_24h.py) is built but not started."
       lesson: "Hourly breakouts carry a small trend edge across markets; it comes mostly from longs in rising markets and needs room to run."
-      files: [turtle.py, turtle_forward.py, turtle_entry_hours.py, live_turtle.py, live_turtle_24h.py, turtle_s2_trailing.pine, TurtleChannel.mq5]
+      files: [turtle.py, turtle_forward.py, turtle_entry_hours.py, live_turtle.py, live_turtle_24h.py, turtle_s2_trailing.pine, TurtleChannel.mq5, TurtleChannel24.mq5]
     - id: s_daily_trend
       label: Daily multi-market trend
       test: Test 7

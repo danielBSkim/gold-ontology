@@ -133,7 +133,7 @@ gold-ontology/
 ├── strategies/    Python backtests, forward tests and the demo trading bot
 ├── results/       reports, charts and trade lists, one folder per test
 ├── tradingview/   Pine Script versions of the strategies for TradingView
-└── metatrader/    MetaTrader 5 indicator for the Turtle channel
+└── metatrader/    MetaTrader 5 indicators for the 55- and 24-hour Turtle channels
 ```
 
 Each folder has its own short README. To follow one test from idea to result:
