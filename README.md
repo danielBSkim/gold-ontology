@@ -67,6 +67,8 @@ Ten of the fourteen ideas were rejected, and this repository keeps them, because
 
 Two simulator bugs were found and fixed along the way: a fill model that counted too many same-candle stops, and a trailing stop that could jump past price without triggering. Both are fixed in `strategies/turtle.py`, and the results above come from the corrected code.
 
+One known flaw is left in: the overnight fee calculation (`swap_cost` in `strategies/quant_lab.py`) stops adding fees after four nights, so results that include swap are slightly too good. Charging every night would take about 0.003R a position off the Turtle results for gold, Brent and Bitcoin since March 2021. The code was left as it is so the published results and the locked forward tests keep the same fee calculation.
+
 ## How the repository is organised
 
 ```
