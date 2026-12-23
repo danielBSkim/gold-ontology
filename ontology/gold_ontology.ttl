@@ -1,0 +1,2999 @@
+@prefix go: <https://danielbskim.github.io/gold-ontology/schema#> .
+@prefix id: <https://danielbskim.github.io/gold-ontology/id/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+id:lbma_auction_am a go:Session ;
+    rdfs:label "LBMA gold auction (AM)"@en ;
+    go:layer "Market clock" .
+
+id:lbma_auction_pm a go:Session ;
+    rdfs:label "LBMA gold auction (PM)"@en ;
+    go:layer "Market clock" .
+
+<https://danielbskim.github.io/gold-ontology/id/link/ammonia-made_from-natural_gas> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:madeFrom ;
+    go:source id:ammonia ;
+    go:target id:natural_gas .
+
+<https://danielbskim.github.io/gold-ontology/id/link/authorised_participants-carries_out-etf_creation> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:carriesOut ;
+    go:source id:authorised_participants ;
+    go:target id:etf_creation .
+
+<https://danielbskim.github.io/gold-ontology/id/link/bar_coin_buyers-holds-above_ground_stock> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:holds ;
+    go:source id:bar_coin_buyers ;
+    go:target id:above_ground_stock .
+
+<https://danielbskim.github.io/gold-ontology/id/link/bar_coin_buyers-trades-kilobars> a go:Link ;
+    rdfs:comment "And smaller bars and coins"@en ;
+    go:evidence "described" ;
+    go:kind go:trades ;
+    go:source id:bar_coin_buyers ;
+    go:target id:kilobars .
+
+<https://danielbskim.github.io/gold-ontology/id/link/bitcoin-influences-gold_price> a go:Link ;
+    rdfs:comment "Disputed: competitor or fellow hedge? Tested: weekly corr +0.08, no real link"@en ;
+    go:evidence "weak" ;
+    go:kind go:influences ;
+    go:sign "-" ;
+    go:source id:bitcoin ;
+    go:target id:gold_price ;
+    go:weeklyCorrelation 0.08 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/blasting-consumes-explosives> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:consumes ;
+    go:source id:blasting ;
+    go:target id:explosives .
+
+<https://danielbskim.github.io/gold-ontology/id/link/blasting-next_step-haulage> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:nextStep ;
+    go:source id:blasting ;
+    go:target id:haulage .
+
+<https://danielbskim.github.io/gold-ontology/id/link/bullion_banks-carries_out-futures_spot_arbitrage> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:carriesOut ;
+    go:source id:bullion_banks ;
+    go:target id:futures_spot_arbitrage .
+
+<https://danielbskim.github.io/gold-ontology/id/link/bullion_banks-trades-comex_futures> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:trades ;
+    go:source id:bullion_banks ;
+    go:target id:comex_futures .
+
+<https://danielbskim.github.io/gold-ontology/id/link/bullion_banks-trades-spot_gold> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:trades ;
+    go:source id:bullion_banks ;
+    go:target id:spot_gold .
+
+<https://danielbskim.github.io/gold-ontology/id/link/capital_access-affects-exploration_spending> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:affects ;
+    go:source id:capital_access ;
+    go:target id:exploration_spending .
+
+<https://danielbskim.github.io/gold-ontology/id/link/capital_access-affects-miners_junior> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:affects ;
+    go:source id:capital_access ;
+    go:target id:miners_junior .
+
+<https://danielbskim.github.io/gold-ontology/id/link/central_bank_buying-influences-gold_price> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:central_bank_buying ;
+    go:target id:gold_price .
+
+<https://danielbskim.github.io/gold-ontology/id/link/central_bank_reports-affects-central_bank_buying> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:central_bank_reports ;
+    go:target id:central_bank_buying .
+
+<https://danielbskim.github.io/gold-ontology/id/link/central_bank_reports-affects-pboc_buying> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:central_bank_reports ;
+    go:target id:pboc_buying .
+
+<https://danielbskim.github.io/gold-ontology/id/link/central_banks-feeds_driver-central_bank_buying> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:feedsDriver ;
+    go:source id:central_banks ;
+    go:target id:central_bank_buying .
+
+<https://danielbskim.github.io/gold-ontology/id/link/central_banks-holds-official_reserves> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:holds ;
+    go:source id:central_banks ;
+    go:target id:official_reserves .
+
+<https://danielbskim.github.io/gold-ontology/id/link/central_banks-trades-good_delivery_bars> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:trades ;
+    go:source id:central_banks ;
+    go:target id:good_delivery_bars .
+
+<https://danielbskim.github.io/gold-ontology/id/link/china_holidays-affects-shanghai_premium> a go:Link ;
+    go:evidence "weak" ;
+    go:kind go:affects ;
+    go:sign "-" ;
+    go:source id:china_holidays ;
+    go:target id:shanghai_premium .
+
+<https://danielbskim.github.io/gold-ontology/id/link/comex_futures-sets_price-gold_price> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:setsPrice ;
+    go:source id:comex_futures ;
+    go:target id:gold_price .
+
+<https://danielbskim.github.io/gold-ontology/id/link/comex_futures-traded_on-comex> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:tradedOn ;
+    go:source id:comex_futures ;
+    go:target id:comex .
+
+<https://danielbskim.github.io/gold-ontology/id/link/comex_inventories-influences-gold_price> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:comex_inventories ;
+    go:target id:gold_price .
+
+<https://danielbskim.github.io/gold-ontology/id/link/cot_report-affects-futures_positioning> a go:Link ;
+    go:evidence "weak" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:cot_report ;
+    go:target id:futures_positioning .
+
+<https://danielbskim.github.io/gold-ontology/id/link/crushers-consumes-electricity> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:consumes ;
+    go:source id:crushers ;
+    go:target id:electricity .
+
+<https://danielbskim.github.io/gold-ontology/id/link/crushing-next_step-grinding> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:nextStep ;
+    go:source id:crushing ;
+    go:target id:grinding .
+
+<https://danielbskim.github.io/gold-ontology/id/link/crushing-uses-crushers> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:uses ;
+    go:source id:crushing ;
+    go:target id:crushers .
+
+<https://danielbskim.github.io/gold-ontology/id/link/crypto_news-affects-bitcoin> a go:Link ;
+    go:evidence "weak" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:crypto_news ;
+    go:target id:bitcoin .
+
+<https://danielbskim.github.io/gold-ontology/id/link/cyanide-cost_of-mining_cost> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:costOf ;
+    go:source id:cyanide ;
+    go:target id:mining_cost .
+
+<https://danielbskim.github.io/gold-ontology/id/link/cyanide-made_from-natural_gas> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:madeFrom ;
+    go:source id:cyanide ;
+    go:target id:natural_gas .
+
+<https://danielbskim.github.io/gold-ontology/id/link/diesel-part_of-energy_costs> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:partOf ;
+    go:source id:diesel ;
+    go:target id:energy_costs .
+
+<https://danielbskim.github.io/gold-ontology/id/link/drill_rigs-consumes-diesel> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:consumes ;
+    go:source id:drill_rigs ;
+    go:target id:diesel .
+
+<https://danielbskim.github.io/gold-ontology/id/link/electricity-part_of-energy_costs> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:partOf ;
+    go:source id:electricity ;
+    go:target id:energy_costs .
+
+<https://danielbskim.github.io/gold-ontology/id/link/energy_costs-influences-mining_cost> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:energy_costs ;
+    go:target id:mining_cost .
+
+<https://danielbskim.github.io/gold-ontology/id/link/equity_stress-influences-gold_price> a go:Link ;
+    go:evidence "weak" ;
+    go:jointEffect -0.03 ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:equity_stress ;
+    go:target id:gold_price ;
+    go:weeklyCorrelation -0.08 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/equity_stress-triggers-margin_calls> a go:Link ;
+    rdfs:comment "Gold is sometimes sold to cover losses elsewhere"@en ;
+    go:evidence "described" ;
+    go:kind go:triggers ;
+    go:source id:equity_stress ;
+    go:target id:margin_calls .
+
+<https://danielbskim.github.io/gold-ontology/id/link/etf_creation-feeds_driver-etf_flows> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:feedsDriver ;
+    go:source id:etf_creation ;
+    go:target id:etf_flows .
+
+<https://danielbskim.github.io/gold-ontology/id/link/etf_creation-moves-good_delivery_bars> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:moves ;
+    go:source id:etf_creation ;
+    go:target id:good_delivery_bars .
+
+<https://danielbskim.github.io/gold-ontology/id/link/etf_flow_reports-affects-etf_flows> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:etf_flow_reports ;
+    go:target id:etf_flows .
+
+<https://danielbskim.github.io/gold-ontology/id/link/etf_flows-influences-gold_price> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:etf_flows ;
+    go:target id:gold_price .
+
+<https://danielbskim.github.io/gold-ontology/id/link/etf_investors-trades-gold_etfs> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:trades ;
+    go:source id:etf_investors ;
+    go:target id:gold_etfs .
+
+<https://danielbskim.github.io/gold-ontology/id/link/etf_investors-triggers-etf_creation> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:triggers ;
+    go:source id:etf_investors ;
+    go:target id:etf_creation .
+
+<https://danielbskim.github.io/gold-ontology/id/link/excavators-consumes-diesel> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:consumes ;
+    go:source id:excavators ;
+    go:target id:diesel .
+
+<https://danielbskim.github.io/gold-ontology/id/link/exploration_drilling-next_step-blasting> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:nextStep ;
+    go:source id:exploration_drilling ;
+    go:target id:blasting .
+
+<https://danielbskim.github.io/gold-ontology/id/link/exploration_drilling-uses-drill_rigs> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:uses ;
+    go:source id:exploration_drilling ;
+    go:target id:drill_rigs .
+
+<https://danielbskim.github.io/gold-ontology/id/link/exploration_spending-affects-reserves_grade> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:affects ;
+    go:source id:exploration_spending ;
+    go:target id:reserves_grade .
+
+<https://danielbskim.github.io/gold-ontology/id/link/explosives-cost_of-mining_cost> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:costOf ;
+    go:source id:explosives ;
+    go:target id:mining_cost .
+
+<https://danielbskim.github.io/gold-ontology/id/link/explosives-made_from-ammonia> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:madeFrom ;
+    go:source id:explosives ;
+    go:target id:ammonia .
+
+<https://danielbskim.github.io/gold-ontology/id/link/extreme_weather-risk_to-mine_supply> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:riskTo ;
+    go:source id:extreme_weather ;
+    go:target id:mine_supply .
+
+<https://danielbskim.github.io/gold-ontology/id/link/extreme_weather-risk_to-water> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:riskTo ;
+    go:source id:extreme_weather ;
+    go:target id:water .
+
+<https://danielbskim.github.io/gold-ontology/id/link/fed_policy-affects-futures_roll> a go:Link ;
+    rdfs:comment "Higher rates widen the gap between contract months"@en ;
+    go:evidence "described" ;
+    go:kind go:affects ;
+    go:source id:fed_policy ;
+    go:target id:futures_roll .
+
+<https://danielbskim.github.io/gold-ontology/id/link/fed_policy-affects-overnight_fee> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:affects ;
+    go:source id:fed_policy ;
+    go:target id:overnight_fee .
+
+<https://danielbskim.github.io/gold-ontology/id/link/fed_policy-influences-real_yields> a go:Link ;
+    rdfs:comment "Higher expected policy rate, higher real yields. 2-year yield against the 10-year real yield (t +22.5)"@en ;
+    go:evidence "measured" ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:fed_policy ;
+    go:target id:real_yields ;
+    go:weeklyCorrelation 0.6 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/fed_policy-influences-us_dollar> a go:Link ;
+    rdfs:comment "2-year yield against the dollar index (t +7.9); +0.39 since 2022"@en ;
+    go:evidence "measured" ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:fed_policy ;
+    go:target id:us_dollar ;
+    go:weeklyCorrelation 0.26 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/fed_speeches-affects-fed_policy> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:fed_speeches ;
+    go:target id:fed_policy .
+
+<https://danielbskim.github.io/gold-ontology/id/link/fed_speeches-affects-real_yields> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:fed_speeches ;
+    go:target id:real_yields .
+
+<https://danielbskim.github.io/gold-ontology/id/link/festive_calendar-affects-festive_season> a go:Link ;
+    go:evidence "weak" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:festive_calendar ;
+    go:target id:festive_season .
+
+<https://danielbskim.github.io/gold-ontology/id/link/festive_season-influences-jewellery_demand> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:festive_season ;
+    go:target id:jewellery_demand .
+
+<https://danielbskim.github.io/gold-ontology/id/link/fiscal_worries-influences-gold_price> a go:Link ;
+    rdfs:comment "Ambiguous: also lifts yields. Moves against gold on its own, but the measure is 0.78 correlated with real yields. With real yields, the dollar and three other drivers held still, the effect is +0.09 (t +0.9): no link either way"@en ;
+    go:evidence "weak" ;
+    go:jointEffect 0.09 ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:fiscal_worries ;
+    go:target id:gold_price ;
+    go:weeklyCorrelation -0.24 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/fomc_decision-affects-fed_policy> a go:Link ;
+    go:evidence "measured" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:fomc_decision ;
+    go:target id:fed_policy .
+
+<https://danielbskim.github.io/gold-ontology/id/link/fomc_decision-affects-real_yields> a go:Link ;
+    go:evidence "measured" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:fomc_decision ;
+    go:target id:real_yields .
+
+<https://danielbskim.github.io/gold-ontology/id/link/fomc_decision-affects-us_dollar> a go:Link ;
+    go:evidence "measured" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:fomc_decision ;
+    go:target id:us_dollar .
+
+<https://danielbskim.github.io/gold-ontology/id/link/fomc_decision-timed_by-ny_1400> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:timedBy ;
+    go:source id:fomc_decision ;
+    go:target id:ny_1400 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/futures_positioning-influences-gold_price> a go:Link ;
+    rdfs:comment "Extreme longs tend to reverse. Tested as a forecast: how crowded hedge funds were, against their past three years, said nothing about the following week (correlation 0.00) or the next four (+0.03)"@en ;
+    go:evidence "weak" ;
+    go:kind go:influences ;
+    go:sign "-" ;
+    go:source id:futures_positioning ;
+    go:target id:gold_price .
+
+<https://danielbskim.github.io/gold-ontology/id/link/futures_roll-cost_of_holding-comex_futures> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:costOfHolding ;
+    go:source id:futures_roll ;
+    go:target id:comex_futures .
+
+<https://danielbskim.github.io/gold-ontology/id/link/futures_spot_arbitrage-feeds_driver-comex_inventories> a go:Link ;
+    rdfs:comment "Metal moves to New York when futures there cost more"@en ;
+    go:evidence "described" ;
+    go:kind go:feedsDriver ;
+    go:source id:futures_spot_arbitrage ;
+    go:target id:comex_inventories .
+
+<https://danielbskim.github.io/gold-ontology/id/link/futures_spot_arbitrage-links_prices-comex_futures> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:linksPrices ;
+    go:source id:futures_spot_arbitrage ;
+    go:target id:comex_futures .
+
+<https://danielbskim.github.io/gold-ontology/id/link/futures_spot_arbitrage-links_prices-spot_gold> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:linksPrices ;
+    go:source id:futures_spot_arbitrage ;
+    go:target id:spot_gold .
+
+<https://danielbskim.github.io/gold-ontology/id/link/geopolitical_risk-influences-central_bank_buying> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:geopolitical_risk ;
+    go:target id:central_bank_buying .
+
+<https://danielbskim.github.io/gold-ontology/id/link/geopolitical_risk-influences-gold_price> a go:Link ;
+    rdfs:comment "Leans the right way but could be luck (t +1.8). A weekly index can miss jumps that fade within days"@en ;
+    go:evidence "weak" ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:geopolitical_risk ;
+    go:target id:gold_price ;
+    go:weeklyCorrelation 0.06 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/geopolitical_shock-affects-central_bank_buying> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:geopolitical_shock ;
+    go:target id:central_bank_buying .
+
+<https://danielbskim.github.io/gold-ontology/id/link/geopolitical_shock-affects-geopolitical_risk> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:geopolitical_shock ;
+    go:target id:geopolitical_risk .
+
+<https://danielbskim.github.io/gold-ontology/id/link/gold_etfs-holds-london_vaults> a go:Link ;
+    rdfs:comment "GLD's custodians are HSBC and JPMorgan"@en ;
+    go:evidence "described" ;
+    go:kind go:holds ;
+    go:source id:gold_etfs ;
+    go:target id:london_vaults .
+
+<https://danielbskim.github.io/gold-ontology/id/link/gold_etfs-tracks-lbma_price> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:tracks ;
+    go:source id:gold_etfs ;
+    go:target id:lbma_price .
+
+<https://danielbskim.github.io/gold-ontology/id/link/gold_etfs-traded_on-stock_exchanges> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:tradedOn ;
+    go:source id:gold_etfs ;
+    go:target id:stock_exchanges .
+
+<https://danielbskim.github.io/gold-ontology/id/link/gold_lending-affects-futures_spot_arbitrage> a go:Link ;
+    rdfs:comment "Dear lending makes the trade harder to carry out"@en ;
+    go:evidence "described" ;
+    go:kind go:affects ;
+    go:source id:gold_lending ;
+    go:target id:futures_spot_arbitrage .
+
+<https://danielbskim.github.io/gold-ontology/id/link/gold_miner_equities-traded_on-stock_exchanges> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:tradedOn ;
+    go:source id:gold_miner_equities ;
+    go:target id:stock_exchanges .
+
+<https://danielbskim.github.io/gold-ontology/id/link/gold_momentum-influences-gold_price> a go:Link ;
+    rdfs:comment "No weekly link, but hourly 55-candle breakouts carried +0.12R a position before costs across four markets (t +3.5, Test 6)"@en ;
+    go:evidence "weak" ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:gold_momentum ;
+    go:target id:gold_price ;
+    go:weeklyCorrelation -0.01 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/gold_options-feeds_driver-gold_volatility> a go:Link ;
+    rdfs:comment "GVZ is calculated from options on GLD"@en ;
+    go:evidence "described" ;
+    go:kind go:feedsDriver ;
+    go:source id:gold_options ;
+    go:target id:gold_volatility .
+
+<https://danielbskim.github.io/gold-ontology/id/link/gold_options-tracks-comex_futures> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:tracks ;
+    go:source id:gold_options ;
+    go:target id:comex_futures .
+
+<https://danielbskim.github.io/gold-ontology/id/link/gold_options-traded_on-comex> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:tradedOn ;
+    go:source id:gold_options ;
+    go:target id:comex .
+
+<https://danielbskim.github.io/gold-ontology/id/link/gold_price-affects-exploration_spending> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:affects ;
+    go:source id:gold_price ;
+    go:target id:exploration_spending .
+
+<https://danielbskim.github.io/gold-ontology/id/link/gold_price-affects-gold_miner_equities> a go:Link ;
+    rdfs:comment "Operating leverage: profits move more than the price"@en ;
+    go:evidence "described" ;
+    go:kind go:affects ;
+    go:source id:gold_price ;
+    go:target id:gold_miner_equities .
+
+<https://danielbskim.github.io/gold-ontology/id/link/gold_price-affects-recycled_gold> a go:Link ;
+    rdfs:comment "High prices bring out scrap"@en ;
+    go:evidence "described" ;
+    go:kind go:affects ;
+    go:source id:gold_price ;
+    go:target id:recycled_gold .
+
+<https://danielbskim.github.io/gold-ontology/id/link/gold_volatility-influences-gold_price> a go:Link ;
+    rdfs:comment "No real link (t -1.0): -0.10 before 2022, +0.08 since. Volatility itself is predictable (HAR model, out-of-sample R-squared 0.53), but it did not predict direction"@en ;
+    go:evidence "weak" ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:gold_volatility ;
+    go:target id:gold_price ;
+    go:weeklyCorrelation -0.03 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/gold_volatility-triggers-margin_calls> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:triggers ;
+    go:source id:gold_volatility ;
+    go:target id:margin_calls .
+
+<https://danielbskim.github.io/gold-ontology/id/link/good_delivery_bars-moves-london_vaults> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:moves ;
+    go:source id:good_delivery_bars ;
+    go:target id:london_vaults .
+
+<https://danielbskim.github.io/gold-ontology/id/link/grinding-next_step-leaching> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:nextStep ;
+    go:source id:grinding ;
+    go:target id:leaching .
+
+<https://danielbskim.github.io/gold-ontology/id/link/grinding-uses-grinding_mills> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:uses ;
+    go:source id:grinding ;
+    go:target id:grinding_mills .
+
+<https://danielbskim.github.io/gold-ontology/id/link/grinding_media-cost_of-mining_cost> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:costOf ;
+    go:source id:grinding_media ;
+    go:target id:mining_cost .
+
+<https://danielbskim.github.io/gold-ontology/id/link/grinding_media-made_from-steel> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:madeFrom ;
+    go:source id:grinding_media ;
+    go:target id:steel .
+
+<https://danielbskim.github.io/gold-ontology/id/link/grinding_mills-consumes-electricity> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:consumes ;
+    go:source id:grinding_mills ;
+    go:target id:electricity .
+
+<https://danielbskim.github.io/gold-ontology/id/link/grinding_mills-consumes-grinding_media> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:consumes ;
+    go:source id:grinding_mills ;
+    go:target id:grinding_media .
+
+<https://danielbskim.github.io/gold-ontology/id/link/grinding_mills-made_from-steel> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:madeFrom ;
+    go:source id:grinding_mills ;
+    go:target id:steel .
+
+<https://danielbskim.github.io/gold-ontology/id/link/haul_trucks-consumes-diesel> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:consumes ;
+    go:source id:haul_trucks ;
+    go:target id:diesel .
+
+<https://danielbskim.github.io/gold-ontology/id/link/haul_trucks-consumes-tyres> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:consumes ;
+    go:source id:haul_trucks ;
+    go:target id:tyres .
+
+<https://danielbskim.github.io/gold-ontology/id/link/haul_trucks-made_from-steel> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:madeFrom ;
+    go:source id:haul_trucks ;
+    go:target id:steel .
+
+<https://danielbskim.github.io/gold-ontology/id/link/haulage-next_step-crushing> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:nextStep ;
+    go:source id:haulage ;
+    go:target id:crushing .
+
+<https://danielbskim.github.io/gold-ontology/id/link/haulage-uses-haul_trucks> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:uses ;
+    go:source id:haulage ;
+    go:target id:haul_trucks .
+
+<https://danielbskim.github.io/gold-ontology/id/link/india_budget-affects-india_import_duty> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:india_budget ;
+    go:target id:india_import_duty .
+
+<https://danielbskim.github.io/gold-ontology/id/link/india_import_duty-influences-jewellery_demand> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:influences ;
+    go:sign "-" ;
+    go:source id:india_import_duty ;
+    go:target id:jewellery_demand .
+
+<https://danielbskim.github.io/gold-ontology/id/link/inflation_expectations-influences-gold_price> a go:Link ;
+    rdfs:comment "+0.20 before 2022, 0.00 since. No effect once other drivers are held still (t -0.6)"@en ;
+    go:evidence "weak" ;
+    go:jointEffect -0.04 ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:inflation_expectations ;
+    go:target id:gold_price ;
+    go:weeklyCorrelation 0.13 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/inflation_expectations-influences-real_yields> a go:Link ;
+    rdfs:comment "Real yield = nominal yield - inflation expectations. True by definition, but nominal yields usually move too, so the weekly link is only -0.18"@en ;
+    go:evidence "definition" ;
+    go:kind go:influences ;
+    go:sign "-" ;
+    go:source id:inflation_expectations ;
+    go:target id:real_yields ;
+    go:weeklyCorrelation -0.18 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/jewellery_buyers-feeds_driver-jewellery_demand> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:feedsDriver ;
+    go:source id:jewellery_buyers ;
+    go:target id:jewellery_demand .
+
+<https://danielbskim.github.io/gold-ontology/id/link/jewellery_buyers-holds-above_ground_stock> a go:Link ;
+    rdfs:comment "Jewellery is 45% of all gold above ground"@en ;
+    go:evidence "described" ;
+    go:kind go:holds ;
+    go:source id:jewellery_buyers ;
+    go:target id:above_ground_stock .
+
+<https://danielbskim.github.io/gold-ontology/id/link/jewellery_demand-influences-gold_price> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:jewellery_demand ;
+    go:target id:gold_price .
+
+<https://danielbskim.github.io/gold-ontology/id/link/jurisdiction_risk-risk_to-mine_supply> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:riskTo ;
+    go:source id:jurisdiction_risk ;
+    go:target id:mine_supply .
+
+<https://danielbskim.github.io/gold-ontology/id/link/kilobars-feeds_driver-comex_inventories> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:feedsDriver ;
+    go:source id:kilobars ;
+    go:target id:comex_inventories .
+
+<https://danielbskim.github.io/gold-ontology/id/link/labour-cost_of-mining_cost> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:costOf ;
+    go:source id:labour ;
+    go:target id:mining_cost .
+
+<https://danielbskim.github.io/gold-ontology/id/link/labour_strikes-risk_to-labour> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:riskTo ;
+    go:source id:labour_strikes ;
+    go:target id:labour .
+
+<https://danielbskim.github.io/gold-ontology/id/link/labour_strikes-risk_to-mine_supply> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:riskTo ;
+    go:source id:labour_strikes ;
+    go:target id:mine_supply .
+
+<https://danielbskim.github.io/gold-ontology/id/link/leaching-consumes-cyanide> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:consumes ;
+    go:source id:leaching ;
+    go:target id:cyanide .
+
+<https://danielbskim.github.io/gold-ontology/id/link/leaching-consumes-water> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:consumes ;
+    go:source id:leaching ;
+    go:target id:water .
+
+<https://danielbskim.github.io/gold-ontology/id/link/leaching-next_step-smelting> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:nextStep ;
+    go:source id:leaching ;
+    go:target id:smelting .
+
+<https://danielbskim.github.io/gold-ontology/id/link/london_otc-sets_price-lbma_price> a go:Link ;
+    rdfs:comment "Through the twice-daily auction"@en ;
+    go:evidence "described" ;
+    go:kind go:setsPrice ;
+    go:source id:london_otc ;
+    go:target id:lbma_price .
+
+<https://danielbskim.github.io/gold-ontology/id/link/london_vaults-affects-gold_lending> a go:Link ;
+    rdfs:comment "Less available metal, higher lending rates"@en ;
+    go:evidence "described" ;
+    go:kind go:affects ;
+    go:source id:london_vaults ;
+    go:target id:gold_lending .
+
+<https://danielbskim.github.io/gold-ontology/id/link/london_vaults-part_of-above_ground_stock> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:partOf ;
+    go:source id:london_vaults ;
+    go:target id:above_ground_stock .
+
+<https://danielbskim.github.io/gold-ontology/id/link/managed_money-feeds_driver-futures_positioning> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:feedsDriver ;
+    go:source id:managed_money ;
+    go:target id:futures_positioning .
+
+<https://danielbskim.github.io/gold-ontology/id/link/managed_money-feeds_driver-gold_momentum> a go:Link ;
+    rdfs:comment "Trend followers buy what has been rising"@en ;
+    go:evidence "described" ;
+    go:kind go:feedsDriver ;
+    go:source id:managed_money ;
+    go:target id:gold_momentum .
+
+<https://danielbskim.github.io/gold-ontology/id/link/managed_money-trades-comex_futures> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:trades ;
+    go:source id:managed_money ;
+    go:target id:comex_futures .
+
+<https://danielbskim.github.io/gold-ontology/id/link/margin_calls-affects-comex_futures> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:affects ;
+    go:source id:margin_calls ;
+    go:target id:comex_futures .
+
+<https://danielbskim.github.io/gold-ontology/id/link/market_crash-affects-equity_stress> a go:Link ;
+    go:evidence "weak" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:market_crash ;
+    go:target id:equity_stress .
+
+<https://danielbskim.github.io/gold-ontology/id/link/market_crash-affects-fed_policy> a go:Link ;
+    go:evidence "weak" ;
+    go:kind go:affects ;
+    go:sign "-" ;
+    go:source id:market_crash ;
+    go:target id:fed_policy .
+
+<https://danielbskim.github.io/gold-ontology/id/link/market_crash-affects-recession_fears> a go:Link ;
+    go:evidence "weak" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:market_crash ;
+    go:target id:recession_fears .
+
+<https://danielbskim.github.io/gold-ontology/id/link/mercury_rules-risk_to-miners_artisanal> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:riskTo ;
+    go:source id:mercury_rules ;
+    go:target id:miners_artisanal .
+
+<https://danielbskim.github.io/gold-ontology/id/link/micro_futures-tracks-comex_futures> a go:Link ;
+    rdfs:comment "Same daily settlement price"@en ;
+    go:evidence "described" ;
+    go:kind go:tracks ;
+    go:source id:micro_futures ;
+    go:target id:comex_futures .
+
+<https://danielbskim.github.io/gold-ontology/id/link/micro_futures-traded_on-comex> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:tradedOn ;
+    go:source id:micro_futures ;
+    go:target id:comex .
+
+<https://danielbskim.github.io/gold-ontology/id/link/mine_supply-affects-above_ground_stock> a go:Link ;
+    rdfs:comment "3,672t mined in 2025, about 1.7% of the stock"@en ;
+    go:evidence "described" ;
+    go:kind go:affects ;
+    go:source id:mine_supply ;
+    go:target id:above_ground_stock .
+
+<https://danielbskim.github.io/gold-ontology/id/link/mine_supply-affects-gold_price> a go:Link ;
+    rdfs:comment "Small effect: ~1.7% of above-ground stock per year"@en ;
+    go:evidence "described" ;
+    go:kind go:affects ;
+    go:source id:mine_supply ;
+    go:target id:gold_price .
+
+<https://danielbskim.github.io/gold-ontology/id/link/miners_artisanal-produces-mine_supply> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:produces ;
+    go:source id:miners_artisanal ;
+    go:target id:mine_supply .
+
+<https://danielbskim.github.io/gold-ontology/id/link/miners_artisanal-uses-placer> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:uses ;
+    go:source id:miners_artisanal ;
+    go:target id:placer .
+
+<https://danielbskim.github.io/gold-ontology/id/link/miners_junior-affects-miners_midtier> a go:Link ;
+    rdfs:comment "Juniors find deposits that producers buy or develop"@en ;
+    go:evidence "described" ;
+    go:kind go:affects ;
+    go:source id:miners_junior ;
+    go:target id:miners_midtier .
+
+<https://danielbskim.github.io/gold-ontology/id/link/miners_junior-listed_in-gold_miner_equities> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:listedIn ;
+    go:source id:miners_junior ;
+    go:target id:gold_miner_equities .
+
+<https://danielbskim.github.io/gold-ontology/id/link/miners_major-listed_in-gold_miner_equities> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:listedIn ;
+    go:source id:miners_major ;
+    go:target id:gold_miner_equities .
+
+<https://danielbskim.github.io/gold-ontology/id/link/miners_major-produces-mine_supply> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:produces ;
+    go:source id:miners_major ;
+    go:target id:mine_supply .
+
+<https://danielbskim.github.io/gold-ontology/id/link/miners_major-trades-comex_futures> a go:Link ;
+    rdfs:comment "Some sell ahead to fix a price; this hedging shrank by 74t in 2025"@en ;
+    go:evidence "described" ;
+    go:kind go:trades ;
+    go:source id:miners_major ;
+    go:target id:comex_futures .
+
+<https://danielbskim.github.io/gold-ontology/id/link/miners_major-uses-open_pit> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:uses ;
+    go:source id:miners_major ;
+    go:target id:open_pit .
+
+<https://danielbskim.github.io/gold-ontology/id/link/miners_major-uses-underground> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:uses ;
+    go:source id:miners_major ;
+    go:target id:underground .
+
+<https://danielbskim.github.io/gold-ontology/id/link/miners_midtier-listed_in-gold_miner_equities> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:listedIn ;
+    go:source id:miners_midtier ;
+    go:target id:gold_miner_equities .
+
+<https://danielbskim.github.io/gold-ontology/id/link/miners_midtier-produces-mine_supply> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:produces ;
+    go:source id:miners_midtier ;
+    go:target id:mine_supply .
+
+<https://danielbskim.github.io/gold-ontology/id/link/mining_cost-affects-gold_miner_equities> a go:Link ;
+    rdfs:comment "Higher costs squeeze margins"@en ;
+    go:evidence "described" ;
+    go:kind go:affects ;
+    go:source id:mining_cost ;
+    go:target id:gold_miner_equities .
+
+<https://danielbskim.github.io/gold-ontology/id/link/mining_cost-influences-gold_price> a go:Link ;
+    rdfs:comment "Long-run floor only"@en ;
+    go:evidence "untested" ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:mining_cost ;
+    go:target id:gold_price .
+
+<https://danielbskim.github.io/gold-ontology/id/link/official_reserves-part_of-above_ground_stock> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:partOf ;
+    go:source id:official_reserves ;
+    go:target id:above_ground_stock .
+
+<https://danielbskim.github.io/gold-ontology/id/link/oil_shock-affects-energy_costs> a go:Link ;
+    go:evidence "weak" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:oil_shock ;
+    go:target id:energy_costs .
+
+<https://danielbskim.github.io/gold-ontology/id/link/oil_shock-affects-inflation_expectations> a go:Link ;
+    go:evidence "weak" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:oil_shock ;
+    go:target id:inflation_expectations .
+
+<https://danielbskim.github.io/gold-ontology/id/link/open_pit-uses-drill_rigs> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:uses ;
+    go:source id:open_pit ;
+    go:target id:drill_rigs .
+
+<https://danielbskim.github.io/gold-ontology/id/link/open_pit-uses-excavators> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:uses ;
+    go:source id:open_pit ;
+    go:target id:excavators .
+
+<https://danielbskim.github.io/gold-ontology/id/link/open_pit-uses-haul_trucks> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:uses ;
+    go:source id:open_pit ;
+    go:target id:haul_trucks .
+
+<https://danielbskim.github.io/gold-ontology/id/link/overnight_fee-cost_of_holding-xauusd_cfd> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:costOfHolding ;
+    go:source id:overnight_fee ;
+    go:target id:xauusd_cfd .
+
+<https://danielbskim.github.io/gold-ontology/id/link/pboc_buying-influences-central_bank_buying> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:pboc_buying ;
+    go:target id:central_bank_buying .
+
+<https://danielbskim.github.io/gold-ontology/id/link/permitting-risk_to-mine_supply> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:riskTo ;
+    go:source id:permitting ;
+    go:target id:mine_supply .
+
+<https://danielbskim.github.io/gold-ontology/id/link/placer-uses-water> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:uses ;
+    go:source id:placer ;
+    go:target id:water .
+
+<https://danielbskim.github.io/gold-ontology/id/link/policy_uncertainty-influences-gold_price> a go:Link ;
+    rdfs:comment "No real link (t +1.0)"@en ;
+    go:evidence "weak" ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:policy_uncertainty ;
+    go:target id:gold_price ;
+    go:weeklyCorrelation 0.03 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/policy_uncertainty-triggers-futures_spot_arbitrage> a go:Link ;
+    rdfs:comment "Tariff fears in early 2025 opened the gap"@en ;
+    go:evidence "described" ;
+    go:kind go:triggers ;
+    go:source id:policy_uncertainty ;
+    go:target id:futures_spot_arbitrage .
+
+<https://danielbskim.github.io/gold-ontology/id/link/production_guidance-affects-gold_miner_equities> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:affects ;
+    go:source id:production_guidance ;
+    go:target id:gold_miner_equities .
+
+<https://danielbskim.github.io/gold-ontology/id/link/real_yields-influences-gold_price> a go:Link ;
+    rdfs:comment "Historically strongest link; weakened after 2022. -0.44 in 2010-2021, -0.22 since 2022. Holds with five other drivers held still (t -3.5)"@en ;
+    go:evidence "measured" ;
+    go:jointEffect -0.33 ;
+    go:kind go:influences ;
+    go:sign "-" ;
+    go:source id:real_yields ;
+    go:target id:gold_price ;
+    go:weeklyCorrelation -0.35 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/recession_fears-influences-fed_policy> a go:Link ;
+    rdfs:comment "Recession fears bring rate cuts. Cannot be tested with the current measure: the 10-year minus 2-year spread already contains the 2-year yield used for Fed policy. Needs a separate recession measure"@en ;
+    go:evidence "untested" ;
+    go:kind go:influences ;
+    go:sign "-" ;
+    go:source id:recession_fears ;
+    go:target id:fed_policy .
+
+<https://danielbskim.github.io/gold-ontology/id/link/recession_fears-influences-gold_price> a go:Link ;
+    go:evidence "weak" ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:recession_fears ;
+    go:target id:gold_price ;
+    go:weeklyCorrelation 0.07 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/recycled_gold-affects-gold_price> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:affects ;
+    go:source id:recycled_gold ;
+    go:target id:gold_price .
+
+<https://danielbskim.github.io/gold-ontology/id/link/recycled_gold-next_step-refining> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:nextStep ;
+    go:source id:recycled_gold ;
+    go:target id:refining .
+
+<https://danielbskim.github.io/gold-ontology/id/link/refining-produces-good_delivery_bars> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:produces ;
+    go:source id:refining ;
+    go:target id:good_delivery_bars .
+
+<https://danielbskim.github.io/gold-ontology/id/link/refining-produces-kilobars> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:produces ;
+    go:source id:refining ;
+    go:target id:kilobars .
+
+<https://danielbskim.github.io/gold-ontology/id/link/refining-produces-mine_supply> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:produces ;
+    go:source id:refining ;
+    go:target id:mine_supply .
+
+<https://danielbskim.github.io/gold-ontology/id/link/reserves_grade-affects-mining_cost> a go:Link ;
+    rdfs:comment "Lower grade, more rock per ounce, higher cost"@en ;
+    go:evidence "described" ;
+    go:kind go:affects ;
+    go:source id:reserves_grade ;
+    go:target id:mining_cost .
+
+<https://danielbskim.github.io/gold-ontology/id/link/retail_traders-trades-gold_etfs> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:trades ;
+    go:source id:retail_traders ;
+    go:target id:gold_etfs .
+
+<https://danielbskim.github.io/gold-ontology/id/link/retail_traders-trades-micro_futures> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:trades ;
+    go:source id:retail_traders ;
+    go:target id:micro_futures .
+
+<https://danielbskim.github.io/gold-ontology/id/link/retail_traders-trades-xauusd_cfd> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:trades ;
+    go:source id:retail_traders ;
+    go:target id:xauusd_cfd .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_asia_session-built_on-asia> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_asia_session ;
+    go:target id:asia .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_asia_session-built_on-china_holidays> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_asia_session ;
+    go:target id:china_holidays .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_asia_session-built_on-shanghai_premium> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_asia_session ;
+    go:target id:shanghai_premium .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_asia_session-tested_on-xauusd_cfd> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:testedOn ;
+    go:source id:s_asia_session ;
+    go:target id:xauusd_cfd .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_daily_combo-built_on-equity_stress> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_daily_combo ;
+    go:target id:equity_stress .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_daily_combo-built_on-gold_momentum> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_daily_combo ;
+    go:target id:gold_momentum .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_daily_combo-built_on-gold_volatility> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_daily_combo ;
+    go:target id:gold_volatility .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_daily_combo-tested_on-xauusd_cfd> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:testedOn ;
+    go:source id:s_daily_combo ;
+    go:target id:xauusd_cfd .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_daily_trend-built_on-bitcoin> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_daily_trend ;
+    go:target id:bitcoin .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_daily_trend-built_on-energy_costs> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_daily_trend ;
+    go:target id:energy_costs .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_daily_trend-built_on-gold_momentum> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_daily_trend ;
+    go:target id:gold_momentum .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_daily_trend-built_on-gold_volatility> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_daily_trend ;
+    go:target id:gold_volatility .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_daily_trend-tested_on-xauusd_cfd> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:testedOn ;
+    go:source id:s_daily_trend ;
+    go:target id:xauusd_cfd .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_driver_pressure-built_on-bitcoin> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_driver_pressure ;
+    go:target id:bitcoin .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_driver_pressure-built_on-energy_costs> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_driver_pressure ;
+    go:target id:energy_costs .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_driver_pressure-built_on-equity_stress> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_driver_pressure ;
+    go:target id:equity_stress .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_driver_pressure-built_on-fed_policy> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_driver_pressure ;
+    go:target id:fed_policy .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_driver_pressure-built_on-real_yields> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_driver_pressure ;
+    go:target id:real_yields .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_driver_pressure-built_on-us_dollar> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_driver_pressure ;
+    go:target id:us_dollar .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_driver_pressure-tested_on-xauusd_cfd> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:testedOn ;
+    go:source id:s_driver_pressure ;
+    go:target id:xauusd_cfd .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_echo-built_on-bitcoin> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_echo ;
+    go:target id:bitcoin .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_echo-built_on-energy_costs> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_echo ;
+    go:target id:energy_costs .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_echo-built_on-equity_stress> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_echo ;
+    go:target id:equity_stress .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_echo-tested_on-xauusd_cfd> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:testedOn ;
+    go:source id:s_echo ;
+    go:target id:xauusd_cfd .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_ict_mss-built_on-gold_momentum> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_ict_mss ;
+    go:target id:gold_momentum .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_ict_mss-built_on-london> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_ict_mss ;
+    go:target id:london .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_ict_mss-built_on-us_data> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_ict_mss ;
+    go:target id:us_data .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_ict_mss-built_on-us_dollar> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_ict_mss ;
+    go:target id:us_dollar .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_ict_mss-tested_on-xauusd_cfd> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:testedOn ;
+    go:source id:s_ict_mss ;
+    go:target id:xauusd_cfd .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_ict_scalper-built_on-gold_momentum> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_ict_scalper ;
+    go:target id:gold_momentum .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_ict_scalper-built_on-gold_volatility> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_ict_scalper ;
+    go:target id:gold_volatility .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_ict_scalper-tested_on-xauusd_cfd> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:testedOn ;
+    go:source id:s_ict_scalper ;
+    go:target id:xauusd_cfd .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_index_dip-built_on-equity_stress> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_index_dip ;
+    go:target id:equity_stress .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_news_follow-built_on-fomc_decision> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_news_follow ;
+    go:target id:fomc_decision .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_news_follow-built_on-ny_0830> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_news_follow ;
+    go:target id:ny_0830 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_news_follow-built_on-ny_1000> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_news_follow ;
+    go:target id:ny_1000 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_news_follow-built_on-ny_1400> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_news_follow ;
+    go:target id:ny_1400 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_news_follow-built_on-us_growth_data> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_news_follow ;
+    go:target id:us_growth_data .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_news_follow-built_on-us_inflation_data> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_news_follow ;
+    go:target id:us_inflation_data .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_news_follow-built_on-us_jobs_data> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_news_follow ;
+    go:target id:us_jobs_data .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_news_follow-tested_on-xauusd_cfd> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:testedOn ;
+    go:source id:s_news_follow ;
+    go:target id:xauusd_cfd .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_pairs-built_on-equity_stress> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_pairs ;
+    go:target id:equity_stress .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_pairs-built_on-gold_momentum> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_pairs ;
+    go:target id:gold_momentum .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_pairs-tested_on-xauusd_cfd> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:testedOn ;
+    go:source id:s_pairs ;
+    go:target id:xauusd_cfd .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_quant_lab-built_on-asia> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_quant_lab ;
+    go:target id:asia .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_quant_lab-built_on-equity_stress> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_quant_lab ;
+    go:target id:equity_stress .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_quant_lab-built_on-gold_momentum> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_quant_lab ;
+    go:target id:gold_momentum .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_quant_lab-built_on-gold_volatility> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_quant_lab ;
+    go:target id:gold_volatility .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_quant_lab-built_on-london> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_quant_lab ;
+    go:target id:london .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_quant_lab-built_on-us_dollar> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_quant_lab ;
+    go:target id:us_dollar .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_quant_lab-tested_on-xauusd_cfd> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:testedOn ;
+    go:source id:s_quant_lab ;
+    go:target id:xauusd_cfd .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_regression_channel-built_on-gold_momentum> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_regression_channel ;
+    go:target id:gold_momentum .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_regression_channel-built_on-gold_volatility> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_regression_channel ;
+    go:target id:gold_volatility .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_regression_channel-tested_on-xauusd_cfd> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:testedOn ;
+    go:source id:s_regression_channel ;
+    go:target id:xauusd_cfd .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_squeeze_breakout-built_on-bitcoin> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_squeeze_breakout ;
+    go:target id:bitcoin .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_squeeze_breakout-built_on-energy_costs> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_squeeze_breakout ;
+    go:target id:energy_costs .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_squeeze_breakout-built_on-gold_momentum> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_squeeze_breakout ;
+    go:target id:gold_momentum .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_squeeze_breakout-built_on-gold_volatility> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_squeeze_breakout ;
+    go:target id:gold_volatility .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_squeeze_breakout-tested_on-xauusd_cfd> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:testedOn ;
+    go:source id:s_squeeze_breakout ;
+    go:target id:xauusd_cfd .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_trend_pullback-built_on-bitcoin> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_trend_pullback ;
+    go:target id:bitcoin .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_trend_pullback-built_on-energy_costs> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_trend_pullback ;
+    go:target id:energy_costs .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_trend_pullback-built_on-gold_momentum> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_trend_pullback ;
+    go:target id:gold_momentum .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_trend_pullback-built_on-gold_volatility> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_trend_pullback ;
+    go:target id:gold_volatility .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_trend_pullback-tested_on-xauusd_cfd> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:testedOn ;
+    go:source id:s_trend_pullback ;
+    go:target id:xauusd_cfd .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_turtle-built_on-futures_positioning> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_turtle ;
+    go:target id:futures_positioning .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_turtle-built_on-gold_momentum> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_turtle ;
+    go:target id:gold_momentum .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_turtle-built_on-gold_volatility> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_turtle ;
+    go:target id:gold_volatility .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_turtle-tested_on-xauusd_cfd> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:testedOn ;
+    go:source id:s_turtle ;
+    go:target id:xauusd_cfd .
+
+<https://danielbskim.github.io/gold-ontology/id/link/sanctions-influences-central_bank_buying> a go:Link ;
+    rdfs:comment "e.g. frozen Russian reserves in 2022"@en ;
+    go:evidence "untested" ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:sanctions ;
+    go:target id:central_bank_buying .
+
+<https://danielbskim.github.io/gold-ontology/id/link/sanctions_news-affects-central_bank_buying> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:sanctions_news ;
+    go:target id:central_bank_buying .
+
+<https://danielbskim.github.io/gold-ontology/id/link/sanctions_news-affects-sanctions> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:sanctions_news ;
+    go:target id:sanctions .
+
+<https://danielbskim.github.io/gold-ontology/id/link/sge-feeds_driver-shanghai_premium> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:feedsDriver ;
+    go:source id:sge ;
+    go:target id:shanghai_premium .
+
+<https://danielbskim.github.io/gold-ontology/id/link/shanghai_premium-influences-gold_price> a go:Link ;
+    go:evidence "untested" ;
+    go:kind go:influences ;
+    go:sign "+" ;
+    go:source id:shanghai_premium ;
+    go:target id:gold_price .
+
+<https://danielbskim.github.io/gold-ontology/id/link/shfe-feeds_driver-shanghai_premium> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:feedsDriver ;
+    go:source id:shfe ;
+    go:target id:shanghai_premium .
+
+<https://danielbskim.github.io/gold-ontology/id/link/smelting-next_step-refining> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:nextStep ;
+    go:source id:smelting ;
+    go:target id:refining .
+
+<https://danielbskim.github.io/gold-ontology/id/link/spot_gold-sets_price-gold_price> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:setsPrice ;
+    go:source id:spot_gold ;
+    go:target id:gold_price .
+
+<https://danielbskim.github.io/gold-ontology/id/link/spot_gold-traded_on-london_otc> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:tradedOn ;
+    go:source id:spot_gold ;
+    go:target id:london_otc .
+
+<https://danielbskim.github.io/gold-ontology/id/link/tailings_failures-risk_to-mine_supply> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:riskTo ;
+    go:source id:tailings_failures ;
+    go:target id:mine_supply .
+
+<https://danielbskim.github.io/gold-ontology/id/link/technology_users-holds-above_ground_stock> a go:Link ;
+    rdfs:comment "Some of this gold is never recovered"@en ;
+    go:evidence "described" ;
+    go:kind go:holds ;
+    go:source id:technology_users ;
+    go:target id:above_ground_stock .
+
+<https://danielbskim.github.io/gold-ontology/id/link/trade_policy_news-affects-policy_uncertainty> a go:Link ;
+    go:evidence "weak" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:trade_policy_news ;
+    go:target id:policy_uncertainty .
+
+<https://danielbskim.github.io/gold-ontology/id/link/trade_policy_news-affects-us_dollar> a go:Link ;
+    go:evidence "weak" ;
+    go:kind go:affects ;
+    go:sign "-" ;
+    go:source id:trade_policy_news ;
+    go:target id:us_dollar .
+
+<https://danielbskim.github.io/gold-ontology/id/link/tyres-cost_of-mining_cost> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:costOf ;
+    go:source id:tyres ;
+    go:target id:mining_cost .
+
+<https://danielbskim.github.io/gold-ontology/id/link/tyres-made_from-rubber> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:madeFrom ;
+    go:source id:tyres ;
+    go:target id:rubber .
+
+<https://danielbskim.github.io/gold-ontology/id/link/underground-uses-drill_rigs> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:uses ;
+    go:source id:underground ;
+    go:target id:drill_rigs .
+
+<https://danielbskim.github.io/gold-ontology/id/link/underground-uses-lhd_loaders> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:uses ;
+    go:source id:underground ;
+    go:target id:lhd_loaders .
+
+<https://danielbskim.github.io/gold-ontology/id/link/us_dollar-influences-gold_price> a go:Link ;
+    rdfs:comment "Strongest weekly link. Holds with five other drivers held still (t -9.8)"@en ;
+    go:evidence "measured" ;
+    go:jointEffect -0.36 ;
+    go:kind go:influences ;
+    go:sign "-" ;
+    go:source id:us_dollar ;
+    go:target id:gold_price ;
+    go:weeklyCorrelation -0.43 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/us_fiscal_news-affects-fiscal_worries> a go:Link ;
+    go:evidence "weak" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:us_fiscal_news ;
+    go:target id:fiscal_worries .
+
+<https://danielbskim.github.io/gold-ontology/id/link/us_fiscal_news-affects-real_yields> a go:Link ;
+    go:evidence "weak" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:us_fiscal_news ;
+    go:target id:real_yields .
+
+<https://danielbskim.github.io/gold-ontology/id/link/us_growth_data-affects-fed_policy> a go:Link ;
+    go:evidence "measured" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:us_growth_data ;
+    go:target id:fed_policy .
+
+<https://danielbskim.github.io/gold-ontology/id/link/us_growth_data-affects-recession_fears> a go:Link ;
+    go:evidence "measured" ;
+    go:kind go:affects ;
+    go:sign "-" ;
+    go:source id:us_growth_data ;
+    go:target id:recession_fears .
+
+<https://danielbskim.github.io/gold-ontology/id/link/us_growth_data-affects-us_dollar> a go:Link ;
+    go:evidence "measured" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:us_growth_data ;
+    go:target id:us_dollar .
+
+<https://danielbskim.github.io/gold-ontology/id/link/us_growth_data-timed_by-ny_1000> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:timedBy ;
+    go:source id:us_growth_data ;
+    go:target id:ny_1000 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/us_inflation_data-affects-fed_policy> a go:Link ;
+    go:evidence "measured" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:us_inflation_data ;
+    go:target id:fed_policy .
+
+<https://danielbskim.github.io/gold-ontology/id/link/us_inflation_data-affects-inflation_expectations> a go:Link ;
+    go:evidence "measured" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:us_inflation_data ;
+    go:target id:inflation_expectations .
+
+<https://danielbskim.github.io/gold-ontology/id/link/us_inflation_data-affects-real_yields> a go:Link ;
+    go:evidence "measured" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:us_inflation_data ;
+    go:target id:real_yields .
+
+<https://danielbskim.github.io/gold-ontology/id/link/us_inflation_data-affects-us_dollar> a go:Link ;
+    go:evidence "measured" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:us_inflation_data ;
+    go:target id:us_dollar .
+
+<https://danielbskim.github.io/gold-ontology/id/link/us_inflation_data-timed_by-ny_0830> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:timedBy ;
+    go:source id:us_inflation_data ;
+    go:target id:ny_0830 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/us_jobs_data-affects-fed_policy> a go:Link ;
+    go:evidence "measured" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:us_jobs_data ;
+    go:target id:fed_policy .
+
+<https://danielbskim.github.io/gold-ontology/id/link/us_jobs_data-affects-recession_fears> a go:Link ;
+    go:evidence "measured" ;
+    go:kind go:affects ;
+    go:sign "-" ;
+    go:source id:us_jobs_data ;
+    go:target id:recession_fears .
+
+<https://danielbskim.github.io/gold-ontology/id/link/us_jobs_data-affects-us_dollar> a go:Link ;
+    go:evidence "measured" ;
+    go:kind go:affects ;
+    go:sign "+" ;
+    go:source id:us_jobs_data ;
+    go:target id:us_dollar .
+
+<https://danielbskim.github.io/gold-ontology/id/link/us_jobs_data-timed_by-ny_0830> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:timedBy ;
+    go:source id:us_jobs_data ;
+    go:target id:ny_0830 .
+
+<https://danielbskim.github.io/gold-ontology/id/link/xauusd_cfd-tracks-spot_gold> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:tracks ;
+    go:source id:xauusd_cfd ;
+    go:target id:spot_gold .
+
+<https://danielbskim.github.io/gold-ontology/id/link/xauusd_cfd-traded_on-cfd_brokers> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:tradedOn ;
+    go:source id:xauusd_cfd ;
+    go:target id:cfd_brokers .
+
+id:rollover a go:Session ;
+    rdfs:label "Daily rollover"@en ;
+    rdfs:comment "Median XAUUSD spread $0.40, 8x normal: avoid opening trades"@en ;
+    go:layer "Market clock" .
+
+<https://danielbskim.github.io/gold-ontology/schema> a owl:Ontology ;
+    rdfs:label "Gold market ontology"@en ;
+    owl:versionInfo "0.8" .
+
+go:evidence a owl:DatatypeProperty .
+
+go:jointEffect a owl:DatatypeProperty .
+
+go:kind a owl:ObjectProperty .
+
+go:layer a owl:DatatypeProperty .
+
+go:result a owl:DatatypeProperty .
+
+go:sign a owl:DatatypeProperty .
+
+go:source a owl:ObjectProperty .
+
+go:target a owl:ObjectProperty .
+
+go:verdict a owl:DatatypeProperty .
+
+go:weeklyCorrelation a owl:DatatypeProperty .
+
+id:authorised_participants a go:Participant ;
+    rdfs:label "Authorised participants"@en ;
+    rdfs:comment "Large dealers allowed to swap gold for new ETF shares, or shares back for gold, in baskets of 100,000 GLD shares."@en ;
+    rdfs:seeAlso <https://www.spdrgoldshares.com/usa/gld/> ;
+    go:carriesOut id:etf_creation ;
+    go:layer "Markets and trading" .
+
+id:cot_report a go:NewsType ;
+    rdfs:label "CFTC positioning report (Commitments of Traders)"@en ;
+    rdfs:comment "Record speculator longs are often called a warning sign of a pullback"@en ;
+    go:affects id:futures_positioning ;
+    go:layer "News" .
+
+id:crypto_news a go:NewsType ;
+    rdfs:label "Bitcoin and crypto news"@en ;
+    rdfs:comment "Often described as a rival 'digital gold', but no reliable link"@en ;
+    go:affects id:bitcoin ;
+    go:layer "News" .
+
+id:etf_flow_reports a go:NewsType ;
+    rdfs:label "Gold ETF holdings (GLD, IAU and others)"@en ;
+    rdfs:comment "Inflows lift gold; they also follow the price, so cause and effect run both ways"@en ;
+    go:affects id:etf_flows ;
+    go:layer "News" .
+
+id:festive_calendar a go:NewsType ;
+    rdfs:label "Indian festivals and wedding season (Diwali, Dhanteras, Akshaya Tritiya)"@en ;
+    rdfs:comment "Higher physical demand; little visible effect on the price"@en ;
+    go:affects id:festive_season ;
+    go:layer "News" .
+
+id:india_budget a go:NewsType ;
+    rdfs:label "India's budget and gold import duty"@en ;
+    rdfs:comment "Higher duty cuts Indian jewellery demand; a small effect on the world price"@en ;
+    go:affects id:india_import_duty ;
+    go:layer "News" .
+
+id:jurisdiction_risk a go:Risk ;
+    rdfs:label "Country (jurisdiction) risk"@en ;
+    rdfs:comment "Tax rises, nationalisation and instability in mining countries."@en ;
+    go:layer "Mining and supply" ;
+    go:riskTo id:mine_supply .
+
+id:mercury_rules a go:Risk ;
+    rdfs:label "Mercury rules (Minamata Convention)"@en ;
+    rdfs:comment "Pressure on artisanal mining, which relies on mercury."@en ;
+    go:layer "Mining and supply" ;
+    go:riskTo id:miners_artisanal .
+
+id:permitting a go:Risk ;
+    rdfs:label "Permitting delays"@en ;
+    rdfs:comment "Slower approvals mean fewer new mines over time."@en ;
+    go:layer "Mining and supply" ;
+    go:riskTo id:mine_supply .
+
+id:production_guidance a go:CompanyFactor ;
+    rdfs:label "Production guidance"@en ;
+    rdfs:comment "Each company's forecast of next year's output and costs."@en ;
+    go:affects id:gold_miner_equities ;
+    go:layer "Mining and supply" .
+
+id:s_index_dip a go:Strategy ;
+    rdfs:label "US index dip buying"@en ;
+    rdfs:comment "Buy the US500 or Nasdaq when RSI(2) drops below 10 above the 200-day average; sell on a close above the 5-day average."@en ;
+    go:builtOn id:equity_stress ;
+    go:layer "Strategies" ;
+    go:result "From 2020: Sharpe 0.54 (t +1.4), 73% of trades won" ;
+    go:verdict "rejected" .
+
+id:sge a go:Venue ;
+    rdfs:label "Shanghai Gold Exchange"@en ;
+    rdfs:comment "China's market for physical gold. Its price against London gives the Shanghai premium."@en ;
+    go:feedsDriver id:shanghai_premium ;
+    go:layer "Markets and trading" .
+
+id:shfe a go:Venue ;
+    rdfs:label "Shanghai Futures Exchange"@en ;
+    rdfs:comment "China's gold futures market. About US$51bn a day in 2025."@en ;
+    rdfs:seeAlso <https://www.gold.org/goldhub/research/market-primer/gold-market-primer-market-size-and-structure> ;
+    go:feedsDriver id:shanghai_premium ;
+    go:layer "Markets and trading" .
+
+id:tailings_failures a go:Risk ;
+    rdfs:label "Tailings dam failures"@en ;
+    rdfs:comment "Collapses of waste dams trigger shutdowns and tighter rules."@en ;
+    go:layer "Mining and supply" ;
+    go:riskTo id:mine_supply .
+
+id:technology_users a go:Participant ;
+    rdfs:label "Technology makers"@en ;
+    rdfs:comment "Electronics and other industry used 323t in 2025."@en ;
+    rdfs:seeAlso <https://www.gold.org/goldhub/research/gold-demand-trends/gold-demand-trends-full-year-2025> ;
+    go:holds id:above_ground_stock ;
+    go:layer "Markets and trading" .
+
+go:Benchmark a owl:Class ;
+    rdfs:label "Benchmark"@en ;
+    rdfs:comment "A published reference price"@en ;
+    rdfs:subClassOf go:Thing .
+
+id:bar_coin_buyers a go:Participant ;
+    rdfs:label "Bar and coin buyers"@en ;
+    rdfs:comment "Individuals buying physical gold as savings: 1,374t in 2025."@en ;
+    rdfs:seeAlso <https://www.gold.org/goldhub/research/gold-demand-trends/gold-demand-trends-full-year-2025> ;
+    go:holds id:above_ground_stock ;
+    go:layer "Markets and trading" ;
+    go:trades id:kilobars .
+
+id:capital_access a go:CompanyFactor ;
+    rdfs:label "Access to capital"@en ;
+    rdfs:comment "Equity, debt and streaming deals that fund mines and exploration."@en ;
+    go:affects id:exploration_spending,
+        id:miners_junior ;
+    go:layer "Mining and supply" .
+
+id:central_bank_reports a go:NewsType ;
+    rdfs:label "Central bank gold purchase reports"@en ;
+    rdfs:comment "More buying than expected supports gold, mostly over weeks and months"@en ;
+    go:affects id:central_bank_buying,
+        id:pboc_buying ;
+    go:layer "News" .
+
+id:cfd_brokers a go:Venue ;
+    rdfs:label "CFD brokers (IC Markets)"@en ;
+    rdfs:comment "Quote their own buy and sell prices based on spot, and earn from the spread, commission and overnight fee."@en ;
+    go:layer "Markets and trading" .
+
+id:etf_investors a go:Participant ;
+    rdfs:label "ETF investors"@en ;
+    rdfs:comment "Pension funds, asset managers and individuals. Added 801t in 2025."@en ;
+    rdfs:seeAlso <https://www.gold.org/goldhub/research/gold-demand-trends/gold-demand-trends-full-year-2025> ;
+    go:layer "Markets and trading" ;
+    go:trades id:gold_etfs ;
+    go:triggers id:etf_creation .
+
+id:exploration_drilling a go:Process ;
+    rdfs:label "Exploration drilling"@en ;
+    rdfs:comment "Core samples map the deposit."@en ;
+    go:layer "Mining and supply" ;
+    go:nextStep id:blasting ;
+    go:uses id:drill_rigs .
+
+id:extreme_weather a go:Risk ;
+    rdfs:label "Extreme weather"@en ;
+    rdfs:comment "Floods and droughts can shut mines or stop processing."@en ;
+    go:layer "Mining and supply" ;
+    go:riskTo id:mine_supply,
+        id:water .
+
+id:fed_speeches a go:NewsType ;
+    rdfs:label "Fed speeches and meeting minutes"@en ;
+    rdfs:comment "Same direction as a decision, usually smaller"@en ;
+    go:affects id:fed_policy,
+        id:real_yields ;
+    go:layer "News" .
+
+id:geopolitical_shock a go:NewsType ;
+    rdfs:label "War, attacks and military escalation"@en ;
+    rdfs:comment "Safe-haven buying: gold rises, often fading unless the crisis widens"@en ;
+    go:affects id:central_bank_buying,
+        id:geopolitical_risk ;
+    go:layer "News" .
+
+id:jewellery_buyers a go:Participant ;
+    rdfs:label "Jewellery buyers"@en ;
+    rdfs:comment "Bought 1,542t in 2025, led by China and India."@en ;
+    rdfs:seeAlso <https://www.gold.org/goldhub/research/gold-demand-trends/gold-demand-trends-full-year-2025> ;
+    go:feedsDriver id:jewellery_demand ;
+    go:holds id:above_ground_stock ;
+    go:layer "Markets and trading" .
+
+id:labour_strikes a go:Risk ;
+    rdfs:label "Labour strikes"@en ;
+    rdfs:comment "Can halt production for weeks."@en ;
+    go:layer "Mining and supply" ;
+    go:riskTo id:labour,
+        id:mine_supply .
+
+id:lhd_loaders a go:Equipment ;
+    rdfs:label "Underground loaders (LHD)"@en ;
+    rdfs:comment "Load-haul-dump machines for tunnels."@en ;
+    go:layer "Mining and supply" .
+
+id:oil_shock a go:NewsType ;
+    rdfs:label "Oil supply shocks and OPEC decisions"@en ;
+    rdfs:comment "Slightly supportive through inflation fears and mining costs"@en ;
+    go:affects id:energy_costs,
+        id:inflation_expectations ;
+    go:layer "News" .
+
+id:rubber a go:Material ;
+    rdfs:label "Rubber"@en ;
+    rdfs:comment "Tyres and conveyor belts."@en ;
+    go:layer "Mining and supply" .
+
+id:sanctions_news a go:NewsType ;
+    rdfs:label "Sanctions and frozen reserves"@en ;
+    rdfs:comment "Slow: central banks move reserves into gold over months (e.g. after Russia's reserves were frozen in 2022)"@en ;
+    go:affects id:central_bank_buying,
+        id:sanctions ;
+    go:layer "News" .
+
+id:trade_policy_news a go:NewsType ;
+    rdfs:label "Tariffs and trade wars"@en ;
+    rdfs:comment "Uncertainty and a weaker dollar: gold usually rises"@en ;
+    go:affects id:policy_uncertainty,
+        id:us_dollar ;
+    go:layer "News" .
+
+id:us_data a go:Session ;
+    rdfs:label "US data window"@en ;
+    rdfs:comment "08:30 New York"@en ;
+    go:layer "Market clock" .
+
+id:us_fiscal_news a go:NewsType ;
+    rdfs:label "US debt, deficits and credit downgrades"@en ;
+    rdfs:comment "Claimed to lift gold, but higher yields push the other way"@en ;
+    go:affects id:fiscal_worries,
+        id:real_yields ;
+    go:layer "News" .
+
+go:Asset a owl:Class ;
+    rdfs:label "Asset"@en ;
+    rdfs:comment "Something that can be traded"@en ;
+    rdfs:subClassOf go:Thing .
+
+go:Output a owl:Class ;
+    rdfs:label "Output"@en ;
+    rdfs:comment "What the industry produces"@en ;
+    rdfs:subClassOf go:Thing .
+
+go:carriesOut a owl:ObjectProperty ;
+    rdfs:label "carry out"@en .
+
+go:costOfHolding a owl:ObjectProperty ;
+    rdfs:label "is a cost of holding"@en .
+
+go:linksPrices a owl:ObjectProperty ;
+    rdfs:label "keeps in line"@en .
+
+go:moves a owl:ObjectProperty ;
+    rdfs:label "moves metal through"@en .
+
+id:ammonia a go:Material ;
+    rdfs:label "Ammonia"@en ;
+    rdfs:comment "Turned into ammonium nitrate explosives."@en ;
+    go:layer "Mining and supply" ;
+    go:madeFrom id:natural_gas .
+
+id:bullion_banks a go:Participant ;
+    rdfs:label "Bullion banks"@en ;
+    rdfs:comment "Make prices in London, take the other side of speculators' futures and hedge with metal, usually held in London."@en ;
+    rdfs:seeAlso <https://www.gold.org/goldhub/gold-focus/2025/02/you-asked-we-answered-threat-us-tariffs-moving-gold-market> ;
+    go:carriesOut id:futures_spot_arbitrage ;
+    go:layer "Markets and trading" ;
+    go:trades id:comex_futures,
+        id:spot_gold .
+
+id:central_banks a go:Participant ;
+    rdfs:label "Central banks"@en ;
+    rdfs:comment "Bought 863t in 2025 and hold about 38,600t, 17% of all gold above ground."@en ;
+    rdfs:seeAlso <https://www.gold.org/goldhub/research/gold-demand-trends/gold-demand-trends-full-year-2025> ;
+    go:feedsDriver id:central_bank_buying ;
+    go:holds id:official_reserves ;
+    go:layer "Markets and trading" ;
+    go:trades id:good_delivery_bars .
+
+id:china_holidays a go:NewsType ;
+    rdfs:label "Chinese holidays (Lunar New Year, Golden Week)"@en ;
+    rdfs:comment "Less Asian buying overnight while Shanghai is shut"@en ;
+    go:affects id:shanghai_premium ;
+    go:layer "News" .
+
+id:crushers a go:Equipment ;
+    rdfs:label "Crushers"@en ;
+    rdfs:comment "Jaw and cone crushers."@en ;
+    go:consumes id:electricity ;
+    go:layer "Mining and supply" .
+
+id:excavators a go:Equipment ;
+    rdfs:label "Excavators and shovels"@en ;
+    rdfs:comment "Load broken rock into trucks."@en ;
+    go:consumes id:diesel ;
+    go:layer "Mining and supply" .
+
+id:festive_season a go:Driver ;
+    rdfs:label "Festive and wedding season"@en ;
+    rdfs:comment "Diwali, Dhanteras and weddings lift Indian demand; the effect on price is weak."@en ;
+    go:influences id:jewellery_demand ;
+    go:layer "Drivers" .
+
+id:fiscal_worries a go:Driver ;
+    rdfs:label "US fiscal worries"@en ;
+    rdfs:comment "Worries about US debt and deficits push investors towards assets no government can print."@en ;
+    go:influences id:gold_price ;
+    go:layer "Drivers" .
+
+id:futures_roll a go:Mechanism ;
+    rdfs:label "Futures roll"@en ;
+    rdfs:comment "Moving a position from an expiring month to a later one. Later months usually cost more, so holders of long positions pay a running cost."@en ;
+    go:costOfHolding id:comex_futures ;
+    go:layer "Markets and trading" .
+
+id:gold_lending a go:Mechanism ;
+    rdfs:label "Gold lending"@en ;
+    rdfs:comment "Holders lend metal for interest. The one-month rate reached about 5% in January 2025, when London metal was hard to get."@en ;
+    rdfs:seeAlso <https://www.gold.org/goldhub/gold-focus/2025/02/you-asked-we-answered-threat-us-tariffs-moving-gold-market> ;
+    go:affects id:futures_spot_arbitrage ;
+    go:layer "Markets and trading" .
+
+id:gold_options a go:Instrument ;
+    rdfs:label "Gold options"@en ;
+    rdfs:comment "The right to buy or sell gold futures or ETF shares at a set price. Their prices give the market's forecast of volatility."@en ;
+    go:feedsDriver id:gold_volatility ;
+    go:layer "Markets and trading" ;
+    go:tracks id:comex_futures ;
+    go:tradedOn id:comex .
+
+id:india_import_duty a go:Driver ;
+    rdfs:label "India import duty"@en ;
+    rdfs:comment "A duty cut makes gold cheaper in India and lifts demand (e.g. the 2024 cut)."@en ;
+    go:influences id:jewellery_demand ;
+    go:layer "Drivers" .
+
+id:labour a go:Input ;
+    rdfs:label "Labour"@en ;
+    rdfs:comment "Skilled workforce; wages are a major cost."@en ;
+    go:costOf id:mining_cost ;
+    go:layer "Mining and supply" .
+
+id:london_otc a go:Venue ;
+    rdfs:label "London over-the-counter market"@en ;
+    rdfs:comment "Direct trading between banks and dealers, mostly spot. More than US$180bn a day in 2025, the largest single part of the market."@en ;
+    rdfs:seeAlso <https://www.gold.org/goldhub/research/market-primer/gold-market-primer-market-size-and-structure> ;
+    go:layer "Markets and trading" ;
+    go:setsPrice id:lbma_price .
+
+id:managed_money a go:Participant ;
+    rdfs:label "Hedge funds and trend followers"@en ;
+    rdfs:comment "Trade mostly futures. Their net position is published weekly in the CFTC report."@en ;
+    go:feedsDriver id:futures_positioning,
+        id:gold_momentum ;
+    go:layer "Markets and trading" ;
+    go:trades id:comex_futures .
+
+id:market_crash a go:NewsType ;
+    rdfs:label "Stock market crashes and banking stress"@en ;
+    rdfs:comment "Mixed: gold is often sold first to cover losses elsewhere (2008, March 2020), then rises as rates are cut"@en ;
+    go:affects id:equity_stress,
+        id:fed_policy,
+        id:recession_fears ;
+    go:layer "News" .
+
+id:official_reserves a go:Holding ;
+    rdfs:label "Central bank reserves"@en ;
+    rdfs:comment "About 38,600t at the end of 2025."@en ;
+    rdfs:seeAlso <https://www.gold.org/goldhub/research/market-primer/gold-market-primer-market-size-and-structure> ;
+    go:layer "Markets and trading" ;
+    go:partOf id:above_ground_stock .
+
+id:overnight_fee a go:Mechanism ;
+    rdfs:label "Overnight fee (swap)"@en ;
+    rdfs:comment "What a CFD broker charges to hold a position past the daily rollover. It follows US interest rates, so holding a long position costs more when rates are high."@en ;
+    go:costOfHolding id:xauusd_cfd ;
+    go:layer "Markets and trading" .
+
+id:pboc_buying a go:Driver ;
+    rdfs:label "PBoC (China) buying"@en ;
+    rdfs:comment "China's central bank is one of the largest and most watched official buyers."@en ;
+    go:influences id:central_bank_buying ;
+    go:layer "Drivers" .
+
+id:placer a go:MineType ;
+    rdfs:label "Placer mining"@en ;
+    rdfs:comment "Washing gold out of river gravels; common in artisanal mining."@en ;
+    go:layer "Mining and supply" ;
+    go:uses id:water .
+
+id:reserves_grade a go:CompanyFactor ;
+    rdfs:label "Reserves and ore grade"@en ;
+    rdfs:comment "How much gold is left and how many grams per tonne of rock; falling grades raise costs."@en ;
+    go:affects id:mining_cost ;
+    go:layer "Mining and supply" .
+
+id:retail_traders a go:Participant ;
+    rdfs:label "Retail traders"@en ;
+    rdfs:comment "Individuals trading CFDs, micro futures or ETFs. Small next to the banks and funds that set the price."@en ;
+    go:layer "Markets and trading" ;
+    go:trades id:gold_etfs,
+        id:micro_futures,
+        id:xauusd_cfd .
+
+id:s_ict_scalper a go:Strategy ;
+    rdfs:label "ICT scalper (1- and 3-minute charts)"@en ;
+    rdfs:comment "After a swing is swept, enter the 62% retracement with the stop at 79% and a 3R target; also tried on daily charts and on the Nasdaq."@en ;
+    go:builtOn id:gold_momentum,
+        id:gold_volatility ;
+    go:layer "Strategies" ;
+    go:result "Gold 1-minute: -0.26R a trade over 28,581 trades (t -12)" ;
+    go:testedOn id:xauusd_cfd ;
+    go:verdict "rejected" .
+
+id:s_pairs a go:Strategy ;
+    rdfs:label "Pairs: gold/silver, Nasdaq/US500"@en ;
+    rdfs:comment "When the 60-day z-score of the price ratio passes 2, bet on it returning to its average, with equal dollars on each side."@en ;
+    go:builtOn id:equity_stress,
+        id:gold_momentum ;
+    go:layer "Strategies" ;
+    go:result "From 2020: Sharpe -0.80 (t -2.1), lost money" ;
+    go:testedOn id:xauusd_cfd ;
+    go:verdict "rejected" .
+
+id:s_regression_channel a go:Strategy ;
+    rdfs:label "Regression-channel mean reversion"@en ;
+    rdfs:comment "Fit a straight line through the last 200 hourly closes; when price stretches 2 standard deviations away in a clean trend, bet on a return to the line."@en ;
+    go:builtOn id:gold_momentum,
+        id:gold_volatility ;
+    go:layer "Strategies" ;
+    go:result "Locked version, gold hourly: -0.04R a trade (t -0.6)" ;
+    go:testedOn id:xauusd_cfd ;
+    go:verdict "forward_test" .
+
+id:sanctions a go:Driver ;
+    rdfs:label "Sanctions and de-dollarisation"@en ;
+    rdfs:comment "Frozen dollar reserves (e.g. Russia, 2022) push countries towards gold."@en ;
+    go:influences id:central_bank_buying ;
+    go:layer "Drivers" .
+
+id:smelting a go:Process ;
+    rdfs:label "Smelting"@en ;
+    rdfs:comment "Produces dore bars, roughly 80-90% gold."@en ;
+    go:layer "Mining and supply" ;
+    go:nextStep id:refining .
+
+go:Holding a owl:Class ;
+    rdfs:label "Holding"@en ;
+    rdfs:comment "Where existing gold sits"@en ;
+    rdfs:subClassOf go:Thing .
+
+go:MineType a owl:Class ;
+    rdfs:label "MineType"@en ;
+    rdfs:comment "A way of getting gold out of the ground"@en ;
+    rdfs:subClassOf go:Thing .
+
+go:ReleaseSlot a owl:Class ;
+    rdfs:label "ReleaseSlot"@en ;
+    rdfs:comment "A fixed time when US data come out"@en ;
+    rdfs:subClassOf go:Thing .
+
+go:listedIn a owl:ObjectProperty ;
+    rdfs:label "is part of"@en .
+
+go:setsPrice a owl:ObjectProperty ;
+    rdfs:label "helps set"@en .
+
+id:asia a go:Session ;
+    rdfs:label "Asia session"@en ;
+    rdfs:comment "Thinner trading; wider typical spread"@en ;
+    go:layer "Market clock" .
+
+id:blasting a go:Process ;
+    rdfs:label "Drilling and blasting"@en ;
+    rdfs:comment "Explosives break the rock."@en ;
+    go:consumes id:explosives ;
+    go:layer "Mining and supply" ;
+    go:nextStep id:haulage .
+
+id:crushing a go:Process ;
+    rdfs:label "Crushing"@en ;
+    rdfs:comment "Rock is broken into gravel."@en ;
+    go:layer "Mining and supply" ;
+    go:nextStep id:grinding ;
+    go:uses id:crushers .
+
+id:cyanide a go:Input ;
+    rdfs:label "Cyanide"@en ;
+    rdfs:comment "Dissolves gold out of ore."@en ;
+    go:costOf id:mining_cost ;
+    go:layer "Mining and supply" ;
+    go:madeFrom id:natural_gas .
+
+id:explosives a go:Input ;
+    rdfs:label "Explosives"@en ;
+    rdfs:comment "Mostly ammonium-nitrate based."@en ;
+    go:costOf id:mining_cost ;
+    go:layer "Mining and supply" ;
+    go:madeFrom id:ammonia .
+
+id:geopolitical_risk a go:Driver ;
+    rdfs:label "Geopolitical risk"@en ;
+    rdfs:comment "Safe-haven buying during wars and crises."@en ;
+    go:influences id:central_bank_buying,
+        id:gold_price ;
+    go:layer "Drivers" .
+
+id:grinding a go:Process ;
+    rdfs:label "Grinding"@en ;
+    rdfs:comment "Mills turn ore into fine powder; very energy-hungry."@en ;
+    go:layer "Mining and supply" ;
+    go:nextStep id:leaching ;
+    go:uses id:grinding_mills .
+
+id:grinding_media a go:Input ;
+    rdfs:label "Grinding media (steel balls)"@en ;
+    rdfs:comment "Worn away inside the mills."@en ;
+    go:costOf id:mining_cost ;
+    go:layer "Mining and supply" ;
+    go:madeFrom id:steel .
+
+id:haulage a go:Process ;
+    rdfs:label "Loading and haulage"@en ;
+    rdfs:comment "Ore is loaded and carried to the plant."@en ;
+    go:layer "Mining and supply" ;
+    go:nextStep id:crushing ;
+    go:uses id:haul_trucks .
+
+id:lbma_price a go:Benchmark ;
+    rdfs:label "LBMA Gold Price"@en ;
+    rdfs:comment "Set by auction twice each London day, at 10:30 and 15:00. Used to value ETFs, mining sales and central bank reserves."@en ;
+    go:layer "Markets and trading" .
+
+id:london a go:Session ;
+    rdfs:label "London session"@en ;
+    go:layer "Market clock" .
+
+id:micro_futures a go:Instrument ;
+    rdfs:label "Micro gold futures (MGC)"@en ;
+    rdfs:comment "One tenth of the main contract: 10 ounces, moving in steps of $0.10 an ounce. Same settlement price as GC."@en ;
+    rdfs:seeAlso <https://www.cmegroup.com/trading/metals/files/PM264-e-micro-gold-and-silver-futures.pdf> ;
+    go:layer "Markets and trading" ;
+    go:tracks id:comex_futures ;
+    go:tradedOn id:comex .
+
+id:miners_artisanal a go:MiningCompany ;
+    rdfs:label "Artisanal and small-scale miners"@en ;
+    rdfs:comment "Individuals and small groups, often informal; a meaningful share of world supply."@en ;
+    go:layer "Mining and supply" ;
+    go:produces id:mine_supply ;
+    go:uses id:placer .
+
+id:miners_junior a go:MiningCompany ;
+    rdfs:label "Junior explorers"@en ;
+    rdfs:comment "Explore and develop new deposits; usually no revenue, depend on raising money."@en ;
+    go:affects id:miners_midtier ;
+    go:layer "Mining and supply" ;
+    go:listedIn id:gold_miner_equities .
+
+id:miners_midtier a go:MiningCompany ;
+    rdfs:label "Mid-tier producers"@en ;
+    rdfs:comment "One to a few producing mines; sensitive to the gold price and financing."@en ;
+    go:layer "Mining and supply" ;
+    go:listedIn id:gold_miner_equities ;
+    go:produces id:mine_supply .
+
+id:natural_gas a go:Material ;
+    rdfs:label "Natural gas"@en ;
+    rdfs:comment "Feedstock for ammonia and cyanide."@en ;
+    go:layer "Mining and supply" .
+
+id:ny_1000 a go:ReleaseSlot ;
+    rdfs:label "US data at 15:00 UK"@en ;
+    rdfs:comment "Typical releases: ISM surveys, JOLTS, Consumer sentiment"@en ;
+    go:layer "Market clock" .
+
+id:ny_1400 a go:ReleaseSlot ;
+    rdfs:label "US data at 19:00 UK"@en ;
+    rdfs:comment "Typical releases: FOMC decision, Fed minutes"@en ;
+    go:layer "Market clock" .
+
+id:policy_uncertainty a go:Driver ;
+    rdfs:label "Policy uncertainty"@en ;
+    rdfs:comment "Uncertainty about economic policy (tariffs, budgets, elections) raises hedging demand."@en ;
+    go:influences id:gold_price ;
+    go:layer "Drivers" ;
+    go:triggers id:futures_spot_arbitrage .
+
+id:recycled_gold a go:Output ;
+    rdfs:label "Recycled gold"@en ;
+    rdfs:comment "Old jewellery and scrap: 1,404t in 2025. Rises when prices are high."@en ;
+    rdfs:seeAlso <https://www.gold.org/goldhub/research/gold-demand-trends/gold-demand-trends-full-year-2025/supply> ;
+    go:affects id:gold_price ;
+    go:layer "Mining and supply" ;
+    go:nextStep id:refining .
+
+id:s_asia_session a go:Strategy ;
+    rdfs:label "Asia-session drift"@en ;
+    rdfs:comment "Buy just after the daily reopen and sell an hour later, when Asian buyers dominate."@en ;
+    go:builtOn id:asia,
+        id:china_holidays,
+        id:shanghai_premium ;
+    go:layer "Strategies" ;
+    go:result "After costs: -0.31 basis points a night (t -0.9)" ;
+    go:testedOn id:xauusd_cfd ;
+    go:verdict "rejected" .
+
+id:s_daily_combo a go:Strategy ;
+    rdfs:label "Trend, dip and pullback combined"@en ;
+    rdfs:comment "Hold the trend, index dip and pullback systems together in equal risk shares, chosen before seeing any result."@en ;
+    go:builtOn id:equity_stress,
+        id:gold_momentum,
+        id:gold_volatility ;
+    go:layer "Strategies" ;
+    go:result "From 2020: Sharpe 0.21 (t +0.6)" ;
+    go:testedOn id:xauusd_cfd ;
+    go:verdict "rejected" .
+
+id:s_echo a go:Strategy ;
+    rdfs:label "Echo, one-minute cross-market reversal"@en ;
+    rdfs:comment "Every minute, estimate where gold, Bitcoin or Brent should be from what gold, silver, the Nasdaq, Bitcoin and Brent just did, and bet that a jump the other markets do not confirm will reverse."@en ;
+    go:builtOn id:bitcoin,
+        id:energy_costs,
+        id:equity_stress ;
+    go:layer "Strategies" ;
+    go:result "Gold in the 2024 check year: -0.02R a trade (Sharpe -0.51)" ;
+    go:testedOn id:xauusd_cfd ;
+    go:verdict "rejected" .
+
+id:s_turtle a go:Strategy ;
+    rdfs:label "Turtle trend following"@en ;
+    rdfs:comment "Buy a break of the 55-hour high, sell a break of the 55-hour low, add up to 4 units every 0.5 ATR, exit on a 2 ATR stop or a 4 ATR trailing stop."@en ;
+    go:builtOn id:futures_positioning,
+        id:gold_momentum,
+        id:gold_volatility ;
+    go:layer "Strategies" ;
+    go:result "+0.16R a position across four markets (t +2.0)" ;
+    go:testedOn id:xauusd_cfd ;
+    go:verdict "forward_test" .
+
+id:stock_exchanges a go:Venue ;
+    rdfs:label "Stock exchanges"@en ;
+    rdfs:comment "Where gold ETFs and mining shares trade."@en ;
+    go:layer "Markets and trading" .
+
+id:tyres a go:Input ;
+    rdfs:label "Haul truck tyres"@en ;
+    rdfs:comment "Huge, expensive and sometimes in short supply."@en ;
+    go:costOf id:mining_cost ;
+    go:layer "Mining and supply" ;
+    go:madeFrom id:rubber .
+
+id:underground a go:MineType ;
+    rdfs:label "Underground mining"@en ;
+    rdfs:comment "Shafts and tunnels to reach deeper, richer veins (up to ~4km deep in South Africa)."@en ;
+    go:layer "Mining and supply" ;
+    go:uses id:drill_rigs,
+        id:lhd_loaders .
+
+go:CompanyFactor a owl:Class ;
+    rdfs:label "CompanyFactor"@en ;
+    rdfs:comment "Finance and operations of a mining company"@en ;
+    rdfs:subClassOf go:Thing .
+
+go:Material a owl:Class ;
+    rdfs:label "Material"@en ;
+    rdfs:comment "What equipment and inputs are made from"@en ;
+    rdfs:subClassOf go:Thing .
+
+go:MiningCompany a owl:Class ;
+    rdfs:label "MiningCompany"@en ;
+    rdfs:comment "A type of gold producer"@en ;
+    rdfs:subClassOf go:Thing .
+
+go:partOf a owl:ObjectProperty ;
+    rdfs:label "is part of"@en .
+
+go:timedBy a owl:ObjectProperty ;
+    rdfs:label "is released at"@en .
+
+go:tracks a owl:ObjectProperty ;
+    rdfs:label "follows the price of"@en .
+
+go:triggers a owl:ObjectProperty ;
+    rdfs:label "can set off"@en .
+
+id:comex_inventories a go:Driver ;
+    rdfs:label "COMEX inventories"@en ;
+    rdfs:comment "Gold moving into New York vaults (e.g. tariff scares) tightens supply elsewhere."@en ;
+    go:influences id:gold_price ;
+    go:layer "Drivers" .
+
+id:electricity a go:Input ;
+    rdfs:label "Electricity"@en ;
+    rdfs:comment "Powers crushers, mills and pumps."@en ;
+    go:layer "Mining and supply" ;
+    go:partOf id:energy_costs .
+
+id:etf_flows a go:Driver ;
+    rdfs:label "Gold ETF flows"@en ;
+    rdfs:comment "The clearest view of Western investor demand."@en ;
+    go:influences id:gold_price ;
+    go:layer "Drivers" .
+
+id:exploration_spending a go:CompanyFactor ;
+    rdfs:label "Exploration spending"@en ;
+    rdfs:comment "Money spent finding new deposits; rises with the gold price, with a lag."@en ;
+    go:affects id:reserves_grade ;
+    go:layer "Mining and supply" .
+
+id:grinding_mills a go:Equipment ;
+    rdfs:label "Grinding mills (SAG and ball)"@en ;
+    rdfs:comment "Rotating drums filled with steel balls."@en ;
+    go:consumes id:electricity,
+        id:grinding_media ;
+    go:layer "Mining and supply" ;
+    go:madeFrom id:steel .
+
+id:kilobars a go:Instrument ;
+    rdfs:label "Kilobars (1 kg)"@en ;
+    rdfs:comment "Accepted for COMEX delivery alongside 100 oz bars, and now the more common of the two."@en ;
+    rdfs:seeAlso <https://www.gold.org/goldhub/gold-focus/2025/02/you-asked-we-answered-threat-us-tariffs-moving-gold-market> ;
+    go:feedsDriver id:comex_inventories ;
+    go:layer "Markets and trading" .
+
+id:leaching a go:Process ;
+    rdfs:label "Cyanide leaching (heap or CIL)"@en ;
+    rdfs:comment "Cyanide dissolves the gold; activated carbon recovers it."@en ;
+    go:consumes id:cyanide,
+        id:water ;
+    go:layer "Mining and supply" ;
+    go:nextStep id:smelting .
+
+id:margin_calls a go:Mechanism ;
+    rdfs:label "Margin calls"@en ;
+    rdfs:comment "When losses use up a trader's deposit, positions are closed by force. This can make a sharp fall sharper."@en ;
+    go:affects id:comex_futures ;
+    go:layer "Markets and trading" .
+
+id:miners_major a go:MiningCompany ;
+    rdfs:label "Major producers"@en ;
+    rdfs:comment "Large listed companies running many big mines worldwide."@en ;
+    go:layer "Mining and supply" ;
+    go:listedIn id:gold_miner_equities ;
+    go:produces id:mine_supply ;
+    go:trades id:comex_futures ;
+    go:uses id:open_pit,
+        id:underground .
+
+id:open_pit a go:MineType ;
+    rdfs:label "Open-pit mining"@en ;
+    rdfs:comment "A huge terraced hole for large, low-grade deposits near the surface."@en ;
+    go:layer "Mining and supply" ;
+    go:uses id:drill_rigs,
+        id:excavators,
+        id:haul_trucks .
+
+id:s_daily_trend a go:Strategy ;
+    rdfs:label "Daily multi-market trend"@en ;
+    rdfs:comment "Go long or short by the average sign of the 21, 63 and 252-day returns, updated weekly, with every market sized to the same volatility."@en ;
+    go:builtOn id:bitcoin,
+        id:energy_costs,
+        id:gold_momentum,
+        id:gold_volatility ;
+    go:layer "Strategies" ;
+    go:result "From 2020: Sharpe 0.47 (t +1.3), 28% of trades won" ;
+    go:testedOn id:xauusd_cfd ;
+    go:verdict "rejected" .
+
+id:s_ict_mss a go:Strategy ;
+    rdfs:label "ICT price action (OTE + market structure shift)"@en ;
+    rdfs:comment "Daily bias and premium/discount arrays; enter on a market structure shift inside the 62-79% retracement (OTE), in the London and New York kill zones."@en ;
+    go:builtOn id:gold_momentum,
+        id:london,
+        id:us_data,
+        id:us_dollar ;
+    go:layer "Strategies" ;
+    go:result "+0.34R a trade, but only 79 trades (t +1.6)" ;
+    go:testedOn id:xauusd_cfd ;
+    go:verdict "not_proven" .
+
+id:s_squeeze_breakout a go:Strategy ;
+    rdfs:label "Squeeze breakout, 3R target"@en ;
+    rdfs:comment "After an unusually quiet spell, trade a close beyond the 20-day range in the direction of the 200-day average, with a 1.5 ATR stop and a 4.5 ATR target."@en ;
+    go:builtOn id:bitcoin,
+        id:energy_costs,
+        id:gold_momentum,
+        id:gold_volatility ;
+    go:layer "Strategies" ;
+    go:result "From 2020: Sharpe 0.92 (t +2.5), just under the 1.0 pass mark" ;
+    go:testedOn id:xauusd_cfd ;
+    go:verdict "not_proven" .
+
+id:s_trend_pullback a go:Strategy ;
+    rdfs:label "Trend pullback, 2R target"@en ;
+    rdfs:comment "Buy a sharp dip in an uptrend, or sell a sharp rise in a downtrend, with a 1.5 ATR stop and a 3 ATR target."@en ;
+    go:builtOn id:bitcoin,
+        id:energy_costs,
+        id:gold_momentum,
+        id:gold_volatility ;
+    go:layer "Strategies" ;
+    go:result "From 2020: Sharpe 0.19 (t +0.5)" ;
+    go:testedOn id:xauusd_cfd ;
+    go:verdict "rejected" .
+
+go:costOf a owl:ObjectProperty ;
+    rdfs:label "is a cost in"@en .
+
+go:holds a owl:ObjectProperty ;
+    rdfs:label "hold"@en .
+
+id:comex a go:Venue ;
+    rdfs:label "COMEX (New York)"@en ;
+    rdfs:comment "The leading gold futures exchange, run by CME Group. About US$114bn a day in 2025."@en ;
+    rdfs:seeAlso <https://www.gold.org/goldhub/research/market-primer/gold-market-primer-market-size-and-structure> ;
+    go:layer "Markets and trading" .
+
+id:etf_creation a go:Mechanism ;
+    rdfs:label "ETF share creation"@en ;
+    rdfs:comment "When ETF shares trade above the value of their gold, dealers deliver bars and receive new shares. This turns investor demand into purchases of metal."@en ;
+    go:feedsDriver id:etf_flows ;
+    go:layer "Markets and trading" ;
+    go:moves id:good_delivery_bars .
+
+id:fomc_decision a go:NewsType ;
+    rdfs:label "Fed interest-rate decision (FOMC)"@en ;
+    rdfs:comment "Hawkish (higher rates for longer): gold falls; dovish or cuts: gold rises"@en ;
+    go:affects id:fed_policy,
+        id:real_yields,
+        id:us_dollar ;
+    go:layer "News" ;
+    go:timedBy id:ny_1400 .
+
+id:inflation_expectations a go:Driver ;
+    rdfs:label "Inflation expectations"@en ;
+    rdfs:comment "Gold is bought as a store of value when money is expected to lose value."@en ;
+    go:influences id:gold_price,
+        id:real_yields ;
+    go:layer "Drivers" .
+
+id:london_vaults a go:Holding ;
+    rdfs:label "London vaults"@en ;
+    rdfs:comment "About 8,500t in February 2025, of which about 5,200t was at the Bank of England."@en ;
+    rdfs:seeAlso <https://www.gold.org/goldhub/gold-focus/2025/02/you-asked-we-answered-threat-us-tariffs-moving-gold-market> ;
+    go:affects id:gold_lending ;
+    go:layer "Markets and trading" ;
+    go:partOf id:above_ground_stock .
+
+id:ny_0830 a go:ReleaseSlot ;
+    rdfs:label "US data at 13:30 UK"@en ;
+    rdfs:comment "Typical releases: CPI, Nonfarm payrolls, PPI, Retail sales, Jobless claims"@en ;
+    go:layer "Market clock" .
+
+id:steel a go:Material ;
+    rdfs:label "Steel"@en ;
+    rdfs:comment "Trucks, mills, grinding balls."@en ;
+    go:layer "Mining and supply" .
+
+id:us_growth_data a go:NewsType ;
+    rdfs:label "US growth data (ISM surveys, retail sales, GDP, JOLTS, consumer sentiment)"@en ;
+    rdfs:comment "Stronger growth: gold usually falls; weak growth: recession fears and rate-cut hopes lift gold"@en ;
+    go:affects id:fed_policy,
+        id:recession_fears,
+        id:us_dollar ;
+    go:layer "News" ;
+    go:timedBy id:ny_1000 .
+
+id:us_jobs_data a go:NewsType ;
+    rdfs:label "US jobs data (payrolls, unemployment, jobless claims)"@en ;
+    rdfs:comment "Stronger than forecast: gold usually falls; weak jobs raise recession and rate-cut hopes, gold rises"@en ;
+    go:affects id:fed_policy,
+        id:recession_fears,
+        id:us_dollar ;
+    go:layer "News" ;
+    go:timedBy id:ny_0830 .
+
+id:water a go:Input ;
+    rdfs:label "Water"@en ;
+    rdfs:comment "Processing uses huge volumes; scarce in Chile, Australia and South Africa."@en ;
+    go:layer "Mining and supply" .
+
+go:Equipment a owl:Class ;
+    rdfs:label "Equipment"@en ;
+    rdfs:comment "Machinery used in mining and processing"@en ;
+    rdfs:subClassOf go:Thing .
+
+go:Mechanism a owl:Class ;
+    rdfs:label "Mechanism"@en ;
+    rdfs:comment "A process that links two parts of the market"@en ;
+    rdfs:subClassOf go:Thing .
+
+go:Risk a owl:Class ;
+    rdfs:label "Risk"@en ;
+    rdfs:comment "Something that can disrupt supply or raise costs"@en ;
+    rdfs:subClassOf go:Thing .
+
+go:Session a owl:Class ;
+    rdfs:label "Session"@en ;
+    rdfs:comment "A trading session or fixed time of day"@en ;
+    rdfs:subClassOf go:Thing .
+
+go:Venue a owl:Class ;
+    rdfs:label "Venue"@en ;
+    rdfs:comment "Where gold is traded"@en ;
+    rdfs:subClassOf go:Thing .
+
+go:produces a owl:ObjectProperty ;
+    rdfs:label "produces"@en .
+
+id:diesel a go:Input ;
+    rdfs:label "Diesel"@en ;
+    rdfs:comment "Fuel for trucks, excavators and drills."@en ;
+    go:layer "Mining and supply" ;
+    go:partOf id:energy_costs .
+
+id:drill_rigs a go:Equipment ;
+    rdfs:label "Drill rigs"@en ;
+    rdfs:comment "Bore blast holes and exploration cores."@en ;
+    go:consumes id:diesel ;
+    go:layer "Mining and supply" .
+
+id:futures_positioning a go:Driver ;
+    rdfs:label "Futures positioning"@en ;
+    rdfs:comment "Crowded speculative longs raise the risk of a pullback."@en ;
+    go:influences id:gold_price ;
+    go:layer "Drivers" .
+
+id:gold_etfs a go:Instrument ;
+    rdfs:label "Gold ETFs (GLD and others)"@en ;
+    rdfs:comment "Shares backed by bars in a vault. GLD charges 0.40% a year. Physically backed ETFs held about 4,000t at the end of 2025."@en ;
+    rdfs:seeAlso <https://www.spdrgoldshares.com/usa/gld/> ;
+    go:holds id:london_vaults ;
+    go:layer "Markets and trading" ;
+    go:tracks id:lbma_price ;
+    go:tradedOn id:stock_exchanges .
+
+id:good_delivery_bars a go:Instrument ;
+    rdfs:label "Good Delivery bars (about 400 oz)"@en ;
+    rdfs:comment "The large bars used in London. They are recast into 1 kg bars before they can be delivered on COMEX."@en ;
+    rdfs:seeAlso <https://www.gold.org/goldhub/gold-focus/2025/02/you-asked-we-answered-threat-us-tariffs-moving-gold-market> ;
+    go:layer "Markets and trading" ;
+    go:moves id:london_vaults .
+
+id:haul_trucks a go:Equipment ;
+    rdfs:label "Haul trucks"@en ;
+    rdfs:comment "Giant trucks, some carrying over 300 tonnes."@en ;
+    go:consumes id:diesel,
+        id:tyres ;
+    go:layer "Mining and supply" ;
+    go:madeFrom id:steel .
+
+id:jewellery_demand a go:Driver ;
+    rdfs:label "Jewellery demand"@en ;
+    rdfs:comment "Large in volume (India, China) but price-sensitive, so a weak price driver."@en ;
+    go:influences id:gold_price ;
+    go:layer "Drivers" .
+
+id:refining a go:Process ;
+    rdfs:label "Refining"@en ;
+    rdfs:comment "Specialist refineries bring it to 99.5-99.99% purity."@en ;
+    go:layer "Mining and supply" ;
+    go:produces id:good_delivery_bars,
+        id:kilobars,
+        id:mine_supply .
+
+id:s_driver_pressure a go:Strategy ;
+    rdfs:label "Driver-pressure signal"@en ;
+    rdfs:comment "Add up how hard the live drivers (dollar, yields, stocks, oil, VIX, Bitcoin) are pushing gold, and fade or follow extreme readings."@en ;
+    go:builtOn id:bitcoin,
+        id:energy_costs,
+        id:equity_stress,
+        id:fed_policy,
+        id:real_yields,
+        id:us_dollar ;
+    go:layer "Strategies" ;
+    go:result "Unseen half: -$0.23/oz a trade (t -0.1)" ;
+    go:testedOn id:xauusd_cfd ;
+    go:verdict "rejected" .
+
+id:s_quant_lab a go:Strategy ;
+    rdfs:label "12-hour regression forecast"@en ;
+    rdfs:comment "Forecast the next 12 hours from returns, the dollar, the S&P 500, sessions and volatility with a rolling regression."@en ;
+    go:builtOn id:asia,
+        id:equity_stress,
+        id:gold_momentum,
+        id:gold_volatility,
+        id:london,
+        id:us_dollar ;
+    go:layer "Strategies" ;
+    go:result "No forecasting skill (information coefficient -0.02)" ;
+    go:testedOn id:xauusd_cfd ;
+    go:verdict "rejected" .
+
+id:us_inflation_data a go:NewsType ;
+    rdfs:label "US inflation data (CPI, PCE, PPI)"@en ;
+    rdfs:comment "Hotter than forecast: gold usually falls (rates and dollar channel); cooler: gold rises"@en ;
+    go:affects id:fed_policy,
+        id:inflation_expectations,
+        id:real_yields,
+        id:us_dollar ;
+    go:layer "News" ;
+    go:timedBy id:ny_0830 .
+
+go:madeFrom a owl:ObjectProperty ;
+    rdfs:label "is made from"@en .
+
+go:tradedOn a owl:ObjectProperty ;
+    rdfs:label "trades on"@en .
+
+id:recession_fears a go:Driver ;
+    rdfs:label "Recession fears"@en ;
+    rdfs:comment "Investors hedge and markets expect rate cuts."@en ;
+    go:influences id:fed_policy,
+        id:gold_price ;
+    go:layer "Drivers" .
+
+id:s_news_follow a go:Strategy ;
+    rdfs:label "Trading US data releases"@en ;
+    rdfs:comment "After a big first move on a US release, follow (or fade) it for 15-120 minutes."@en ;
+    go:builtOn id:fomc_decision,
+        id:ny_0830,
+        id:ny_1000,
+        id:ny_1400,
+        id:us_growth_data,
+        id:us_inflation_data,
+        id:us_jobs_data ;
+    go:layer "Strategies" ;
+    go:result "Best rule on the unseen half: -$1.69/oz a trade (t -0.5)" ;
+    go:testedOn id:xauusd_cfd ;
+    go:verdict "rejected" .
+
+id:spot_gold a go:Instrument ;
+    rdfs:label "Spot gold (loco London)"@en ;
+    rdfs:comment "Dollar price per ounce for gold held in London, traded directly between banks and dealers. XAUUSD quotes follow this price."@en ;
+    go:layer "Markets and trading" ;
+    go:setsPrice id:gold_price ;
+    go:tradedOn id:london_otc .
+
+go:Input a owl:Class ;
+    rdfs:label "Input"@en ;
+    rdfs:comment "Something a mine consumes"@en ;
+    rdfs:subClassOf go:Thing .
+
+go:Instrument a owl:Class ;
+    rdfs:label "Instrument"@en ;
+    rdfs:comment "Something you can buy or sell to get exposure to gold"@en ;
+    rdfs:subClassOf go:Thing .
+
+go:Process a owl:Class ;
+    rdfs:label "Process"@en ;
+    rdfs:comment "A step from rock to gold bar"@en ;
+    rdfs:subClassOf go:Thing .
+
+go:nextStep a owl:ObjectProperty ;
+    rdfs:label "is followed by"@en .
+
+go:riskTo a owl:ObjectProperty ;
+    rdfs:label "can disrupt"@en .
+
+id:futures_spot_arbitrage a go:Mechanism ;
+    rdfs:label "Futures and spot arbitrage"@en ;
+    rdfs:comment "When futures cost more than London gold plus financing and shipping, traders buy one and sell the other, which pulls them together. In early 2025, tariff fears pushed the gap to $40-50 an ounce, against a two-year average of $13."@en ;
+    rdfs:seeAlso <https://www.gold.org/goldhub/gold-focus/2025/02/you-asked-we-answered-threat-us-tariffs-moving-gold-market> ;
+    go:feedsDriver id:comex_inventories ;
+    go:layer "Markets and trading" ;
+    go:linksPrices id:comex_futures,
+        id:spot_gold .
+
+id:shanghai_premium a go:Driver ;
+    rdfs:label "Shanghai gold premium"@en ;
+    rdfs:comment "Shanghai price minus London price; a high premium signals strong Chinese demand."@en ;
+    go:influences id:gold_price ;
+    go:layer "Drivers" .
+
+go:Participant a owl:Class ;
+    rdfs:label "Participant"@en ;
+    rdfs:comment "A type of buyer, seller or go-between"@en ;
+    rdfs:subClassOf go:Thing .
+
+go:consumes a owl:ObjectProperty ;
+    rdfs:label "uses up"@en .
+
+go:feedsDriver a owl:ObjectProperty ;
+    rdfs:label "can be seen in"@en .
+
+go:trades a owl:ObjectProperty ;
+    rdfs:label "trade"@en .
+
+id:above_ground_stock a go:Holding ;
+    rdfs:label "Above-ground gold"@en ;
+    rdfs:comment "Over 220,000t. Almost all gold ever mined still exists, so the price depends more on who wants to hold it than on new supply."@en ;
+    rdfs:seeAlso <https://www.gold.org/goldhub/research/market-primer/gold-market-primer-market-size-and-structure> ;
+    go:layer "Markets and trading" .
+
+id:bitcoin a go:Driver ;
+    rdfs:label "Bitcoin"@en ;
+    rdfs:comment "A rival 'hard asset' for some investors; the direction of the link is disputed."@en ;
+    go:influences id:gold_price ;
+    go:layer "Drivers" .
+
+id:gold_miner_equities a go:Asset ;
+    rdfs:label "Gold mining stocks (GDX, GDXJ)"@en ;
+    rdfs:comment "Miners' profits move more than the gold price (operating leverage), so their shares amplify gold's moves."@en ;
+    go:layer "Mining and supply" ;
+    go:tradedOn id:stock_exchanges .
+
+go:uses a owl:ObjectProperty ;
+    rdfs:label "uses"@en .
+
+go:testedOn a owl:ObjectProperty ;
+    rdfs:label "was tested on"@en .
+
+id:central_bank_buying a go:Driver ;
+    rdfs:label "Central bank buying"@en ;
+    rdfs:comment "Central banks diversify reserves away from the dollar."@en ;
+    go:influences id:gold_price ;
+    go:layer "Drivers" .
+
+id:real_yields a go:Driver ;
+    rdfs:label "Real yields"@en ;
+    rdfs:comment "Gold pays no interest, so higher real bond returns raise the cost of holding it."@en ;
+    go:influences id:gold_price ;
+    go:layer "Drivers" .
+
+go:Strategy a owl:Class ;
+    rdfs:label "Strategy"@en ;
+    rdfs:comment "A trading rule built on parts of the ontology (strategy layer)."@en ;
+    rdfs:subClassOf go:Thing .
+
+id:equity_stress a go:Driver ;
+    rdfs:label "Stock market stress"@en ;
+    rdfs:comment "When stocks are falling and fear is high, some money moves into gold."@en ;
+    go:influences id:gold_price ;
+    go:layer "Drivers" ;
+    go:triggers id:margin_calls .
+
+id:mining_cost a go:Driver ;
+    rdfs:label "Mining cost (AISC)"@en ;
+    rdfs:comment "All-in sustaining cost acts as a soft long-run floor under the price."@en ;
+    go:affects id:gold_miner_equities ;
+    go:influences id:gold_price ;
+    go:layer "Drivers" .
+
+id:energy_costs a go:Driver ;
+    rdfs:label "Energy costs"@en ;
+    rdfs:comment "Diesel and electricity are among the biggest mining expenses."@en ;
+    go:influences id:mining_cost ;
+    go:layer "Drivers" .
+
+id:comex_futures a go:Instrument ;
+    rdfs:label "COMEX gold futures (GC)"@en ;
+    rdfs:comment "Agreement for 100 ounces at a set future month. Settled with real bars, though most traders close or roll before delivery."@en ;
+    rdfs:seeAlso <https://www.cmegroup.com/trading/metals/files/PM264-e-micro-gold-and-silver-futures.pdf> ;
+    go:layer "Markets and trading" ;
+    go:setsPrice id:gold_price ;
+    go:tradedOn id:comex .
+
+go:NewsType a owl:Class ;
+    rdfs:label "NewsType"@en ;
+    rdfs:comment "A kind of news, with the drivers it moves (news layer)."@en ;
+    rdfs:subClassOf go:Thing .
+
+id:us_dollar a go:Driver ;
+    rdfs:label "US dollar"@en ;
+    rdfs:comment "Gold is priced in dollars, so a stronger dollar makes it pricier abroad."@en ;
+    go:influences id:gold_price ;
+    go:layer "Drivers" .
+
+id:fed_policy a go:Driver ;
+    rdfs:label "Fed policy"@en ;
+    rdfs:comment "Rate cuts tend to lower real yields and weaken the dollar."@en ;
+    go:affects id:futures_roll,
+        id:overnight_fee ;
+    go:influences id:real_yields,
+        id:us_dollar ;
+    go:layer "Drivers" .
+
+id:gold_volatility a go:Driver ;
+    rdfs:label "Gold volatility"@en ;
+    rdfs:comment "Unlike stocks, gold volatility tends to rise when gold rallies."@en ;
+    go:influences id:gold_price ;
+    go:layer "Drivers" ;
+    go:triggers id:margin_calls .
+
+id:mine_supply a go:Output ;
+    rdfs:label "Mine production"@en ;
+    rdfs:comment "3,672t in 2025, roughly 1.7% of all gold above ground."@en ;
+    rdfs:seeAlso <https://www.gold.org/goldhub/research/gold-demand-trends/gold-demand-trends-full-year-2025/supply> ;
+    go:affects id:above_ground_stock,
+        id:gold_price ;
+    go:layer "Mining and supply" .
+
+go:Thing a owl:Class ;
+    rdfs:label "Part of the gold market"@en .
+
+id:gold_momentum a go:Driver ;
+    rdfs:label "Momentum (12-week trend)"@en ;
+    rdfs:comment "Trend-following funds buy what has been rising, so past gains can carry on."@en ;
+    go:influences id:gold_price ;
+    go:layer "Drivers" .
+
+go:Driver a owl:Class ;
+    rdfs:label "Driver"@en ;
+    rdfs:comment "A force that pushes the gold price up or down."@en ;
+    rdfs:subClassOf go:Thing .
+
+go:influences a owl:ObjectProperty ;
+    rdfs:label "pushes"@en .
+
+id:xauusd_cfd a go:Instrument ;
+    rdfs:label "XAUUSD CFD"@en ;
+    rdfs:comment "A contract with a broker that pays the change in the spot price. No gold changes hands, there is no expiry, and holding overnight costs a fee. This is what every gold test in this project traded."@en ;
+    go:layer "Markets and trading" ;
+    go:tracks id:spot_gold ;
+    go:tradedOn id:cfd_brokers .
+
+id:gold_price a go:Asset ;
+    rdfs:label "Gold price"@en ;
+    rdfs:comment "The price of an ounce of gold in US dollars, the thing being explained."@en ;
+    go:affects id:exploration_spending,
+        id:gold_miner_equities,
+        id:recycled_gold ;
+    go:layer "Gold price" .
+
+go:affects a owl:ObjectProperty ;
+    rdfs:label "affects"@en .
+
+go:builtOn a owl:ObjectProperty ;
+    rdfs:label "was built on"@en .
+
+go:Link a owl:Class ;
+    rdfs:comment "One relationship, with its sign and evidence"@en .
+

@@ -1,0 +1,36 @@
+# Rules the knowledge graph must follow, written in SHACL (the standard rule language for
+# RDF). build_rdf.py refuses to save a graph that breaks one of them.
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix go:   <https://danielbskim.github.io/gold-ontology/schema#> .
+@prefix rule: <https://danielbskim.github.io/gold-ontology/rules#> .
+
+# Everything has exactly one name and belongs to one layer
+rule:Named a sh:NodeShape ;
+    sh:targetClass go:Thing ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path go:layer ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+# Every link joins two known things and says how good its evidence is
+rule:Link a sh:NodeShape ;
+    sh:targetClass go:Link ;
+    sh:property [ sh:path go:source ; sh:minCount 1 ; sh:maxCount 1 ; sh:class go:Thing ] ;
+    sh:property [ sh:path go:target ; sh:minCount 1 ; sh:maxCount 1 ; sh:class go:Thing ] ;
+    sh:property [ sh:path go:evidence ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( "measured" "weak" "contradicted" "definition" "untested" "described" ) ] ;
+    sh:property [ sh:path go:sign ; sh:maxCount 1 ; sh:in ( "+" "-" ) ] ;
+    sh:property [ sh:path go:weeklyCorrelation ; sh:maxCount 1 ; sh:minInclusive -1.0 ; sh:maxInclusive 1.0 ] .
+
+# A driver can only push another driver or the price
+rule:Influence a sh:NodeShape ;
+    sh:targetSubjectsOf go:influences ;
+    sh:class go:Driver ;
+    sh:property [ sh:path go:influences ; sh:or ( [ sh:class go:Driver ] [ sh:class go:Asset ] ) ] .
+
+# Every strategy has a verdict and says what it was built on
+rule:Strategy a sh:NodeShape ;
+    sh:targetClass go:Strategy ;
+    sh:property [ sh:path go:verdict ; sh:minCount 1 ; sh:in ( "rejected" "not_proven" "forward_test" ) ] ;
+    sh:property [ sh:path go:result ; sh:minCount 1 ] ;
+    sh:property [ sh:path go:builtOn ; sh:minCount 1 ] .

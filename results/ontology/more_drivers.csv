@@ -1,0 +1,6 @@
+from,to,compared_with,claimed_sign,corr_2010_on,t,weeks,corr_2010_2021,corr_2022_on,with_dollar_and_yields_held_still,joint_t,label
+geopolitical_risk,gold_price,same week,+,0.06,1.8,884,0.05,0.09,0.05,1.9,weak
+policy_uncertainty,gold_price,same week,+,0.03,1.0,884,0.02,0.07,0.05,1.6,weak
+gold_volatility,gold_price,same week,+,-0.03,-1.0,884,-0.1,0.08,-0.02,-0.3,weak
+futures_positioning,gold_price,next week,-,-0.0,-0.1,883,-0.03,0.03,-0.01,-0.2,weak
+futures_positioning,gold_price,next 4 weeks,-,0.03,,880,-0.03,0.1,0.03,0.6,

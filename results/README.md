@@ -4,7 +4,7 @@ One folder per test, written by the scripts in `strategies/` and `ontology/`. Ea
 
 | Folder | Test |
 |---|---|
-| `ontology/` | Weekly correlation of each driver with gold |
+| `ontology/` | Weekly correlation of each driver with gold, tests of the links between drivers, a joint test of six drivers, and the questions the knowledge graph answers |
 | `test1_driver_signal/` | Driver-pressure signal |
 | `test2_news_events/` | Trading US data releases |
 | `test3_ict_mss/` | ICT OTE + market structure shift |

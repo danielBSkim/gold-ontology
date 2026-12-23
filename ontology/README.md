@@ -1,13 +1,20 @@
 # Ontology
 
-The model of what moves the gold price.
+The model of what moves the gold price and how gold is mined and traded.
 
 | File | What it is |
 |---|---|
-| `gold_ontology.yaml` | The ontology, version 0.6: drivers, relationships with evidence labels, news types, market clock, strategies, execution costs |
-| `gold_ontology_v0.3.yaml` | The previous version, kept for comparison |
-| `measure_drivers.py` | Downloads weekly data for each driver (FRED, Yahoo Finance) and measures its correlation with gold. Output: `results/ontology/` |
-| `make_explorer.py` + `explorer_template.html` | Build the interactive map in `docs/index.html` from the YAML |
+| `gold_ontology.yaml` | The ontology itself, and the only file to edit by hand: drivers, relationships with evidence labels, news, mining, markets, market clock, strategies, execution costs and sources |
+| `build.py` | Run after every edit. Checks the ontology, then rebuilds everything below |
+| `check_ontology.py` | Finds mistakes: broken links, repeated names, or a label that disagrees with the measured numbers |
+| `graph.py` | Joins the layers into one graph, used by the other scripts |
+| `build_rdf.py`, `shapes.ttl` | Save the graph in RDF (`gold_ontology.ttl`) and check it against written rules |
+| `ask.py` | Answers questions about the graph, and traces a shock to the gold price |
+| `make_explorer.py`, `explorer_template.html`, `graph_template.html` | Build the two web pages, `docs/index.html` and `docs/graph.html` |
+| `measure_drivers.py` | Downloads weekly data for each driver (FRED, Yahoo Finance) and measures its correlation with gold |
+| `measure_links.py` | Tests the links between drivers, and six drivers together |
+| `measure_more_drivers.py` | Tests war risk, futures positioning, policy uncertainty and gold volatility, with rules fixed in advance |
+| `gold_ontology_v0.3.yaml` | An early version, kept for comparison |
 | `draw_graph.py` | Draws the earlier network graphs (`gold_ontology.html`, `knowledge_graph.html`) |
 
-After editing the YAML, run `py ontology/make_explorer.py` to update the map.
+After editing the YAML, run `py ontology/build.py`.

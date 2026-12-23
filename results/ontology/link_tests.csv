@@ -1,0 +1,13 @@
+from,to,claimed_sign,corr_2010_on,weeks,t,corr_2010_2021,corr_2022_on
+real_yields,gold_price,-,-0.35,884,-11.1,-0.44,-0.22
+us_dollar,gold_price,-,-0.43,884,-14.2,-0.47,-0.36
+inflation_expectations,gold_price,+,0.13,884,3.9,0.2,0.0
+inflation_expectations,real_yields,-,-0.18,884,-5.3,-0.23,-0.07
+fed_policy,real_yields,+,0.6,884,22.5,0.58,0.67
+fed_policy,us_dollar,+,0.26,884,7.9,0.19,0.39
+fiscal_worries,gold_price,+,-0.24,884,-7.3,-0.29,-0.17
+recession_fears,gold_price,+,0.07,884,2.2,0.16,-0.08
+recession_fears,fed_policy,-,0.15,884,4.5,-0.15,0.43
+equity_stress,gold_price,+,-0.08,884,-2.4,-0.06,-0.12
+gold_momentum,gold_price,+,-0.01,872,-0.3,-0.03,0.0
+bitcoin,gold_price,-,0.08,639,2.1,0.07,0.12

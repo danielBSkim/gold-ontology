@@ -34,8 +34,9 @@ p{margin:.4em 0}
 </style>
 <header class="band hero"><div class="wrap">
   <h1>What moves gold, and what survived testing</h1>
-  <p class="lede">A working ontology of the gold price: the news that hits it, the economic drivers that news pushes, and the trading strategies built on top. Every link is labelled with what real market data showed.</p>
-  <p class="by">A research project by Daniel Byung Soo Kim · ontology version 0.6, December 2026</p>
+  <p class="lede">A working ontology of the gold price: the news that hits it, the economic drivers that news pushes, and the trading strategies built on top. Every link is labelled with its evidence, including the ones that have not been tested yet.</p>
+  <p class="by">A research project by Daniel Byung Soo Kim · ontology version __VERSION__, December 2026</p>
+  <p class="lede"><a href="graph.html" style="color:inherit;font-weight:600">Explore the full knowledge graph</a>, including mining, supply chains and how gold is traded.</p>
   <div class="stats" id="stats"></div>
 </div></header>
 
@@ -109,7 +110,7 @@ button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
   <p class="key">
     <span><i style="border-color:var(--ink);border-top-width:3px"></i>measured and confirmed</span>
     <span><i style="border-color:var(--grey)"></i>tested, weak</span>
-    <span><i style="border-color:var(--red);border-top-width:3px"></i>tested, contradicted</span>
+    <span id="k-con"><i style="border-color:var(--red);border-top-width:3px"></i>tested, contradicted</span>
     <span><i style="border-color:var(--faint);border-top-style:dashed"></i>not tested yet</span>
     <span><i style="border-color:var(--cobalt)"></i>strategy uses</span>
   </p>
@@ -170,7 +171,7 @@ button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
 </style>
 <section class="band conf-band" id="drivers"><div class="wrap">
   <h2>The dollar and real yields are the links that held</h2>
-  <p class="sub">Weekly correlation between each driver's data and gold, January 2010 to December 2026 (FRED and Yahoo Finance). Bars left of the line move against gold. The real-yield link roughly halved after 2022, as central banks bought record amounts of gold.</p>
+  <p class="sub">Weekly correlation between each driver's data and gold, January 2010 to December 2026 (FRED, Yahoo Finance and the Geopolitical Risk Index). Bars left of the line move against gold. The real-yield link roughly halved after 2022, as central banks bought record amounts of gold.</p>
   <div class="corr" id="corr"></div>
   <div class="axlab"><span></span><div><span>-0.5 · moves against gold</span><span>moves with gold · +0.5</span></div><span></span></div>
 </div></section>
@@ -202,7 +203,7 @@ button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
 <footer class="band foot"><div class="wrap">
   <div class="fc">
     <div><h2>Method</h2><p>Rules fixed before each test; results split into halves or run on later, unseen data; real IC Markets costs; t-statistics reported, and a result counts only if it survives new data. Two simulator bugs found along the way are written up rather than hidden.</p></div>
-    <div><h2>Data</h2><ul><li>IC Markets prices via the MetaTrader 5 Python API (1-minute to daily)</li><li>FRED (US yields, inflation expectations)</li><li>Yahoo Finance (dollar index, oil, Bitcoin, stocks)</li><li>World Gold Council, CFTC, PBoC for untested demand drivers</li></ul></div>
+    <div><h2>Data</h2><ul><li>IC Markets prices via the MetaTrader 5 Python API (1-minute to daily)</li><li>FRED (US yields, inflation expectations)</li><li>Yahoo Finance (dollar index, oil, Bitcoin, stocks)</li><li>CFTC (futures positioning), Caldara and Iacoviello (geopolitical risk)</li><li>World Gold Council, PBoC for untested demand drivers</li></ul></div>
     <div><h2>Built with</h2><p>Python (pandas, NumPy), TradingView Pine Script, MQL5. The ontology lives in <code>gold_ontology.yaml</code>; this page is generated from it.</p></div>
   </div>
 </div></footer>
@@ -225,6 +226,8 @@ document.getElementById("stats").innerHTML = [
   [st.length, "strategies tested on broker data"],
   [cnt(st, "status", "forward_test"), "in locked forward tests"]
 ].map(([n, t]) => `<div class="stat"><b>${esc(n)}</b><span>${esc(t)}</span></div>`).join("");
+
+if (!rel.concat(nt).some(r => r.evidence.status === "contradicted")) document.getElementById("k-con").remove();
 
 // ---------- graph layout
 const W = 1200, RH = 27, HH = 30;
@@ -303,8 +306,8 @@ const chip = s => `<span class="chip c-${esc(s)}">${esc(STATUS[s] || SSTAT[s] ||
 const signTxt = s => s === "+" ? "pushes up" : "pushes down";
 function intro() {
   panel.innerHTML = `<h3>How to read the map</h3><p class="kind">News on the left pushes the drivers in the middle, the drivers push the gold price, and the strategies on the right were built on those drivers and tested.</p>
-  <dl><dt>Start here</dt><dd>${link("us_dollar")}: the strongest measured link<br>${link("us_inflation_data")}: how one release reaches gold<br>${link("s_turtle")}: the strategy that survived testing</dd>
-  <dt>Line styles</dt><dd>Solid dark lines were confirmed by data; grey were weak; red were contradicted; dashed have not been tested yet.</dd></dl>`;
+  <dl><dt>Start here</dt><dd>${link("us_dollar")}: the strongest measured link<br>${link("us_inflation_data")}: how one release reaches gold<br>${link("s_turtle")}: now in a locked forward test</dd>
+  <dt>Line styles</dt><dd>Solid dark lines were confirmed by data; grey were weak; dashed have not been tested yet.</dd></dl>`;
 }
 function show(id) {
   const n = nodes[id]; if (!n) return intro();
@@ -320,6 +323,7 @@ function show(id) {
     <dt>Mechanism</dt><dd>${esc(d.mechanism)}</dd>
     ${d.indicator ? `<dt>Measured by</dt><dd>${esc(d.indicator.name)} (${esc(d.indicator.source)}${d.indicator.code ? ", " + esc(d.indicator.code) : ""})</dd>` : ""}
     ${e.weekly_corr_2010_2026 !== undefined ? `<dt>Weekly correlation with gold</dt><dd><b>${fmt(e.weekly_corr_2010_2026)}</b> since 2010 · ${fmt(e.weekly_corr_2010_2021)} in 2010-21 · ${fmt(e.weekly_corr_2022_on)} since 2022<br>${esc(e.verdict)}</dd>` : ""}
+    ${out.some(r => r.evidence.joint_effect !== undefined) ? `<dt>With the other main drivers held still</dt><dd><b>${fmt(out.find(r => r.evidence.joint_effect !== undefined).evidence.joint_effect)}</b></dd>` : ""}
     ${d.evidence_hourly ? `<dt>Hourly evidence</dt><dd>${esc(d.evidence_hourly.result)} (${esc(d.evidence_hourly.test)})</dd>` : ""}
     ${out.length ? `<dt>Pushes</dt><dd><ul>${out.map(r => `<li>${link(r.to)}: ${r.sign === "+" ? "same direction" : "opposite direction"} ${chip(r.evidence.status)}${r.evidence.note ? `<br><small>${esc(r.evidence.note)}</small>` : ""}</li>`).join("")}</ul></dd>` : ""}
     ${inn.length ? `<dt>Pushed by</dt><dd>${inn.map(r => link(r.from)).join(", ")}</dd>` : ""}
@@ -385,8 +389,8 @@ document.getElementById("slots").innerHTML = D.slots.map(s => `<div class="slot"
 // ---------- weekly correlations
 document.getElementById("corr").innerHTML = D.correlations.map(c => {
   const v = c.corr, w = Math.min(Math.abs(v) / .5, 1) * 50, left = v < 0 ? 50 - w : 50;
-  const col = c.verdict === "CONTRADICTED" ? "var(--red)" : c.verdict === "confirmed" ? "var(--ink)" : "var(--grey)";
-  return `<div class="cr"><div class="nm">${esc(c.driver)}<small>${esc(c.verdict === "CONTRADICTED" ? "contradicted: expected " + (c.expected === "+" ? "up" : "down") : c.verdict)} · since 2022 ${fmt(c.since2022)}</small></div><div class="ax"><b style="left:${left}%;width:${w}%;background:${col}"></b></div><div class="v">${fmt(v)}</div></div>`;
+  const col = c.verdict === "CONTRADICTED" && !c.explained ? "var(--red)" : c.verdict === "confirmed" ? "var(--ink)" : "var(--grey)";
+  return `<div class="cr"><div class="nm">${esc(c.driver)}<small>${esc(c.explained ? "no effect of its own: it moves with real yields" : c.verdict === "CONTRADICTED" ? "contradicted: expected " + (c.expected === "+" ? "up" : "down") : c.verdict)} · since 2022 ${fmt(c.since2022)}</small></div><div class="ax"><b style="left:${left}%;width:${w}%;background:${col}"></b></div><div class="v">${fmt(v)}</div></div>`;
 }).join("");
 
 // ---------- strategies

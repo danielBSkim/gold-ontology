@@ -1,6 +1,6 @@
-# Gold price ontology, version 0.6 (23 Dec 2026)
+# Gold price ontology, version 0.8 (23 Dec 2026)
 #
-# Six layers:
+# Seven layers:
 #   SIGNAL LAYER    (asset, drivers, relationships): the forces that move the gold
 #                   price. Every link now carries an evidence label: measured,
 #                   weak, contradicted, definition or untested.
@@ -11,6 +11,8 @@
 #                   materials their equipment is made of. Its effect on the gold
 #                   PRICE is small: mines add only ~1.7% a year to the ~220,000t of
 #                   gold that already exists.
+#   MARKETS LAYER   (markets): how gold is traded: futures, spot, CFDs and ETFs, who
+#                   uses each one, and what keeps their prices in line.
 #   INTRADAY LAYER  (intraday): the live drivers on TradingView, the UK trading
 #                   sessions, and the fixed US data release times.
 #   STRATEGY LAYER  (strategies): the fifteen trading ideas built on the ontology,
@@ -26,6 +28,8 @@
 # ===============================================================
 # Schema
 # ===============================================================
+version: "0.8"
+
 schema:
   classes:
     Asset: The thing being explained (gold, or gold mining stocks).
@@ -35,18 +39,54 @@ schema:
     Source: Where an event was reported.
     NewsType: A kind of news, with the drivers it moves (news layer).
     Strategy: A trading rule built on parts of the ontology (strategy layer).
+    # The mining and markets layers define their own classes beside their nodes.
   relationships:
     influences: Driver -> Asset or Driver -> Driver, with a sign (+ or -)
     measured_by: Driver -> Indicator
     affects: Event -> Driver
     reported_by: Event -> Source
     uses: Strategy -> Driver, NewsType, session or release slot
+  # Which way an effect travels along each kind of link. "Haul trucks are made from
+  # steel" points at steel, but a change in the steel price travels back to the
+  # trucks, so it is marked reverse. ask.py uses this to trace a shock to gold.
+  influence_direction:
+    forward: [influences, affects, produces, next_step, cost_of, part_of, risk_to, listed_in, feeds_driver,
+              sets_price, triggers, carries_out, links_prices, cost_of_holding, moves, trades]
+    reverse: [uses, consumes, made_from, tracks]
+    none: [traded_on, holds, timed_by, tested_on, built_on]
+  link_meaning:
+    influences: pushes
+    affects: affects
+    produces: produces
+    listed_in: is part of
+    uses: uses
+    consumes: uses up
+    made_from: is made from
+    next_step: is followed by
+    cost_of: is a cost in
+    part_of: is part of
+    risk_to: can disrupt
+    traded_on: trades on
+    tracks: follows the price of
+    sets_price: helps set
+    trades: trade
+    feeds_driver: can be seen in
+    triggers: can set off
+    carries_out: carry out
+    links_prices: keeps in line
+    cost_of_holding: is a cost of holding
+    moves: moves metal through
+    holds: hold
+    timed_by: is released at
+    tested_on: was tested on
+    built_on: was built on
   evidence_status:
     measured: Tested on real data and the link held (number given)
     weak: Tested; the link is small or unreliable
     contradicted: Tested; the data point the other way
     definition: True by construction (e.g. real yield = nominal yield - inflation)
     untested: Not tested yet (often because the data are not free)
+    described: How the industry or market works, from published sources; not a tested price effect
 
 categories:
   macro: Macro and rates
@@ -107,7 +147,7 @@ drivers:
     category: macro
     mechanism: Worries about US debt and deficits push investors towards assets no government can print.
     indicator: {name: 10-year term premium (Kim-Wright), source: FRED, code: THREEFYTP10}
-    evidence: {weekly_corr_2010_2026: -0.24, weekly_corr_2010_2021: -0.29, weekly_corr_2022_on: -0.17, verdict: "contradicted: moves against gold", tested: 2026-12-19}
+    evidence: {weekly_corr_2010_2026: -0.24, weekly_corr_2010_2021: -0.29, weekly_corr_2022_on: -0.17, verdict: "no link of its own: moves against gold only because it moves with real yields", tested: 2026-12-19}
     # Ambiguous: a higher term premium also lifts yields, which is bad for gold.
 
   # ---------------- demand
@@ -159,6 +199,7 @@ drivers:
     category: risk
     mechanism: Safe-haven buying during wars and crises.
     indicator: {name: Geopolitical Risk Index, source: Caldara and Iacoviello, code: GPR}
+    evidence: {weekly_corr_2010_2026: +0.06, weekly_corr_2010_2021: +0.05, weekly_corr_2022_on: +0.09, verdict: "no reliable link", tested: 2026-12-23}
 
   - id: sanctions
     label: Sanctions and de-dollarisation
@@ -186,13 +227,15 @@ drivers:
     category: risk
     mechanism: Uncertainty about economic policy (tariffs, budgets, elections) raises hedging demand.
     indicator: {name: US Economic Policy Uncertainty Index, source: FRED, code: USEPUINDXD}
+    evidence: {weekly_corr_2010_2026: +0.03, weekly_corr_2010_2021: +0.02, weekly_corr_2022_on: +0.07, verdict: "no real link", tested: 2026-12-23}
 
   # ---------------- market structure
   - id: futures_positioning
     label: Futures positioning
     category: market
     mechanism: Crowded speculative longs raise the risk of a pullback.
-    indicator: {name: Commitments of Traders, source: CFTC, code: manual_weekly}
+    indicator: {name: Commitments of Traders, source: CFTC, code: "088691"}
+    # Tested as a forecast of the following week, so there is no same-week correlation here
 
   - id: gold_momentum
     label: Momentum (12-week trend)
@@ -208,6 +251,7 @@ drivers:
     category: market
     mechanism: Unlike stocks, gold volatility tends to rise when gold rallies.
     indicator: {name: CBOE Gold Volatility Index (GVZ), source: FRED, code: GVZCLS}
+    evidence: {weekly_corr_2010_2026: -0.03, weekly_corr_2010_2021: -0.10, weekly_corr_2022_on: +0.08, verdict: "no real link: the sign flipped after 2022", tested: 2026-12-23}
     evidence_hourly: {test: "12-hour regression lab", result: "HAR model forecast next-day volatility well (out-of-sample correlation 0.73, R-squared 0.53) but not direction", tested: 2026-12-20}
 
   - id: comex_inventories
@@ -241,13 +285,13 @@ drivers:
 # strength (0-1) is a GUESS until measure_drivers.py measures it.
 relationships:
   # macro
-  - {from: real_yields, to: gold_price, type: influences, sign: "-", strength: 0.7, note: "Historically strongest link; weakened after 2022", evidence: {status: measured, weekly_corr: -0.35, note: "-0.44 in 2010-2021, -0.22 since 2022"}}
-  - {from: us_dollar, to: gold_price, type: influences, sign: "-", strength: 0.6, evidence: {status: measured, weekly_corr: -0.43, note: "Strongest weekly link"}}
-  - {from: inflation_expectations, to: gold_price, type: influences, sign: "+", strength: 0.4, evidence: {status: weak, weekly_corr: 0.13, note: "+0.20 before 2022, 0.00 since"}}
-  - {from: inflation_expectations, to: real_yields, type: influences, sign: "-", strength: 0.5, note: "Real yield = nominal yield - inflation expectations", evidence: {status: definition}}
-  - {from: fed_policy, to: real_yields, type: influences, sign: "+", strength: 0.6, note: "Higher expected policy rate, higher real yields", evidence: {status: measured, note: "2-year yield vs gold weekly -0.23 (indirect)"}}
-  - {from: fed_policy, to: us_dollar, type: influences, sign: "+", strength: 0.5, evidence: {status: measured, note: "2-year yield vs gold weekly -0.23 (indirect)"}}
-  - {from: fiscal_worries, to: gold_price, type: influences, sign: "+", strength: 0.3, note: "Ambiguous: also lifts yields. Tested: weekly corr -0.24, so the yield effect dominates; the + claim is CONTRADICTED", evidence: {status: contradicted, weekly_corr: -0.24}}
+  - {from: real_yields, to: gold_price, type: influences, sign: "-", strength: 0.7, note: "Historically strongest link; weakened after 2022", evidence: {status: measured, weekly_corr: -0.35, joint_effect: -0.33, note: "-0.44 in 2010-2021, -0.22 since 2022. Holds with five other drivers held still (t -3.5)"}}
+  - {from: us_dollar, to: gold_price, type: influences, sign: "-", strength: 0.6, evidence: {status: measured, weekly_corr: -0.43, joint_effect: -0.36, note: "Strongest weekly link. Holds with five other drivers held still (t -9.8)"}}
+  - {from: inflation_expectations, to: gold_price, type: influences, sign: "+", strength: 0.4, evidence: {status: weak, weekly_corr: 0.13, joint_effect: -0.04, note: "+0.20 before 2022, 0.00 since. No effect once other drivers are held still (t -0.6)"}}
+  - {from: inflation_expectations, to: real_yields, type: influences, sign: "-", strength: 0.5, note: "Real yield = nominal yield - inflation expectations", evidence: {status: definition, weekly_corr: -0.18, note: "True by definition, but nominal yields usually move too, so the weekly link is only -0.18"}}
+  - {from: fed_policy, to: real_yields, type: influences, sign: "+", strength: 0.6, note: "Higher expected policy rate, higher real yields", evidence: {status: measured, weekly_corr: 0.60, note: "2-year yield against the 10-year real yield (t +22.5)"}}
+  - {from: fed_policy, to: us_dollar, type: influences, sign: "+", strength: 0.5, evidence: {status: measured, weekly_corr: 0.26, note: "2-year yield against the dollar index (t +7.9); +0.39 since 2022"}}
+  - {from: fiscal_worries, to: gold_price, type: influences, sign: "+", strength: 0.3, note: "Ambiguous: also lifts yields", evidence: {status: weak, weekly_corr: -0.24, joint_effect: 0.09, note: "Moves against gold on its own, but the measure is 0.78 correlated with real yields. With real yields, the dollar and three other drivers held still, the effect is +0.09 (t +0.9): no link either way"}}
   # demand
   - {from: central_bank_buying, to: gold_price, type: influences, sign: "+", strength: 0.6, evidence: {status: untested}}
   - {from: pboc_buying, to: central_bank_buying, type: influences, sign: "+", strength: 0.6, evidence: {status: untested}}
@@ -257,17 +301,17 @@ relationships:
   - {from: festive_season, to: jewellery_demand, type: influences, sign: "+", strength: 0.6, evidence: {status: untested}}
   - {from: india_import_duty, to: jewellery_demand, type: influences, sign: "-", strength: 0.4, evidence: {status: untested}}
   # risk
-  - {from: geopolitical_risk, to: gold_price, type: influences, sign: "+", strength: 0.4, evidence: {status: untested}}
+  - {from: geopolitical_risk, to: gold_price, type: influences, sign: "+", strength: 0.4, evidence: {status: weak, weekly_corr: 0.06, note: "Leans the right way but could be luck (t +1.8). A weekly index can miss jumps that fade within days"}}
   - {from: geopolitical_risk, to: central_bank_buying, type: influences, sign: "+", strength: 0.4, evidence: {status: untested}}
   - {from: sanctions, to: central_bank_buying, type: influences, sign: "+", strength: 0.5, note: "e.g. frozen Russian reserves in 2022", evidence: {status: untested}}
   - {from: recession_fears, to: gold_price, type: influences, sign: "+", strength: 0.3, evidence: {status: weak, weekly_corr: 0.07}}
-  - {from: recession_fears, to: fed_policy, type: influences, sign: "-", strength: 0.5, note: "Recession fears bring rate cuts", evidence: {status: untested}}
-  - {from: equity_stress, to: gold_price, type: influences, sign: "+", strength: 0.3, evidence: {status: weak, weekly_corr: -0.08}}
-  - {from: policy_uncertainty, to: gold_price, type: influences, sign: "+", strength: 0.3, evidence: {status: untested}}
+  - {from: recession_fears, to: fed_policy, type: influences, sign: "-", strength: 0.5, note: "Recession fears bring rate cuts", evidence: {status: untested, note: "Cannot be tested with the current measure: the 10-year minus 2-year spread already contains the 2-year yield used for Fed policy. Needs a separate recession measure"}}
+  - {from: equity_stress, to: gold_price, type: influences, sign: "+", strength: 0.3, evidence: {status: weak, weekly_corr: -0.08, joint_effect: -0.03}}
+  - {from: policy_uncertainty, to: gold_price, type: influences, sign: "+", strength: 0.3, evidence: {status: weak, weekly_corr: 0.03, note: "No real link (t +1.0)"}}
   # market structure
-  - {from: futures_positioning, to: gold_price, type: influences, sign: "-", strength: 0.3, note: "Extreme longs tend to reverse", evidence: {status: untested}}
+  - {from: futures_positioning, to: gold_price, type: influences, sign: "-", strength: 0.3, note: "Extreme longs tend to reverse", evidence: {status: weak, note: "Tested as a forecast: how crowded hedge funds were, against their past three years, said nothing about the following week (correlation 0.00) or the next four (+0.03)"}}
   - {from: gold_momentum, to: gold_price, type: influences, sign: "+", strength: 0.2, evidence: {status: weak, weekly_corr: -0.01, note: "No weekly link, but hourly 55-candle breakouts carried +0.12R a position before costs across four markets (t +3.5, Test 6)"}}
-  - {from: gold_volatility, to: gold_price, type: influences, sign: "+", strength: 0.3, evidence: {status: untested, note: "Volatility is predictable (HAR model, out-of-sample R-squared 0.53) but did not predict direction"}}
+  - {from: gold_volatility, to: gold_price, type: influences, sign: "+", strength: 0.3, evidence: {status: weak, weekly_corr: -0.03, note: "No real link (t -1.0): -0.10 before 2022, +0.08 since. Volatility itself is predictable (HAR model, out-of-sample R-squared 0.53), but it did not predict direction"}}
   - {from: comex_inventories, to: gold_price, type: influences, sign: "+", strength: 0.2, evidence: {status: untested}}
   - {from: bitcoin, to: gold_price, type: influences, sign: "-", strength: 0.1, note: "Disputed: competitor or fellow hedge? Tested: weekly corr +0.08, no real link", evidence: {status: weak, weekly_corr: 0.08}}
   # environment and supply
@@ -370,7 +414,7 @@ news:
       reported_by: [Reuters, Bloomberg, AP]
       affects: [{to: geopolitical_risk, sign: "+"}, {to: central_bank_buying, sign: "+"}]
       gold_reaction: "Safe-haven buying: gold rises, often fading unless the crisis widens"
-      evidence: {status: untested, note: "Needs a dated list of shocks"}
+      evidence: {status: untested, note: "The weekly war risk index shows no reliable link (+0.06). Testing the jump and fade after single events needs a dated list of shocks"}
     - id: sanctions_news
       label: Sanctions and frozen reserves
       kind: unscheduled
@@ -386,7 +430,7 @@ news:
       reported_by: [US Treasury, Congressional Budget Office, rating agencies]
       affects: [{to: fiscal_worries, sign: "+"}, {to: real_yields, sign: "+"}]
       gold_reaction: "Claimed to lift gold, but higher yields push the other way"
-      evidence: {status: contradicted, note: "Weekly correlation -0.24: the yield effect wins, so the 'fiscal fear lifts gold' claim fails"}
+      evidence: {status: weak, note: "Weekly correlation -0.24, but no effect once real yields are taken into account. The claim that fiscal fear lifts gold is not supported"}
     - id: trade_policy_news
       label: Tariffs and trade wars
       kind: unscheduled
@@ -394,7 +438,7 @@ news:
       reported_by: [White House, US Trade Representative, Reuters]
       affects: [{to: policy_uncertainty, sign: "+"}, {to: us_dollar, sign: "-"}]
       gold_reaction: "Uncertainty and a weaker dollar: gold usually rises"
-      evidence: {status: untested, note: "Policy uncertainty series not downloaded yet"}
+      evidence: {status: weak, note: "Weekly correlation of policy uncertainty with gold +0.03: no real link"}
     - id: market_crash
       label: Stock market crashes and banking stress
       kind: unscheduled
@@ -426,8 +470,8 @@ news:
       when: "Fridays 20:30 UK, data as of Tuesday"
       reported_by: [CFTC]
       affects: [{to: futures_positioning, sign: "+"}]
-      gold_reaction: "Record speculator longs are a warning sign of a pullback"
-      evidence: {status: untested}
+      gold_reaction: "Record speculator longs are often called a warning sign of a pullback"
+      evidence: {status: weak, note: "Crowded longs did not forecast the following week (correlation 0.00) or the next four (+0.03)"}
     - id: india_budget
       label: India's budget and gold import duty
       kind: scheduled
@@ -502,8 +546,8 @@ knowledge:
   nodes:
     # assets and outputs
     - {id: gold_miner_equities, label: "Gold mining stocks (GDX, GDXJ)", class: Asset, description: "Miners' profits move more than the gold price (operating leverage), so their shares amplify gold's moves."}
-    - {id: mine_supply, label: Mine production, class: Output, description: "About 3,700t a year, roughly 1.7% of all gold above ground."}
-    - {id: recycled_gold, label: Recycled gold, class: Output, description: "Old jewellery and scrap; rises when prices are high."}
+    - {id: mine_supply, label: Mine production, class: Output, description: "3,672t in 2025, roughly 1.7% of all gold above ground.", source: wgc_supply_2025}
+    - {id: recycled_gold, label: Recycled gold, class: Output, description: "Old jewellery and scrap: 1,404t in 2025. Rises when prices are high.", source: wgc_supply_2025}
 
     # company tiers
     - {id: miners_major, label: Major producers, class: MiningCompany, description: "Large listed companies running many big mines worldwide."}
@@ -645,6 +689,145 @@ knowledge:
     - {from: extreme_weather, to: mine_supply, type: risk_to}
     - {from: extreme_weather, to: water, type: risk_to}
     - {from: mercury_rules, to: miners_artisanal, type: risk_to}
+
+# ===============================================================
+# MARKETS LAYER: how gold is traded
+# ===============================================================
+# Gold trades as one metal through many products. This layer records what each
+# product is, where it trades, who uses it, and the mechanisms that keep the
+# prices in line. Links that end at a signal-layer driver show how the activity of
+# a group (central banks, ETF investors, funds) becomes a driver of the price.
+# These are descriptions of how the market works, not tested price effects.
+markets:
+  classes:
+    Instrument: Something you can buy or sell to get exposure to gold
+    Venue: Where gold is traded
+    Benchmark: A published reference price
+    Participant: A type of buyer, seller or go-between
+    Mechanism: A process that links two parts of the market
+    Holding: Where existing gold sits
+
+  nodes:
+    # instruments
+    - {id: spot_gold, label: Spot gold (loco London), class: Instrument, description: "Dollar price per ounce for gold held in London, traded directly between banks and dealers. XAUUSD quotes follow this price."}
+    - {id: comex_futures, label: COMEX gold futures (GC), class: Instrument, description: "Agreement for 100 ounces at a set future month. Settled with real bars, though most traders close or roll before delivery.", source: cme_micro}
+    - {id: micro_futures, label: Micro gold futures (MGC), class: Instrument, description: "One tenth of the main contract: 10 ounces, moving in steps of $0.10 an ounce. Same settlement price as GC.", source: cme_micro}
+    - {id: gold_options, label: Gold options, class: Instrument, description: "The right to buy or sell gold futures or ETF shares at a set price. Their prices give the market's forecast of volatility."}
+    - {id: xauusd_cfd, label: XAUUSD CFD, class: Instrument, description: "A contract with a broker that pays the change in the spot price. No gold changes hands, there is no expiry, and holding overnight costs a fee. This is what every gold test in this project traded."}
+    - {id: gold_etfs, label: Gold ETFs (GLD and others), class: Instrument, description: "Shares backed by bars in a vault. GLD charges 0.40% a year. Physically backed ETFs held about 4,000t at the end of 2025.", source: gld}
+    - {id: good_delivery_bars, label: Good Delivery bars (about 400 oz), class: Instrument, description: "The large bars used in London. They are recast into 1 kg bars before they can be delivered on COMEX.", source: wgc_tariffs}
+    - {id: kilobars, label: Kilobars (1 kg), class: Instrument, description: "Accepted for COMEX delivery alongside 100 oz bars, and now the more common of the two.", source: wgc_tariffs}
+
+    # venues
+    - {id: london_otc, label: London over-the-counter market, class: Venue, description: "Direct trading between banks and dealers, mostly spot. More than US$180bn a day in 2025, the largest single part of the market.", source: wgc_primer}
+    - {id: comex, label: COMEX (New York), class: Venue, description: "The leading gold futures exchange, run by CME Group. About US$114bn a day in 2025.", source: wgc_primer}
+    - {id: shfe, label: Shanghai Futures Exchange, class: Venue, description: "China's gold futures market. About US$51bn a day in 2025.", source: wgc_primer}
+    - {id: sge, label: Shanghai Gold Exchange, class: Venue, description: "China's market for physical gold. Its price against London gives the Shanghai premium."}
+    - {id: stock_exchanges, label: Stock exchanges, class: Venue, description: "Where gold ETFs and mining shares trade."}
+    - {id: cfd_brokers, label: CFD brokers (IC Markets), class: Venue, description: "Quote their own buy and sell prices based on spot, and earn from the spread, commission and overnight fee."}
+
+    # benchmarks
+    - {id: lbma_price, label: LBMA Gold Price, class: Benchmark, description: "Set by auction twice each London day, at 10:30 and 15:00. Used to value ETFs, mining sales and central bank reserves."}
+
+    # participants
+    - {id: central_banks, label: Central banks, class: Participant, description: "Bought 863t in 2025 and hold about 38,600t, 17% of all gold above ground.", source: wgc_gdt_2025}
+    - {id: bullion_banks, label: Bullion banks, class: Participant, description: "Make prices in London, take the other side of speculators' futures and hedge with metal, usually held in London.", source: wgc_tariffs}
+    - {id: managed_money, label: Hedge funds and trend followers, class: Participant, description: "Trade mostly futures. Their net position is published weekly in the CFTC report."}
+    - {id: etf_investors, label: ETF investors, class: Participant, description: "Pension funds, asset managers and individuals. Added 801t in 2025.", source: wgc_gdt_2025}
+    - {id: authorised_participants, label: Authorised participants, class: Participant, description: "Large dealers allowed to swap gold for new ETF shares, or shares back for gold, in baskets of 100,000 GLD shares.", source: gld}
+    - {id: retail_traders, label: Retail traders, class: Participant, description: "Individuals trading CFDs, micro futures or ETFs. Small next to the banks and funds that set the price."}
+    - {id: bar_coin_buyers, label: Bar and coin buyers, class: Participant, description: "Individuals buying physical gold as savings: 1,374t in 2025.", source: wgc_gdt_2025}
+    - {id: jewellery_buyers, label: Jewellery buyers, class: Participant, description: "Bought 1,542t in 2025, led by China and India.", source: wgc_gdt_2025}
+    - {id: technology_users, label: Technology makers, class: Participant, description: "Electronics and other industry used 323t in 2025.", source: wgc_gdt_2025}
+
+    # mechanisms
+    - {id: futures_spot_arbitrage, label: Futures and spot arbitrage, class: Mechanism, description: "When futures cost more than London gold plus financing and shipping, traders buy one and sell the other, which pulls them together. In early 2025, tariff fears pushed the gap to $40-50 an ounce, against a two-year average of $13.", source: wgc_tariffs}
+    - {id: etf_creation, label: ETF share creation, class: Mechanism, description: "When ETF shares trade above the value of their gold, dealers deliver bars and receive new shares. This turns investor demand into purchases of metal."}
+    - {id: futures_roll, label: Futures roll, class: Mechanism, description: "Moving a position from an expiring month to a later one. Later months usually cost more, so holders of long positions pay a running cost."}
+    - {id: overnight_fee, label: Overnight fee (swap), class: Mechanism, description: "What a CFD broker charges to hold a position past the daily rollover. It follows US interest rates, so holding a long position costs more when rates are high."}
+    - {id: gold_lending, label: Gold lending, class: Mechanism, description: "Holders lend metal for interest. The one-month rate reached about 5% in January 2025, when London metal was hard to get.", source: wgc_tariffs}
+    - {id: margin_calls, label: Margin calls, class: Mechanism, description: "When losses use up a trader's deposit, positions are closed by force. This can make a sharp fall sharper."}
+
+    # holdings
+    - {id: above_ground_stock, label: Above-ground gold, class: Holding, description: "Over 220,000t. Almost all gold ever mined still exists, so the price depends more on who wants to hold it than on new supply.", source: wgc_primer}
+    - {id: london_vaults, label: London vaults, class: Holding, description: "About 8,500t in February 2025, of which about 5,200t was at the Bank of England.", source: wgc_tariffs}
+    - {id: official_reserves, label: Central bank reserves, class: Holding, description: "About 38,600t at the end of 2025.", source: wgc_primer}
+
+  relationships:
+    # what trades where
+    - {from: spot_gold, to: london_otc, type: traded_on}
+    - {from: comex_futures, to: comex, type: traded_on}
+    - {from: micro_futures, to: comex, type: traded_on}
+    - {from: gold_options, to: comex, type: traded_on}
+    - {from: gold_etfs, to: stock_exchanges, type: traded_on}
+    - {from: gold_miner_equities, to: stock_exchanges, type: traded_on}
+    - {from: xauusd_cfd, to: cfd_brokers, type: traded_on}
+    # which price each product follows
+    - {from: xauusd_cfd, to: spot_gold, type: tracks}
+    - {from: gold_etfs, to: lbma_price, type: tracks}
+    - {from: micro_futures, to: comex_futures, type: tracks, note: "Same daily settlement price"}
+    - {from: gold_options, to: comex_futures, type: tracks}
+    - {from: spot_gold, to: gold_price, type: sets_price}
+    - {from: comex_futures, to: gold_price, type: sets_price}
+    - {from: london_otc, to: lbma_price, type: sets_price, note: "Through the twice-daily auction"}
+    - {from: gold_options, to: gold_volatility, type: feeds_driver, note: "GVZ is calculated from options on GLD"}
+    # who trades what
+    - {from: central_banks, to: good_delivery_bars, type: trades}
+    - {from: bullion_banks, to: spot_gold, type: trades}
+    - {from: bullion_banks, to: comex_futures, type: trades}
+    - {from: managed_money, to: comex_futures, type: trades}
+    - {from: etf_investors, to: gold_etfs, type: trades}
+    - {from: retail_traders, to: xauusd_cfd, type: trades}
+    - {from: retail_traders, to: micro_futures, type: trades}
+    - {from: retail_traders, to: gold_etfs, type: trades}
+    - {from: bar_coin_buyers, to: kilobars, type: trades, note: "And smaller bars and coins"}
+    # how a group's activity becomes a driver
+    - {from: central_banks, to: central_bank_buying, type: feeds_driver}
+    - {from: managed_money, to: futures_positioning, type: feeds_driver}
+    - {from: managed_money, to: gold_momentum, type: feeds_driver, note: "Trend followers buy what has been rising"}
+    - {from: etf_creation, to: etf_flows, type: feeds_driver}
+    - {from: jewellery_buyers, to: jewellery_demand, type: feeds_driver}
+    - {from: sge, to: shanghai_premium, type: feeds_driver}
+    - {from: shfe, to: shanghai_premium, type: feeds_driver}
+    - {from: futures_spot_arbitrage, to: comex_inventories, type: feeds_driver, note: "Metal moves to New York when futures there cost more"}
+    # mechanisms
+    - {from: etf_investors, to: etf_creation, type: triggers}
+    - {from: authorised_participants, to: etf_creation, type: carries_out}
+    - {from: etf_creation, to: good_delivery_bars, type: moves}
+    - {from: bullion_banks, to: futures_spot_arbitrage, type: carries_out}
+    - {from: policy_uncertainty, to: futures_spot_arbitrage, type: triggers, note: "Tariff fears in early 2025 opened the gap"}
+    - {from: futures_spot_arbitrage, to: comex_futures, type: links_prices}
+    - {from: futures_spot_arbitrage, to: spot_gold, type: links_prices}
+    - {from: futures_roll, to: comex_futures, type: cost_of_holding}
+    - {from: overnight_fee, to: xauusd_cfd, type: cost_of_holding}
+    - {from: fed_policy, to: overnight_fee, type: affects}
+    - {from: fed_policy, to: futures_roll, type: affects, note: "Higher rates widen the gap between contract months"}
+    - {from: gold_lending, to: futures_spot_arbitrage, type: affects, note: "Dear lending makes the trade harder to carry out"}
+    - {from: london_vaults, to: gold_lending, type: affects, note: "Less available metal, higher lending rates"}
+    - {from: gold_volatility, to: margin_calls, type: triggers}
+    - {from: equity_stress, to: margin_calls, type: triggers, note: "Gold is sometimes sold to cover losses elsewhere"}
+    - {from: margin_calls, to: comex_futures, type: affects}
+    # where the metal sits, and how the mine reaches the market
+    - {from: central_banks, to: official_reserves, type: holds}
+    - {from: gold_etfs, to: london_vaults, type: holds, note: "GLD's custodians are HSBC and JPMorgan"}
+    - {from: official_reserves, to: above_ground_stock, type: part_of}
+    - {from: london_vaults, to: above_ground_stock, type: part_of}
+    - {from: mine_supply, to: above_ground_stock, type: affects, note: "3,672t mined in 2025, about 1.7% of the stock"}
+    - {from: technology_users, to: above_ground_stock, type: holds, note: "Some of this gold is never recovered"}
+    - {from: jewellery_buyers, to: above_ground_stock, type: holds, note: "Jewellery is 45% of all gold above ground"}
+    - {from: bar_coin_buyers, to: above_ground_stock, type: holds}
+    - {from: refining, to: good_delivery_bars, type: produces}
+    - {from: refining, to: kilobars, type: produces}
+    - {from: recycled_gold, to: refining, type: next_step}
+    - {from: good_delivery_bars, to: london_vaults, type: moves}
+    - {from: kilobars, to: comex_inventories, type: feeds_driver}
+    - {from: miners_major, to: comex_futures, type: trades, note: "Some sell ahead to fix a price; this hedging shrank by 74t in 2025"}
+
+  # The product each strategy was tested on. The index-dip strategy trades no gold.
+  tested_on:
+    xauusd_cfd: [s_driver_pressure, s_news_follow, s_ict_mss, s_ict_scalper, s_quant_lab, s_asia_session,
+                 s_regression_channel, s_turtle, s_daily_trend, s_trend_pullback, s_squeeze_breakout,
+                 s_pairs, s_daily_combo, s_echo]
 
 # ===============================================================
 # INTRADAY LAYER: the live view used for day trading
@@ -937,12 +1120,13 @@ execution:
 # ===============================================================
 findings:
   weekly_drivers:
-    source: measure_drivers.py, weekly data from FRED and Yahoo Finance, Jan 2010 - Dec 2026
+    source: measure_drivers.py and measure_links.py, weekly data from FRED and Yahoo Finance, Jan 2010 - Dec 2026
     strongest: us_dollar
     regime_change: "Real-yield link weakened from -0.44 (2010-2021) to -0.22 (2022 on), widely linked to central bank buying"
-    contradicted: [fiscal_worries]
-    no_real_link: [bitcoin, equity_stress, recession_fears, gold_momentum]
-    not_measured_yet: [policy_uncertainty, gold_volatility]   # FRED downloads failed on the last run
+    contradicted: []   # fiscal_worries was here until 0.7; see joint_test
+    joint_test: "Six drivers together explain 25% of gold's weekly moves since 2010 and 17% since 2022. Only the dollar (-0.36, t -9.8) and real yields (-0.33, t -3.5) matter on their own"
+    no_real_link: [fiscal_worries, bitcoin, equity_stress, recession_fears, gold_momentum, geopolitical_risk, policy_uncertainty, gold_volatility, futures_positioning]
+    more_drivers: "Rules fixed before testing (measure_more_drivers.py): war risk, policy uncertainty, gold volatility and futures positioning. None of the four passed"
 
   signal_tests:
     - name: Driver net pressure (TradingView settings)
@@ -1001,3 +1185,14 @@ findings:
     - Does the squeeze breakout hold up on new data? (Sharpe 0.92 from 2020, 0.21 before)
     - Does a forecast-vs-actual surprise (from an economic calendar) explain the direction of the first 5 minutes?
     - Do the weekly relationships (dollar, real yields, 2-year yield) support a daily-to-weekly regime model?
+
+# ===============================================================
+# SOURCES: where the published figures come from (read 23 Dec 2026)
+# ===============================================================
+sources:
+  wgc_primer: {name: "World Gold Council, Gold market primer: market size and structure", url: "https://www.gold.org/goldhub/research/market-primer/gold-market-primer-market-size-and-structure"}
+  wgc_gdt_2025: {name: "World Gold Council, Gold Demand Trends full year 2025", url: "https://www.gold.org/goldhub/research/gold-demand-trends/gold-demand-trends-full-year-2025"}
+  wgc_supply_2025: {name: "World Gold Council, Gold Demand Trends full year 2025: supply", url: "https://www.gold.org/goldhub/research/gold-demand-trends/gold-demand-trends-full-year-2025/supply"}
+  wgc_tariffs: {name: "World Gold Council, Is the threat of US tariffs moving the gold market? (Feb 2025)", url: "https://www.gold.org/goldhub/gold-focus/2025/02/you-asked-we-answered-threat-us-tariffs-moving-gold-market"}
+  cme_micro: {name: "CME Group, Micro gold and silver futures", url: "https://www.cmegroup.com/trading/metals/files/PM264-e-micro-gold-and-silver-futures.pdf"}
+  gld: {name: "SPDR Gold Shares (GLD)", url: "https://www.spdrgoldshares.com/usa/gld/"}

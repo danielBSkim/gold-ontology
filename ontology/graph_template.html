@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold knowledge graph</title>
+<meta name="claude:search" content="An interactive knowledge graph of the gold market: economic drivers, news, mining supply chain, trading products and venues, and tested strategies, drawn as a network of coloured circles. Search or click any part to see what it links to, the evidence for each link and its shortest route to the gold price.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14110b);--ink:light-dark(#18140c,#f3ecdc);--soft:light-dark(#5d5545,#b9ae96);--line:light-dark(#e7e0cf,#3a3326);--panel:light-dark(#fbf8f1,#1d1910);--gold:#e3b23c;--gold-ink:#1b1505;--cobalt:light-dark(#1f4fd8,#7fa2ff);--red:light-dark(#c8281c,#ff6f61);
+--l-price:#e3b23c;--l-drivers:light-dark(#1f4fd8,#7fa2ff);--l-news:light-dark(#0b7f7a,#45c4bd);--l-markets:light-dark(#8a3ea8,#d08bea);--l-mining:light-dark(#a8501c,#ec9560);--l-clock:light-dark(#8b8371,#9d937e);--l-strategies:light-dark(#3f3a30,#d8cfba)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0}
+a{color:var(--cobalt)}
+header{background:var(--gold);color:var(--gold-ink);padding:26px max(3vw,16px)}
+header h1{font-size:clamp(28px,3.6vw,42px)}
+header p{max-width:70ch;margin:8px 0 0}
+header a{color:inherit;font-weight:600}
+main{padding:18px max(3vw,16px) 40px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+input,.bar button,.tools button{font:500 15px Inter,sans-serif;min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);padding:0 16px}
+input{width:min(100%,290px)}
+.bar button,.tools button{cursor:pointer}
+.layer i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:8px}
+.layer[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:1000px){.layout{grid-template-columns:minmax(0,1fr) 370px}}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;height:min(74vh,820px);min-height:440px}
+svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+svg.drag{cursor:grabbing}
+.tools{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}
+.tools button{min-width:44px;padding:0 12px}
+line{stroke:var(--soft);stroke-opacity:.2;stroke-width:1}
+line.measured{stroke:var(--ink);stroke-opacity:.75;stroke-width:2.4}
+.n{cursor:pointer}
+.n circle{fill:var(--c);stroke:var(--panel);stroke-width:1.5}
+.n text{font:500 12px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round;text-anchor:middle;display:none;pointer-events:none}
+.n.named text,.n:hover text,.n:focus-visible text{display:block}
+.n:focus-visible{outline:none}
+.n:focus-visible circle,.n.sel circle{stroke:var(--ink);stroke-width:3}
+.focus .n:not(.on){opacity:.14}
+.focus line{stroke-opacity:.05}
+.focus line.on{stroke:var(--ink);stroke-opacity:.6;stroke-width:1.6}
+.focus line.route{stroke:var(--red);stroke-opacity:1;stroke-width:3.5}
+.off{display:none!important}
+aside{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 20px;overflow:auto;overflow-wrap:anywhere}
+@media(min-width:1000px){aside{height:min(74vh,820px);min-height:440px}}
+aside h2{font-size:22px}
+.kind{font-size:14px;color:var(--soft);margin:4px 0 10px}
+h3{font:600 14px Inter,sans-serif;color:var(--soft);margin:18px 0 4px}
+ul,ol{margin:0;padding-left:18px}
+li{margin:4px 0}
+li small{display:block;color:var(--soft);font-size:13px}
+.go{font:inherit;color:var(--cobalt);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
+.ev{font-size:13px;color:var(--soft)}
+.ev.measured{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>Gold knowledge graph</h1>
+  <p id="lede"></p>
+  <p><a href="index.html">Back to the main map and test results</a></p>
+</header>
+<main>
+  <div class="bar">
+    <input id="q" list="names" placeholder="Search, e.g. natural gas" aria-label="Search the graph" autocomplete="off">
+    <datalist id="names"></datalist>
+    <span id="layers" class="bar" style="margin:0" role="group" aria-label="Show or hide layers"></span>
+  </div>
+  <div class="layout">
+    <div class="stage">
+      <svg id="s" role="group" aria-label="Network of everything in the ontology"><g id="v"></g></svg>
+      <div class="tools"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="all">Show all</button></div>
+    </div>
+    <aside id="p" aria-live="polite"></aside>
+  </div>
+</main>
+<script>
+{
+const D = __DATA__;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const N = Object.fromEntries(D.nodes.map(n => [n.id, n]));
+const EV = {measured: "held up in the data", weak: "tested, weak", contradicted: "tested, contradicted", untested: "not tested yet", definition: "true by definition", described: ""};
+const words = s => s.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().replace(/^./, c => c.toUpperCase());
+const signed = v => (v < 0 ? "−" : "+") + Math.abs(v).toFixed(2);
+
+$("lede").textContent = `${D.nodes.length} parts of the gold market and the ${D.links.length} links between them, from the gas used to make explosives to the contract a trader buys. Click anything to see what it touches and how it can reach the gold price.`;
+$("names").innerHTML = D.nodes.map(n => `<option value="${esc(n.label)}">`).join("");
+
+// ---------- drawing
+const svg = $("s"), v = $("v"), deg = {};
+D.links.forEach(e => { deg[e.from] = (deg[e.from] || 0) + 1; deg[e.to] = (deg[e.to] || 0) + 1; });
+const r = n => n.id === "gold_price" ? 32 : 7 + Math.sqrt(deg[n.id] || 1) * 2.8;
+v.innerHTML = D.links.map((e, i) => `<line data-i="${i}" class="${e.type === "influences" && e.status === "measured" ? "measured" : ""}" x1="${N[e.from].x}" y1="${N[e.from].y}" x2="${N[e.to].x}" y2="${N[e.to].y}"/>`).join("") +
+  D.nodes.map(n => `<g class="n" data-id="${esc(n.id)}" style="--c:var(--l-${n.layer})" transform="translate(${n.x},${n.y})" tabindex="0" role="button" aria-label="${esc(n.label)}"><circle r="${r(n).toFixed(1)}"/><text>${esc(n.label)}</text></g>`).join("");
+const lines = [...v.querySelectorAll("line")], els = Object.fromEntries([...v.querySelectorAll(".n")].map(g => [g.dataset.id, g]));
+
+// ---------- pan and zoom
+let k = 1, tx = 0, ty = 0, fitK = 1;
+const byLinks = D.nodes.slice().sort((a, b) => (b.id === "gold_price") - (a.id === "gold_price") || deg[b.id] - deg[a.id]);
+function place() {
+  v.setAttribute("transform", `translate(${tx},${ty}) scale(${k})`);
+  // Names keep the same size on screen. A name is left out if it would cover another one,
+  // so more of them appear as you zoom in.
+  const at = Object.fromEntries(D.nodes.map(n => [n.id, [n.x * k + tx, n.y * k + ty]]));
+  const dots = D.nodes.filter(n => !els[n.id].classList.contains("off") && (!svg.classList.contains("focus") || els[n.id].classList.contains("on"))).map(n => [...at[n.id], r(n) * k, n.id]);
+  const taken = [], rank = n => { const c = els[n.id].classList; return c.contains("sel") ? 0 : c.contains("step") ? 1 : 2; };
+  for (const n of byLinks.slice().sort((a, b) => rank(a) - rank(b))) {
+    const el = els[n.id], t = el.lastElementChild, w = n.label.length * 3.4 + 4, R = r(n) * k; t.style.fontSize = 12.5 / k + "px"; t.style.strokeWidth = 4 / k + "px";
+    const hidden = el.classList.contains("off") || (svg.classList.contains("focus") && !el.classList.contains("on"));
+    const [x, y] = at[n.id], clear = c => taken.every(b => Math.abs(b[0] - x) > b[2] + w || Math.abs(b[1] - c) > 16) &&
+      dots.every(d => d[3] === n.id || Math.abs(d[0] - x) > w + d[2] || Math.abs(d[1] - c) > 6 + d[2]);
+    const spot = hidden ? null : [y + R + 9, y - R - 9].find(clear) ?? (rank(n) < 2 || (byLinks.indexOf(n) < 16 && !taken.some(b => Math.abs(b[0] - x) < b[2] + w && Math.abs(b[1] - y - R - 9) < 16)) ? y + R + 9 : null);
+    t.setAttribute("y", ((spot ?? y + R + 9) - y + 4) / k);
+    el.classList.toggle("named", spot !== null);
+    if (spot !== null) taken.push([x, spot, w]);
+  }
+}
+function fit(ids) {
+  const a = ids.map(i => N[i]), xs = a.map(n => n.x), ys = a.map(n => n.y), b = svg.getBoundingClientRect(), pad = 60, side = Math.min(100, b.width * .12);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  k = Math.min((b.width - side * 2) / Math.max(x1 - x0, 120), (b.height - pad * 2) / Math.max(y1 - y0, 120), 2.2);
+  tx = b.width / 2 - k * (x0 + x1) / 2; ty = b.height / 2 - k * (y0 + y1) / 2;
+  if (ids.length === D.nodes.length) fitK = k;
+  place();
+}
+const zoom = (f, x, y) => { const b = svg.getBoundingClientRect(); x ??= b.width / 2; y ??= b.height / 2; const nk = Math.max(fitK * .7, Math.min(4, k * f)); tx = x - (x - tx) * nk / k; ty = y - (y - ty) * nk / k; k = nk; place(); };
+svg.addEventListener("wheel", e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !svg.matches(":hover")) return; e.preventDefault(); const b = svg.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * .0015), e.clientX - b.left, e.clientY - b.top); }, {passive: false});
+const fingers = new Map(); let moved = 0, hit = null;
+svg.addEventListener("pointerdown", e => { if (!fingers.size) { moved = 0; hit = e.target.closest(".n"); } fingers.set(e.pointerId, [e.clientX, e.clientY]); svg.setPointerCapture(e.pointerId); });
+svg.addEventListener("pointermove", e => {
+  const was = fingers.get(e.pointerId); if (!was) return;
+  const dx = e.clientX - was[0], dy = e.clientY - was[1], other = [...fingers].find(([id]) => id !== e.pointerId);
+  if (other) {
+    const o = other[1], b = svg.getBoundingClientRect(), d = p => Math.hypot(p[0] - o[0], p[1] - o[1]);
+    zoom(d([e.clientX, e.clientY]) / Math.max(d(was), 1), (e.clientX + o[0]) / 2 - b.left, (e.clientY + o[1]) / 2 - b.top); moved = 99;
+  } else { moved += Math.abs(dx) + Math.abs(dy); if (moved > 5) { tx += dx; ty += dy; svg.classList.add("drag"); place(); } }
+  fingers.set(e.pointerId, [e.clientX, e.clientY]);
+});
+const lift = e => { if (!fingers.delete(e.pointerId) || fingers.size) return; svg.classList.remove("drag"); if (e.type === "pointerup" && moved <= 5) select(hit ? hit.dataset.id : null); };
+svg.addEventListener("pointerup", lift); svg.addEventListener("pointercancel", lift);
+$("in").onclick = () => zoom(1.4); $("out").onclick = () => zoom(1 / 1.4);
+$("all").onclick = () => { select(null); fit(D.nodes.map(n => n.id)); };
+
+// ---------- routes to the gold price, following cause and effect
+const next = {};
+D.links.forEach((e, i) => {
+  const [a, b] = D.direction.forward.includes(e.type) ? [e.from, e.to] : D.direction.reverse.includes(e.type) ? [e.to, e.from] : [];
+  if (a) (next[a] ??= []).push([b, i]);
+});
+function route(start) {
+  const seen = {[start]: null}, queue = [start];
+  while (queue.length) {
+    const a = queue.shift();
+    if (a === "gold_price") { const out = []; for (let x = a; seen[x]; x = seen[x][0]) out.unshift([x, seen[x][1]]); return out; }
+    for (const [b, i] of next[a] || []) if (!(b in seen)) { seen[b] = [a, i]; queue.push(b); }
+  }
+  return null;
+}
+
+// ---------- side panel
+const go = id => `<button class="go" data-go="${esc(id)}">${esc(N[id].label)}</button>`;
+const ev = e => (EV[e.status] || e.corr != null ? ` <span class="ev ${esc(e.status)}">${[EV[e.status], e.corr != null ? "weekly correlation " + signed(e.corr) : ""].filter(Boolean).join(", ")}</span>` : "") + (e.note ? `<small>${esc(e.note)}</small>` : "");
+const push = e => e.sign ? (e.sign === "+" ? "pushes up" : "pushes down") : D.meaning[e.type];
+function intro() {
+  $("p").innerHTML = `<h2>Start with a question</h2>
+  <h3>What happens if natural gas gets expensive?</h3>${go("natural_gas")}
+  <h3>What are you really buying with a CFD?</h3>${go("xauusd_cfd")}
+  <h3>Why did New York and London gold prices split in 2025?</h3>${go("futures_spot_arbitrage")}
+  <h3>Which link is strongest in the data?</h3>${go("us_dollar")}
+  <h3>Reading the picture</h3><p>Bigger circles have more links. Dark lines held up in the data. Most other lines describe how the market works, and have not been tested as price effects.</p>
+  <p>Drag to move and scroll to zoom. Names appear as you zoom in.</p>`;
+}
+function select(id) {
+  svg.classList.toggle("focus", !!id);
+  v.querySelectorAll(".on,.sel,.route,.step").forEach(el => el.classList.remove("on", "sel", "route", "step"));
+  if (!id) { place(); intro(); return; }
+  const n = N[id], path = id === "gold_price" ? null : route(id), show = new Set([id]);
+  D.links.forEach((e, i) => { if (e.from === id || e.to === id) { lines[i].classList.add("on"); show.add(e.from); show.add(e.to); } });
+  (path || []).forEach(([b, i]) => { lines[i].classList.add("on", "route"); els[b].classList.add("step"); show.add(b); });
+  show.forEach(x => els[x].classList.add("on")); els[id].classList.add("sel"); place();
+  const out = D.links.filter(e => e.from === id), inn = D.links.filter(e => e.to === id);
+  const row = (k, t) => t ? `<h3>${k}</h3><div>${esc(t)}</div>` : "";
+  const src = n.source && D.sources[n.source];
+  $("p").innerHTML = `<h2>${esc(n.label)}</h2><p class="kind">${esc(words(n.class))} · ${esc(D.layers[n.layer])}</p><p>${esc(n.description)}</p>
+  ${row("When", n.when)}${row("Measured by", n.measured_by)}${row("Test result", n.result)}${row("Lesson", n.lesson)}
+  ${path ? `<h3>Shortest route to the gold price (red)</h3><ol><li>${esc(n.label)}</li>${path.map(([b, i]) => `<li>${b === "gold_price" ? "Gold price" : go(b)} <span class="ev ${esc(D.links[i].status)}">${esc(EV[D.links[i].status] || "how the market works")}</span></li>`).join("")}</ol>` : id === "gold_price" || n.layer === "strategies" || n.layer === "clock" ? "" : "<h3>Route to the gold price</h3><div>None in the ontology.</div>"}
+  ${out.length ? `<h3>Links from here</h3><ul>${out.map(e => `<li>${esc(push(e))} ${go(e.to)}${ev(e)}</li>`).join("")}</ul>` : ""}
+  ${inn.length ? `<h3>Links to here</h3><ul>${inn.map(e => `<li>${go(e.from)} ${esc(push(e))} this${ev(e)}</li>`).join("")}</ul>` : ""}
+  ${src ? `<h3>Source</h3><a href="${esc(src.url)}">${esc(src.name)}</a>` : ""}`;
+  $("p").scrollTop = 0;
+}
+const fitShown = () => { const on = [...v.querySelectorAll(".n.on:not(.off)")].map(g => g.dataset.id); fit(on.length ? on : D.nodes.map(n => n.id)); };
+function open(id) { const l = $("layers").querySelector(`[data-l="${N[id].layer}"]`); if (l && l.getAttribute("aria-pressed") === "false") l.click(); select(id); fitShown(); }
+$("p").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) open(b.dataset.go); });
+v.addEventListener("keydown", e => { const g = e.target.closest(".n"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(g.dataset.id); } });
+const find = exact => { const t = $("q").value.trim().toLowerCase(); if (!t) return; const n = D.nodes.find(n => n.label.toLowerCase() === t) || (exact ? null : D.nodes.find(n => n.label.toLowerCase().includes(t))); if (n) open(n.id); };
+$("q").addEventListener("input", () => find(true)); $("q").addEventListener("keydown", e => { if (e.key === "Enter") find(false); });
+
+// ---------- layers
+$("layers").innerHTML = Object.entries(D.layers).filter(([l]) => l !== "price").map(([l, t]) => `<button class="layer" data-l="${l}" aria-pressed="true" style="--c:var(--l-${l})"><i></i>${esc(t)}</button>`).join("");
+$("layers").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+  const off = new Set([...$("layers").querySelectorAll('[aria-pressed="false"]')].map(x => x.dataset.l));
+  D.nodes.forEach(n => els[n.id].classList.toggle("off", off.has(n.layer)));
+  D.links.forEach((l, i) => lines[i].classList.toggle("off", off.has(N[l.from].layer) || off.has(N[l.to].layer)));
+  place();
+});
+
+select(null); fit(D.nodes.map(n => n.id));
+addEventListener("resize", fitShown);
+if (N[location.hash.slice(1)]) open(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

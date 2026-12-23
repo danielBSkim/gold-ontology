@@ -1,30 +1,44 @@
 # Gold market ontology and trading research
 
-A structured model of what moves the gold price, built in Python, with every link checked against real market data. On top of it sit fifteen trading strategies, each tested on IC Markets broker prices with real spreads, commissions and overnight fees.
+A structured model of what moves the gold price, built in Python, with every link labelled by its evidence: tested on real market data, or marked as untested. On top of it sit fifteen trading strategies, each tested on IC Markets broker prices with real spreads, commissions and overnight fees.
 
-**[Open the interactive ontology map →](https://danielbskim.github.io/gold-ontology/)**
+**[Open the interactive ontology map →](https://danielbskim.github.io/gold-ontology/)** · **[Explore the full knowledge graph →](https://danielbskim.github.io/gold-ontology/graph.html)**
 
 ![The ontology map: news types push economic drivers, drivers push the gold price, and tested strategies sit on the right](docs/ontology_map.png)
 
 ## What it is
 
-The ontology (`ontology/gold_ontology.yaml`) describes the gold market in six layers:
+The ontology (`ontology/gold_ontology.yaml`) describes the gold market in layers:
 
 | Layer | What it holds |
 |---|---|
 | Drivers | 24 economic forces on gold (real yields, the US dollar, central bank buying, ETF flows, mining costs and more), each with its mechanism and a data source |
 | Relationships | 28 links between drivers and gold, each labelled with what the data showed: confirmed, weak, contradicted or not yet tested |
 | News | 18 types of news (US inflation data, Fed decisions, geopolitical shocks, India's budget and more), the drivers each one pushes, and six rules about how gold reacts |
+| Mining and supply | 46 parts of the supply chain and 71 links, from mining companies down to the materials their equipment is made of |
+| Markets | How gold is traded: 33 products, venues, participants and mechanisms (futures, spot, CFDs, ETFs) and the 62 links between them, with published sources |
 | Market clock | Trading sessions and US data release times in UK time, with measured gold reactions |
 | Strategies | Fifteen trading ideas, what each one was built on, how it was tested and what happened |
 | Execution | Broker costs, leverage and contract details for IC Markets |
 
-The interactive map (`docs/index.html`) is generated from the YAML by `ontology/make_explorer.py`, so the page and the model never disagree.
+Both web pages are generated from the YAML, so the pages and the model never disagree.
+
+### A knowledge graph you can query
+
+All the layers join into one graph of 143 connected things and 269 links. It is also saved in RDF, the standard format for knowledge graphs (`ontology/gold_ontology.ttl`), and checked against written rules (SHACL, in `ontology/shapes.ttl`) each time it is built. `ontology/ask.py` answers questions in SPARQL, such as which news reaches gold through a link that held up in the data. The answers are in [`results/ontology/questions.md`](results/ontology/questions.md). It can also trace a shock step by step:
+
+```
+py ontology/ask.py trace natural_gas
+Natural gas → Cyanide (described) → Mining cost (AISC) (described) → Gold price (untested)
+```
+
+![The knowledge graph: mining on the left, news at the top, drivers around the gold price, markets and strategies on the right](docs/knowledge_graph.png)
 
 ## Main findings
 
-- **The US dollar and real yields are the links that held.** Weekly correlation with gold since 2010 is −0.43 for the dollar index and −0.35 for 10-year real yields. The real-yield link roughly halved after 2022.
-- **One textbook link failed.** Rising US fiscal worries were expected to lift gold, but the weekly data showed the opposite sign (−0.24).
+- **The US dollar and real yields are the links that held.** Weekly correlation with gold since 2010 is −0.43 for the dollar index and −0.35 for 10-year real yields. The real-yield link roughly halved after 2022. With six drivers tested together, these are the only two that still matter on their own, and the six explain about 25% of gold's weekly moves.
+- **One textbook link found no support.** Rising US fiscal worries were expected to lift gold. The weekly correlation has the opposite sign (−0.24), but that is because the measure moves with real yields. Once those are accounted for, there is no link either way (+0.09, t +0.9). Versions before 0.7 called this link contradicted.
+- **Four more popular explanations did not pass.** War risk, policy uncertainty and gold volatility barely moved with gold from week to week (+0.06, +0.03 and −0.03), and crowded hedge fund positions did not forecast a pullback. The rules were fixed before the data was tested. War risk came closest (t +1.8).
 - **Gold prices news in about five minutes.** After big US releases, gold moved $6.72 to $12.14 in the first 5 minutes, against $0.95 to $2.14 at the same time on quiet days. After that, the direction was close to a coin flip: none of 144 follow-or-fade rules held up on unseen data.
 
 ## Strategy results
@@ -126,7 +140,7 @@ Each folder has its own short README. To follow one test from idea to result:
 
 | Test | Code (`strategies/`) | TradingView | Results |
 |---|---|---|---|
-| Ontology drivers | `ontology/measure_drivers.py` | `gold_drivers.pine` | `results/ontology/` |
+| Ontology drivers | `ontology/measure_drivers.py`, `ontology/measure_links.py`, `ontology/measure_more_drivers.py` | `gold_drivers.pine` | `results/ontology/` |
 | 1. Driver-pressure signal | `signal_test.py`, `mt5_test.py` | `gold_drivers.pine` | `results/test1_driver_signal/` |
 | 2. Trading US data releases | `event_test.py` | | `results/test2_news_events/` |
 | 3. ICT OTE + market structure shift | `backtest.py` | `ict_mss_strategy.pine`, `ict_ote_strategy.pine` | `results/test3_ict_mss/` |
@@ -143,7 +157,9 @@ Python 3.11 or later on Windows (the MetaTrader 5 package is Windows-only). Run 
 ```
 pip install -r requirements.txt
 py ontology/measure_drivers.py       # weekly driver data and correlations
-py ontology/make_explorer.py         # rebuild the interactive map in docs/
+py ontology/measure_links.py         # test the links between drivers, and six drivers together
+py ontology/measure_more_drivers.py  # test war risk, positioning, policy uncertainty and volatility
+py ontology/build.py                 # check the ontology, then rebuild the graph and both web pages
 py strategies/turtle.py markets      # Turtle backtest; needs MetaTrader 5 open and logged in
 py strategies/system_lab.py selftest # check the Test 7 simulator on made-up prices (no MetaTrader needed)
 ```
@@ -152,7 +168,7 @@ Broker price data is not included in this repository. The scripts download it fr
 
 ## Data
 
-IC Markets prices through the MetaTrader 5 Python API; FRED for yields and inflation expectations; Yahoo Finance for the dollar index, oil, Bitcoin and stocks.
+IC Markets prices through the MetaTrader 5 Python API; FRED for yields and inflation expectations; Yahoo Finance for the dollar index, oil, Bitcoin and stocks; the CFTC for futures positioning; the Geopolitical Risk Index by Caldara and Iacoviello.
 
 ## Disclaimer
 
