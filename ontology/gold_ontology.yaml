@@ -1047,7 +1047,7 @@ strategies:
       status: not_proven
       headline: "From 2020: Sharpe 0.92 (t +2.5), just under the 1.0 pass mark"
       lesson: "The closest of six to passing, but it was weak before 2020 and the best of six can look good by luck."
-      files: [system_lab.py, squeeze_breakdown.py]
+      files: [system_lab.py, squeeze_breakdown.py, squeeze_vs_turtle.py]
     - id: s_pairs
       label: "Pairs: gold/silver, Nasdaq/US500"
       test: Test 7
@@ -1084,7 +1084,7 @@ strategies:
       status: rejected
       headline: "Gold in the 2024 check year: -0.02R a trade (Sharpe -0.51)"
       lesson: "Gold jumps that no other market confirms do tend to reverse, but trading costs are about as big as the effect."
-      files: []   # the code is not in this repository
+      files: [echo/]
 
 # ===============================================================
 # EXECUTION LAYER: what a trade costs at IC Markets
@@ -1173,7 +1173,7 @@ findings:
       turtle_at_daily_test_costs: {profit_factor: 1.01, sharpe: 0.06}
       verdict: NOT CONCLUSIVE
       interpretation: "The squeeze looks better per trade, but its three markets were picked with hindsight and it made only 54 trades. Total R is not comparable, because a Turtle position can hold 4 units"
-    - name: Echo, one-minute cross-market reversal (code not in this repository)
+    - name: Echo, one-minute cross-market reversal (strategies/echo/)
       data: IC Markets 1-minute candles, designed on 2018-2023, checked on 2024, 2025 onwards never opened
       gold_check_year: {avg_R: -0.017, sharpe: -0.51, win_rate: 0.42, win_loss_ratio: 1.33}
       verdict: FAILED

@@ -18,5 +18,7 @@ All the Python for the strategy research. The scripts share code (`backtest.py` 
 | `live_turtle_24h.py` | 6 | The same bot with a 24-hour breakout; won't start while the 55-hour bot is running or has open positions |
 | `system_lab.py` | 7 | Six daily systems on six markets, judged against pass marks fixed in advance |
 | `squeeze_breakdown.py` | 7 | Splits the closest system's results by market, year and direction |
+| `squeeze_vs_turtle.py` | 7 | Compares the squeeze breakout with the Turtle on the same dates |
+| `echo/` | 8 | The research scripts for Echo, a one-minute reversal idea (own README) |
 
 Each script's opening comment lists its commands. Run them from the project folder, for example `py strategies/turtle.py markets`. Results go to `results/<test>/`.

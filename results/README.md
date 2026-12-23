@@ -11,7 +11,8 @@ One folder per test, written by the scripts in `strategies/` and `ontology/`. Ea
 | `test4_ict_scalper/` | ICT scalper (gold and US100, minute and daily) |
 | `test5_regression_channel/` | Regression channel (created when the script runs) |
 | `test6_turtle/` | Turtle trend following, including the 24-hour against 55-hour entry test |
-| `test7_system_search/` | Six daily systems: the fixed rules (`RULES.md`), results table and squeeze breakout breakdown |
+| `test7_system_search/` | Six daily systems: the fixed rules (`RULES.md`), results table, squeeze breakout breakdown and its comparison with the Turtle |
+| `test8_echo/` | Echo, a one-minute reversal idea: the fixed rules and recorded results (`RULES.md`) |
 | `explorations/` | Regression forecast and Asia-session drift |
 
 The demo bot's own log and state files are kept out of the repository.

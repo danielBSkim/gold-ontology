@@ -103,7 +103,7 @@ For the same reason, a version on gold, Bitcoin and Brent only is shown here as 
 | Sharpe ratio (monthly) | 0.85 | 0.62 |
 | t | 2.1 | 1.4 |
 
-Each column uses its own test's costs. With Test 7's higher costs the Turtle only about breaks even (profit factor 1.01). Total profit in R is left out, because a Turtle position can hold up to four units.
+Each column uses its own test's costs. With Test 7's higher costs the Turtle only about breaks even (profit factor 1.01). Total profit in R is left out, because a Turtle position can hold up to four units. The full tables are in [`squeeze_vs_turtle_report.txt`](results/test7_system_search/squeeze_vs_turtle_report.txt).
 
 The combined system has a sizing flaw, found after the test. It sizes each part by its last 126 trading days, and the index dip system had not traded for about a year before February 2023, so it looked almost risk-free and was given about 22 times its usual size. The recorded result stays a fail. No corrected version has been tested, so it says little about whether combining the systems helps. The other five systems do not use this step.
 
@@ -114,7 +114,7 @@ Echo estimates every minute where gold, Bitcoin or Brent should be from what the
 - **The effect was there before costs.** On gold it made +0.104R a trade from 2018 to 2023 (t +6.3), which fell to +0.029R after costs. That was the best of many versions tried, so it flatters the idea.
 - **It failed the check year.** Gold lost 0.017R a trade in 2024 after costs (Sharpe −0.51). Bitcoin and Brent lost heavily in the design years, and a second version using limit orders lost in all 12 settings on every market.
 
-Data from 2025 onwards was never opened for this idea and stays sealed. The code is not in this repository.
+Data from 2025 onwards was never opened for this idea and stays sealed. The rules, costs and results are in [`RULES.md`](results/test8_echo/RULES.md), and the research scripts are in [`strategies/echo/`](strategies/echo/).
 
 ### What the results add up to
 
@@ -147,7 +147,8 @@ Each folder has its own short README. To follow one test from idea to result:
 | 4. ICT scalper | `ote_scalper.py` | `ict_ote_scalper.pine` | `results/test4_ict_scalper/` |
 | 5. Regression channel | `regression_channel.py`, `forward_test.py` | | `results/test5_regression_channel/` |
 | 6. Turtle trend following | `turtle.py`, `sweep_trend.py`, `turtle_entry_hours.py`, `turtle_forward.py`, `live_turtle.py`, `live_turtle_24h.py` | `turtle_s2_trailing.pine` | `results/test6_turtle/` |
-| 7. High-Sharpe system search | `system_lab.py`, `squeeze_breakdown.py` | | `results/test7_system_search/` |
+| 7. High-Sharpe system search | `system_lab.py`, `squeeze_breakdown.py`, `squeeze_vs_turtle.py` | | `results/test7_system_search/` |
+| 8. Echo, one-minute reversal | `echo/` | | `results/test8_echo/` |
 | Explorations | `quant_lab.py`, `asia_session.py` | | `results/explorations/` |
 
 ## Running it

@@ -1,5 +1,6 @@
 # Broker price data: large, and IC Markets data is not ours to republish
 data/
+strategies/echo/work/
 
 # Live demo bot: runtime state and trade log
 results/live_turtle_state*.json
