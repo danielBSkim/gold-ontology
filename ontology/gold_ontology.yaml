@@ -1,4 +1,4 @@
-# Gold price ontology, version 0.5 (23 Dec 2026)
+# Gold price ontology, version 0.6 (23 Dec 2026)
 #
 # Six layers:
 #   SIGNAL LAYER    (asset, drivers, relationships): the forces that move the gold
@@ -13,7 +13,7 @@
 #                   gold that already exists.
 #   INTRADAY LAYER  (intraday): the live drivers on TradingView, the UK trading
 #                   sessions, and the fixed US data release times.
-#   STRATEGY LAYER  (strategies): the fourteen trading ideas built on the ontology,
+#   STRATEGY LAYER  (strategies): the fifteen trading ideas built on the ontology,
 #                   which parts of it each one uses, and what testing showed.
 #   EXECUTION LAYER (execution): what turning a signal into a trade costs at
 #                   IC Markets, measured from the broker's own data.
@@ -811,12 +811,12 @@ strategies:
       uses: [gold_momentum, gold_volatility, futures_positioning]
       data: "IC Markets 1-minute data executed under hourly signals, 2017-2026: gold, silver, Brent, Bitcoin, Nasdaq"
       method: "Original Turtle rules, every timeframe from 1 minute to 4 hours, then intraday vs overnight and trailing-stop versions; best version locked"
-      result: {minute_charts: "-0.2R to -0.9R a position", hourly_four_markets_overnight: "+0.16R a position, t +2.0", gold: "+0.33R", before_costs: "positive on every market"}
+      result: {minute_charts: "-0.2R to -0.9R a position", hourly_four_markets_overnight: "+0.16R a position, t +2.0", gold: "+0.33R", before_costs: "positive on every market", entry_24_hours_instead_of_55: "gold, Bitcoin and Brent from Mar 2021: +0.18R a position against +0.14R, but +0.22R against +0.25R from 2024 on, so not shown to be better", nasdaq_from_mar_2021: "+0.15R a position (t +0.8), but it lost money in 2025 and 2026"}
       status: forward_test
       headline: "+0.16R a position across four markets (t +2.0)"
-      also: "Running on the IC Markets demo account (live_turtle.py) since 21 Dec 2026"
+      also: "The 55-hour version has run on the IC Markets demo account (live_turtle.py) since 21 Dec 2026, on gold, Bitcoin and Brent since 23 Dec. A 24-hour version (live_turtle_24h.py) is built but not started."
       lesson: "Hourly breakouts carry a small trend edge across markets; it comes mostly from longs in rising markets and needs room to run."
-      files: [turtle.py, turtle_forward.py, live_turtle.py, turtle_s2_trailing.pine, TurtleChannel.mq5]
+      files: [turtle.py, turtle_forward.py, turtle_entry_hours.py, live_turtle.py, live_turtle_24h.py, turtle_s2_trailing.pine, TurtleChannel.mq5]
     - id: s_daily_trend
       label: Daily multi-market trend
       test: Test 7
@@ -860,7 +860,7 @@ strategies:
       uses: [gold_momentum, gold_volatility, energy_costs, bitcoin]
       data: "IC Markets daily candles via MT5: gold from 1998, silver 2002, Bitcoin 2011, US500 and Nasdaq 2012, Brent 2016, all to Dec 2026"
       method: "Rules and pass marks fixed before testing; judged on 2020 to 2026 after spread, commission and overnight fees, with the years before 2020 as a check"
-      result: {from_2020: "Sharpe 0.92, t +2.5, 134 trades, 43% won, average win 2.24x average loss", before_2020: "Sharpe 0.21, t +1.0", by_market_from_2020: "5 of 6 markets and 6 of 7 years made money; gold made 25.6R of 55.4R"}
+      result: {from_2020: "Sharpe 0.92, t +2.5, 134 trades, 43% won, average win 2.24x average loss", before_2020: "Sharpe 0.21, t +1.0", by_market_from_2020: "5 of 6 markets and 6 of 7 years made money; gold made 25.6R of 55.4R", gold_bitcoin_brent_only: "Sharpe 1.17 from 2020 on 63 trades, 0.38 before; these markets were chosen after seeing the results, so this is hindsight and not a pass"}
       status: not_proven
       headline: "From 2020: Sharpe 0.92 (t +2.5), just under the 1.0 pass mark"
       lesson: "The closest of six to passing, but it was weak before 2020 and the best of six can look good by luck."
@@ -889,6 +889,19 @@ strategies:
       headline: "From 2020: Sharpe 0.21 (t +0.6)"
       lesson: "The sizing step has a flaw: after about a year without a trade, the index dip part looked almost risk-free and was given about 22 times its usual size in February 2023. The recorded fail stands, and no corrected version has been tested."
       files: [system_lab.py]
+
+    - id: s_echo
+      label: Echo, one-minute cross-market reversal
+      test: Test 8
+      idea: "Every minute, estimate where gold, Bitcoin or Brent should be from what gold, silver, the Nasdaq, Bitcoin and Brent just did, and bet that a jump the other markets do not confirm will reverse."
+      uses: [equity_stress, energy_costs, bitcoin]
+      data: "IC Markets 1-minute candles: 2018-2023 to design it (Bitcoin from 2021), 2024 as the check year; 2025 onwards was never opened for this idea and stays sealed"
+      method: "Rules, costs, data split and pass marks written down before testing; some Bitcoin and Brent costs are cautious minimums, because the recorded spreads looked too low"
+      result: {gold_2018_to_2023: "+0.104R a trade before costs (t +6.3), +0.029R after, Sharpe 0.76 (the best of many versions tried, so flattering)", gold_2024_check_year: "-0.017R a trade after costs, Sharpe -0.51, 42% won, average win 1.33x average loss", bitcoin_2021_to_2023: "Sharpe -3.68", brent_2018_to_2023: "Sharpe -3.32", version_2_limit_orders: "lost in all 12 settings on every market"}
+      status: rejected
+      headline: "Gold in the 2024 check year: -0.02R a trade (Sharpe -0.51)"
+      lesson: "Gold jumps that no other market confirms do tend to reverse, but trading costs are about as big as the effect."
+      files: []   # the code is not in this repository
 
 # ===============================================================
 # EXECUTION LAYER: what a trade costs at IC Markets
@@ -960,7 +973,31 @@ findings:
       verdict: NONE PASSED
       interpretation: "High hit rates came with small wins and big wins with low hit rates; only the squeeze breakout came near both"
 
+    - name: Turtle entry length, 24 hours against 55 (turtle_entry_hours.py)
+      data: IC Markets 1-minute candles, gold, Bitcoin and Brent, positions opened Mar 2021 - Dec 2026, costs and overnight fees included
+      rule: "24 counts as better only if average R, profit factor and Sharpe are all higher, and average R is higher in both halves"
+      hours_24: {trades: 4250, win_rate: 0.20, avg_R: 0.179, profit_factor: 1.12, sharpe: 1.04, max_drawdown_R: 139, avg_R_to_2023: 0.135, avg_R_2024_on: 0.222}
+      hours_55: {trades: 3150, win_rate: 0.19, avg_R: 0.136, profit_factor: 1.09, sharpe: 0.62, max_drawdown_R: 164, avg_R_to_2023: 0.016, avg_R_2024_on: 0.252}
+      higher_costs: "At the wider spreads assumed in the daily tests: +0.08R (t +0.9) for 24 hours, +0.03R (t +0.3) for 55"
+      verdict: NOT SHOWN TO BE BETTER
+      interpretation: "The advantage came before 2024, and 36 and 80 hours also beat 55, so there is no clear pattern pointing to 24"
+
+    - name: Squeeze breakout against the Turtle on gold, Bitcoin and Brent
+      data: IC Markets, trades opened Mar 2021 - Dec 2026, each with its own test's costs
+      squeeze: {trades: 54, win_rate: 0.41, win_loss_ratio: 2.79, profit_factor: 1.92, sharpe: 0.85, t: 2.09}
+      turtle: {trades: 3150, win_rate: 0.19, win_loss_ratio: 4.55, profit_factor: 1.09, sharpe: 0.62, t: 1.35}
+      turtle_at_daily_test_costs: {profit_factor: 1.01, sharpe: 0.06}
+      verdict: NOT CONCLUSIVE
+      interpretation: "The squeeze looks better per trade, but its three markets were picked with hindsight and it made only 54 trades. Total R is not comparable, because a Turtle position can hold 4 units"
+    - name: Echo, one-minute cross-market reversal (code not in this repository)
+      data: IC Markets 1-minute candles, designed on 2018-2023, checked on 2024, 2025 onwards never opened
+      gold_check_year: {avg_R: -0.017, sharpe: -0.51, win_rate: 0.42, win_loss_ratio: 1.33}
+      verdict: FAILED
+      interpretation: "A real reversal effect before costs, about the same size as the cost of trading it"
+
   open_questions:
+    - Does the 24-hour Turtle entry beat 55 hours on new data, compared over the same days?
+    - What do the demo bot's real trades cost, compared with the costs assumed in the backtests?
     - Does the squeeze breakout hold up on new data? (Sharpe 0.92 from 2020, 0.21 before)
     - Does a forecast-vs-actual surprise (from an economic calendar) explain the direction of the first 5 minutes?
     - Do the weekly relationships (dollar, real yields, 2-year yield) support a daily-to-weekly regime model?

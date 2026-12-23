@@ -1,6 +1,6 @@
 # Gold market ontology and trading research
 
-A structured model of what moves the gold price, built in Python, with every link checked against real market data. On top of it sit fourteen trading strategies, each tested on IC Markets broker prices with real spreads, commissions and overnight fees.
+A structured model of what moves the gold price, built in Python, with every link checked against real market data. On top of it sit fifteen trading strategies, each tested on IC Markets broker prices with real spreads, commissions and overnight fees.
 
 **[Open the interactive ontology map →](https://danielbskim.github.io/gold-ontology/)**
 
@@ -16,7 +16,7 @@ The ontology (`ontology/gold_ontology.yaml`) describes the gold market in six la
 | Relationships | 28 links between drivers and gold, each labelled with what the data showed: confirmed, weak, contradicted or not yet tested |
 | News | 18 types of news (US inflation data, Fed decisions, geopolitical shocks, India's budget and more), the drivers each one pushes, and six rules about how gold reacts |
 | Market clock | Trading sessions and US data release times in UK time, with measured gold reactions |
-| Strategies | Fourteen trading ideas, what each one was built on, how it was tested and what happened |
+| Strategies | Fifteen trading ideas, what each one was built on, how it was tested and what happened |
 | Execution | Broker costs, leverage and contract details for IC Markets |
 
 The interactive map (`docs/index.html`) is generated from the YAML by `ontology/make_explorer.py`, so the page and the model never disagree.
@@ -43,6 +43,25 @@ Every strategy was tested out of sample, on years or months kept apart from the 
 | 6 | Turtle trend following, hourly | +0.16R a position across four markets (t +2.0) | In a locked forward test |
 | 7 | Squeeze breakout, daily, six markets | Sharpe 0.92 from 2020 (t +2.5), 0.21 before | Not proven |
 | 7 | Five other daily systems | Sharpe −0.80 to 0.54 from 2020 | Rejected |
+| 8 | Echo, one-minute cross-market reversal | −0.02R a trade on gold in the 2024 check year (Sharpe −0.51) | Rejected |
+
+### Test 6 follow-up: a 24-hour breakout instead of 55
+
+The Turtle rules buy or sell when price breaks its highest or lowest level of the last 55 hours. This test changed that to 24 hours and nothing else, on gold, Bitcoin and Brent from March 2021 to December 2026, after costs. The rule for calling 24 hours better was written down first: it had to win on average result, profit factor and Sharpe ratio, and on average result in both halves of the period. **It won all but the last one, so it is not shown to be better.**
+
+| | 24 hours | 55 hours |
+|---|---|---|
+| Positions | 4,250 | 3,150 |
+| Win rate | 20.2% | 19.3% |
+| Average result | +0.18R | +0.14R |
+| Average result, March 2021 to 2023 | +0.14R | +0.02R |
+| Average result, 2024 on | +0.22R | +0.25R |
+| Sharpe ratio (monthly) | 1.04 | 0.62 |
+| Largest drawdown | 139R | 164R |
+
+Entries of 36 and 80 hours also beat 55, so nothing points to 24 in particular. With the wider spreads assumed in Test 7, the averages fall to +0.08R and +0.03R, too small to rule out luck. The locked forward test keeps its 55-hour rule. The full tables are in [`turtle_entry_hours_report.txt`](results/test6_turtle/turtle_entry_hours_report.txt).
+
+The same rules were also tried on the Nasdaq. From March 2021 it made +0.15R a position after costs (t +0.8), but it lost money in 2025 and 2026. The demo bot now trades gold, Bitcoin and Brent only.
 
 ### Test 7: a search for a high-Sharpe system
 
@@ -59,11 +78,33 @@ Six daily systems were run on six markets (gold, silver, Brent, Bitcoin, the US5
 
 The squeeze breakout came closest. Its profit was spread over five of six markets and six of seven years, but gold made almost half of it, it was weak before 2020, and the best of six systems can look good by luck. Dropping the one losing market would have lifted its Sharpe above 1.0; that was not done, because it would mean choosing the rules after seeing the answer.
 
+For the same reason, a version on gold, Bitcoin and Brent only is shown here as hindsight, not as a pass. Its Sharpe was 1.17 from 2020 on 63 trades, and 0.38 before 2020. On those three markets, for trades opened from March 2021, it compares with the Turtle like this:
+
+| | Squeeze breakout | Turtle, 55 hours |
+|---|---|---|
+| Trades | 54 | 3,150 |
+| Win rate | 40.7% | 19.3% |
+| Average win ÷ loss | 2.79 | 4.55 |
+| Profit factor | 1.92 | 1.09 |
+| Sharpe ratio (monthly) | 0.85 | 0.62 |
+| t | 2.1 | 1.4 |
+
+Each column uses its own test's costs. With Test 7's higher costs the Turtle only about breaks even (profit factor 1.01). Total profit in R is left out, because a Turtle position can hold up to four units.
+
 The combined system has a sizing flaw, found after the test. It sizes each part by its last 126 trading days, and the index dip system had not traded for about a year before February 2023, so it looked almost risk-free and was given about 22 times its usual size. The recorded result stays a fail. No corrected version has been tested, so it says little about whether combining the systems helps. The other five systems do not use this step.
+
+### Test 8: Echo, a one-minute reversal idea
+
+Echo estimates every minute where gold, Bitcoin or Brent should be from what the other markets just did, and bets that a jump nothing else confirms will reverse. It was designed on 2018 to 2023 and checked on 2024.
+
+- **The effect was there before costs.** On gold it made +0.104R a trade from 2018 to 2023 (t +6.3), which fell to +0.029R after costs. That was the best of many versions tried, so it flatters the idea.
+- **It failed the check year.** Gold lost 0.017R a trade in 2024 after costs (Sharpe −0.51). Bitcoin and Brent lost heavily in the design years, and a second version using limit orders lost in all 12 settings on every market.
+
+Data from 2025 onwards was never opened for this idea and stays sealed. The code is not in this repository.
 
 ### What the results add up to
 
-Ten of the fourteen ideas were rejected, and this repository keeps them, because a record of what did not work is part of the evidence. The Turtle strategy's rules are locked with a fingerprint (a hash of the rules) so the forward test cannot be adjusted after the fact. It also runs on an IC Markets **demo** account through `strategies/live_turtle.py`.
+Eleven of the fifteen ideas were rejected, and this repository keeps them, because a record of what did not work is part of the evidence. The Turtle strategy's rules are locked with a fingerprint (a hash of the rules) so the forward test cannot be adjusted after the fact. It also runs on an IC Markets **demo** account through `strategies/live_turtle.py`. A 24-hour version, `strategies/live_turtle_24h.py`, is ready for a later demo test and will not start while the 55-hour bot is running.
 
 Two simulator bugs were found and fixed along the way: a fill model that counted too many same-candle stops, and a trailing stop that could jump past price without triggering. Both are fixed in `strategies/turtle.py`, and the results above come from the corrected code.
 
@@ -91,7 +132,7 @@ Each folder has its own short README. To follow one test from idea to result:
 | 3. ICT OTE + market structure shift | `backtest.py` | `ict_mss_strategy.pine`, `ict_ote_strategy.pine` | `results/test3_ict_mss/` |
 | 4. ICT scalper | `ote_scalper.py` | `ict_ote_scalper.pine` | `results/test4_ict_scalper/` |
 | 5. Regression channel | `regression_channel.py`, `forward_test.py` | | `results/test5_regression_channel/` |
-| 6. Turtle trend following | `turtle.py`, `sweep_trend.py`, `turtle_forward.py`, `live_turtle.py` | `turtle_s2_trailing.pine` | `results/test6_turtle/` |
+| 6. Turtle trend following | `turtle.py`, `sweep_trend.py`, `turtle_entry_hours.py`, `turtle_forward.py`, `live_turtle.py`, `live_turtle_24h.py` | `turtle_s2_trailing.pine` | `results/test6_turtle/` |
 | 7. High-Sharpe system search | `system_lab.py`, `squeeze_breakdown.py` | | `results/test7_system_search/` |
 | Explorations | `quant_lab.py`, `asia_session.py` | | `results/explorations/` |
 

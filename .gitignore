@@ -4,6 +4,7 @@ data/
 # Live demo bot: runtime state and trade log
 results/live_turtle_state*.json
 results/live_turtle_log.csv
+results/live_turtle_24h_log.csv
 
 # Duplicate copies (old names)
 ict_mss_strategy 2.pine

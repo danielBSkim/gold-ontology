@@ -12,8 +12,10 @@ All the Python for the strategy research. The scripts share code (`backtest.py` 
 | `asia_session.py` | Exploration | Overnight Asia-session drift |
 | `regression_channel.py`, `forward_test.py` | 5 | Regression-channel mean reversion and its locked forward test |
 | `turtle.py`, `sweep_trend.py` | 6 | Turtle trend following on every timeframe, markets and trailing-stop versions |
+| `turtle_entry_hours.py` | 6 | Tests a 24-hour breakout against the 55-hour one, with 36 and 80 hours for context |
 | `turtle_forward.py` | 6 | Locked forward test of the best Turtle version |
 | `live_turtle.py` | 6 | Trading bot for the Turtle rules; refuses to run on anything but a demo account |
+| `live_turtle_24h.py` | 6 | The same bot with a 24-hour breakout; won't start while the 55-hour bot is running or has open positions |
 | `system_lab.py` | 7 | Six daily systems on six markets, judged against pass marks fixed in advance |
 | `squeeze_breakdown.py` | 7 | Splits the closest system's results by market, year and direction |
 
