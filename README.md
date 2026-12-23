@@ -49,7 +49,7 @@ Every strategy was tested out of sample, on years or months kept apart from the 
 |---|---|---|---|
 | 1 | Driver-pressure signal | −$0.23/oz a trade on the unseen half (t −0.1) | Rejected |
 | 2 | Trading US data releases | −$1.69/oz a trade on the unseen half (t −0.5) | Rejected |
-| 3 | ICT price action (OTE + market structure shift) | +0.34R a trade, but only 79 trades (t +1.6) | Not proven |
+| 3 | ICT price action (OTE + market structure shift) | Lost 0.25R a trade on the unseen years 2017 to 2019 (26 trades); +0.34R over all 79 trades (t +1.6) | Not proven |
 | 4 | ICT scalper, 1- and 3-minute charts | −0.26R a trade over 28,581 trades (t −12) | Rejected |
 | – | 12-hour regression forecast | No forecasting skill (information coefficient −0.02) | Rejected |
 | – | Asia-session drift | −0.31 basis points a night after costs (t −0.9) | Rejected |

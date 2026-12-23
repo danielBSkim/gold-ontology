@@ -2541,7 +2541,7 @@ id:s_ict_mss a go:Strategy ;
         id:us_data,
         id:us_dollar ;
     go:layer "Strategies" ;
-    go:result "+0.34R a trade, but only 79 trades (t +1.6)" ;
+    go:result "Lost 0.25R a trade on the unseen years 2017 to 2019 (26 trades); +0.34R over all 79 trades (t +1.6)" ;
     go:testedOn id:xauusd_cfd ;
     go:verdict "not_proven" .
 

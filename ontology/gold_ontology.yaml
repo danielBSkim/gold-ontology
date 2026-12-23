@@ -934,10 +934,10 @@ strategies:
       uses: [gold_momentum, london, us_data, us_dollar]
       data: "IC Markets 1-hour legs with 15-minute entries, Apr 2017 - Dec 2026"
       method: "Rules from the trader's own method, fixed before testing; checked by half and by year"
-      result: {all: "+0.34R a trade, 79 trades, t +1.6", first_half: "+0.08R", second_half: "+0.72R", entries_on_1m_charts: "-0.15R"}
+      result: {all: "+0.34R a trade, 79 trades, t +1.6", first_half: "+0.08R", second_half: "+0.72R", unseen_2017_to_2019: "-0.25R a trade, 26 trades", from_2020: "+0.63R a trade, 53 trades", entries_on_1m_charts: "-0.15R"}
       status: not_proven
-      headline: "+0.34R a trade, but only 79 trades (t +1.6)"
-      lesson: "About 8 trades a year is too few to tell skill from luck; the filters that 'helped' were chosen on the same data."
+      headline: "Lost 0.25R a trade on the unseen years 2017 to 2019 (26 trades); +0.34R over all 79 trades (t +1.6)"
+      lesson: "It made money from 2020 and lost on 2017 to 2019, the years nobody had looked at when the rules were fixed. About 8 trades a year is also too few to tell skill from luck; the filters that 'helped' were chosen on the same data."
       files: [backtest.py, ict_mss_strategy.pine]
     - id: s_ict_scalper
       label: ICT scalper (1- and 3-minute charts)
