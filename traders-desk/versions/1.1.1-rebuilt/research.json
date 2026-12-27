@@ -1,0 +1,285 @@
+{
+ "version": "0.9",
+ "asof": "23 December 2026",
+ "drivers": [
+  {
+   "name": "Real yields",
+   "before": -0.44,
+   "since": -0.22,
+   "verdict": "confirmed, weaker since 2022"
+  },
+  {
+   "name": "US dollar",
+   "before": -0.47,
+   "since": -0.36,
+   "verdict": "confirmed"
+  },
+  {
+   "name": "Inflation expectations",
+   "before": 0.2,
+   "since": 0.0,
+   "verdict": "confirmed before 2022, no link since"
+  },
+  {
+   "name": "Fed policy",
+   "before": -0.26,
+   "since": -0.22,
+   "verdict": "confirmed (indirect)"
+  },
+  {
+   "name": "US fiscal worries",
+   "before": -0.29,
+   "since": -0.17,
+   "verdict": "no link of its own: moves against gold only because it moves with real yields"
+  },
+  {
+   "name": "Central bank buying",
+   "before": null,
+   "since": null,
+   "verdict": "not tested yet"
+  },
+  {
+   "name": "PBoC (China) buying",
+   "before": null,
+   "since": null,
+   "verdict": "not tested yet"
+  },
+  {
+   "name": "Shanghai gold premium",
+   "before": null,
+   "since": null,
+   "verdict": "not tested yet"
+  },
+  {
+   "name": "Gold ETF flows",
+   "before": null,
+   "since": null,
+   "verdict": "not tested yet"
+  },
+  {
+   "name": "Jewellery demand",
+   "before": null,
+   "since": null,
+   "verdict": "not tested yet"
+  },
+  {
+   "name": "Festive and wedding season",
+   "before": null,
+   "since": null,
+   "verdict": "not tested yet"
+  },
+  {
+   "name": "India import duty",
+   "before": null,
+   "since": null,
+   "verdict": "not tested yet"
+  },
+  {
+   "name": "Geopolitical risk",
+   "before": 0.05,
+   "since": 0.09,
+   "verdict": "no reliable link"
+  },
+  {
+   "name": "Sanctions and de-dollarisation",
+   "before": null,
+   "since": null,
+   "verdict": "not tested yet"
+  },
+  {
+   "name": "Recession fears",
+   "before": 0.16,
+   "since": -0.08,
+   "verdict": "no real link"
+  },
+  {
+   "name": "Stock market stress",
+   "before": -0.06,
+   "since": -0.12,
+   "verdict": "no real link"
+  },
+  {
+   "name": "Policy uncertainty",
+   "before": 0.02,
+   "since": 0.07,
+   "verdict": "no real link"
+  },
+  {
+   "name": "Futures positioning",
+   "before": null,
+   "since": null,
+   "verdict": "not tested yet"
+  },
+  {
+   "name": "Momentum (12-week trend)",
+   "before": -0.03,
+   "since": 0.0,
+   "verdict": "no link: last week's trend does not predict this week"
+  },
+  {
+   "name": "Gold volatility",
+   "before": -0.1,
+   "since": 0.08,
+   "verdict": "no real link: the sign flipped after 2022"
+  },
+  {
+   "name": "COMEX inventories",
+   "before": null,
+   "since": null,
+   "verdict": "not tested yet"
+  },
+  {
+   "name": "Bitcoin",
+   "before": 0.07,
+   "since": 0.12,
+   "verdict": "no real link"
+  },
+  {
+   "name": "Energy costs",
+   "before": 0.12,
+   "since": 0.07,
+   "verdict": "weak (indirect)"
+  },
+  {
+   "name": "Mining cost (AISC)",
+   "before": null,
+   "since": null,
+   "verdict": "not tested yet"
+  }
+ ],
+ "ideas": [
+  {
+   "name": "Turtle trend following",
+   "test": "Test 6",
+   "status": "forward",
+   "text": "+0.16R a position after overnight fees, on four markets, t 2.0. The 55-hour bot is trading it on your demo account."
+  },
+  {
+   "name": "Regression channel",
+   "test": "Test 5",
+   "status": "forward",
+   "text": "Lost in every backtest version, −0.04R to −0.19R a trade."
+  },
+  {
+   "name": "Squeeze breakout, 3R target",
+   "test": "Test 7",
+   "status": "open",
+   "text": "Sharpe 0.92 from 2020, but only 0.21 before. A near miss."
+  },
+  {
+   "name": "ICT price action",
+   "test": "Test 3",
+   "status": "open",
+   "text": "+0.34R a trade, but −0.25R on the unseen years 2017 to 2019."
+  },
+  {
+   "name": "Driver-pressure signal",
+   "test": "Test 1",
+   "status": "rejected",
+   "text": "+$6.32 an ounce on the first half, −$0.23 on the unseen half."
+  },
+  {
+   "name": "Trading US data releases",
+   "test": "Test 2",
+   "status": "rejected",
+   "text": "The textbook rule lost $1.32 an ounce a trade."
+  },
+  {
+   "name": "ICT scalper",
+   "test": "Test 4",
+   "status": "rejected",
+   "text": "−0.26R a trade on 1-minute gold, over 28,581 trades."
+  },
+  {
+   "name": "12-hour regression forecast",
+   "test": "Exploration",
+   "status": "rejected",
+   "text": "No forecasting skill."
+  },
+  {
+   "name": "Asia-session drift",
+   "test": "Exploration",
+   "status": "rejected",
+   "text": "A small effect before costs, nothing after."
+  },
+  {
+   "name": "Daily multi-market trend",
+   "test": "Test 7",
+   "status": "rejected",
+   "text": "Sharpe 0.47 from 2020."
+  },
+  {
+   "name": "US index dip buying",
+   "test": "Test 7",
+   "status": "rejected",
+   "text": "Sharpe 0.54 from 2020."
+  },
+  {
+   "name": "Trend pullback, 2R target",
+   "test": "Test 7",
+   "status": "rejected",
+   "text": "Sharpe 0.19 from 2020."
+  },
+  {
+   "name": "Pairs: gold/silver, Nasdaq/US500",
+   "test": "Test 7",
+   "status": "rejected",
+   "text": "Sharpe −0.80 from 2020."
+  },
+  {
+   "name": "Trend, dip and pullback combined",
+   "test": "Test 7",
+   "status": "rejected",
+   "text": "Sharpe 0.21 from 2020."
+  },
+  {
+   "name": "Echo, one-minute reversal",
+   "test": "Test 8",
+   "status": "rejected",
+   "text": "Real before costs, gone after them: −0.017R a trade in 2024."
+  },
+  {
+   "name": "Candle continuation",
+   "test": "Test 9",
+   "status": "rejected",
+   "text": "−0.28R a trade on real ticks."
+  }
+ ],
+ "links": [
+  {
+   "name": "Gold market ontology and trading signal research",
+   "text": "Your main write-up, Google Doc",
+   "url": "https://docs.google.com/document/d/1F4E6csYEcjsJdogVmbDx5qamNc0DNgZpbV5sP-x7Bdo/edit"
+  },
+  {
+   "name": "Gold knowledge graph",
+   "text": "Every part and link, to click through",
+   "url": "https://claude.ai/artifact/WMuozJtGQWNojW3tk9QQLJ"
+  },
+  {
+   "name": "55-hour Turtle trades, 2023 to 2026",
+   "text": "Study with charts",
+   "url": "https://claude.ai/artifact/HFQReDbpWV9hXSnLRb3rTa"
+  },
+  {
+   "name": "24-hour Turtle trades, 2023 to 2026",
+   "text": "Study with charts",
+   "url": "https://claude.ai/artifact/Vgn6VYT9MccWm57z1vZSu7"
+  },
+  {
+   "name": "Candle continuation strategy",
+   "text": "Your one-minute idea and how it did",
+   "url": "https://claude.ai/artifact/PPf4w8df8NE7PVutUrjkKw"
+  },
+  {
+   "name": "What moves gold, and can it be traded?",
+   "text": "One-page summary",
+   "url": "https://claude.ai/artifact/7uwMqGuHYFTzEybqNzowJj"
+  },
+  {
+   "name": "gold-ontology on GitHub",
+   "text": "All the project's code",
+   "url": "https://github.com/danielBSkim/gold-ontology"
+  }
+ ]
+}

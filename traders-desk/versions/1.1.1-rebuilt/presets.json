@@ -1,0 +1,241 @@
+[
+ {
+  "id": "turtle55",
+  "test": {
+   "markets": [
+    "gold",
+    "btc",
+    "brent"
+   ],
+   "tf": "H1"
+  },
+  "spec": {
+   "name": "Turtle, 55-hour",
+   "note": "The rules your demo bot trades. Buy when price breaks the highest high of the last 55 hours, sell below the lowest low.",
+   "side": "both",
+   "atr_n": 20,
+   "entry": {
+    "type": "break",
+    "bars": 55
+   },
+   "rules": [],
+   "exits": {
+    "stop_atr": 2,
+    "trail_atr": 4
+   },
+   "adds": {
+    "units": 4,
+    "every_atr": 0.5
+   }
+  }
+ },
+ {
+  "id": "turtle24",
+  "test": {
+   "markets": [
+    "gold",
+    "btc",
+    "brent"
+   ],
+   "tf": "H1"
+  },
+  "spec": {
+   "name": "Turtle, 24-hour",
+   "note": "The same rules with a 24-hour breakout. Built, not started.",
+   "side": "both",
+   "atr_n": 20,
+   "entry": {
+    "type": "break",
+    "bars": 24
+   },
+   "rules": [],
+   "exits": {
+    "stop_atr": 2,
+    "trail_atr": 4
+   },
+   "adds": {
+    "units": 4,
+    "every_atr": 0.5
+   }
+  }
+ },
+ {
+  "id": "squeeze",
+  "test": {
+   "markets": [
+    "gold",
+    "btc",
+    "brent"
+   ],
+   "tf": "D1"
+  },
+  "spec": {
+   "name": "Squeeze breakout, 3R",
+   "note": "After a quiet spell, trade a close beyond the 20-day range on the right side of the 200-day average. Close to Test 7, but with this app's fills and overnight fees, so the numbers will differ a little.",
+   "side": "both",
+   "atr_n": 20,
+   "entry": {
+    "type": "rules",
+    "bars": 20
+   },
+   "rules": [
+    {
+     "a": {
+      "ind": "bbw",
+      "n": 126,
+      "ago": 1
+     },
+     "op": "<",
+     "b": {
+      "ind": "value",
+      "v": 20
+     }
+    },
+    {
+     "a": {
+      "ind": "close",
+      "n": 0,
+      "ago": 0
+     },
+     "op": ">",
+     "b": {
+      "ind": "highest",
+      "n": 20,
+      "ago": 0
+     }
+    },
+    {
+     "a": {
+      "ind": "close",
+      "n": 0,
+      "ago": 0
+     },
+     "op": ">",
+     "b": {
+      "ind": "sma",
+      "n": 200,
+      "ago": 0
+     }
+    }
+   ],
+   "exits": {
+    "stop_atr": 1.5,
+    "target_r": 3,
+    "max_bars": 40
+   },
+   "adds": {
+    "units": 1
+   }
+  }
+ },
+ {
+  "id": "pullback",
+  "test": {
+   "markets": [
+    "gold",
+    "btc",
+    "brent"
+   ],
+   "tf": "D1"
+  },
+  "spec": {
+   "name": "Trend pullback, 2R",
+   "note": "Buy a sharp dip in an uptrend, sell a sharp rise in a downtrend. This one failed Test 7.",
+   "side": "both",
+   "atr_n": 20,
+   "entry": {
+    "type": "rules",
+    "bars": 20
+   },
+   "rules": [
+    {
+     "a": {
+      "ind": "sma",
+      "n": 50,
+      "ago": 0
+     },
+     "op": ">",
+     "b": {
+      "ind": "sma",
+      "n": 200,
+      "ago": 0
+     }
+    },
+    {
+     "a": {
+      "ind": "close",
+      "n": 0,
+      "ago": 0
+     },
+     "op": ">",
+     "b": {
+      "ind": "sma",
+      "n": 200,
+      "ago": 0
+     }
+    },
+    {
+     "a": {
+      "ind": "rsi",
+      "n": 2,
+      "ago": 0
+     },
+     "op": "<",
+     "b": {
+      "ind": "value",
+      "v": 10
+     }
+    }
+   ],
+   "exits": {
+    "stop_atr": 1.5,
+    "target_r": 2,
+    "max_bars": 20
+   },
+   "adds": {
+    "units": 1
+   }
+  }
+ },
+ {
+  "id": "averages",
+  "test": {
+   "markets": [
+    "gold"
+   ],
+   "tf": "H1"
+  },
+  "spec": {
+   "name": "Moving average cross",
+   "note": "The simplest starter: buy when a fast average crosses above a slow one, turn round when it crosses back.",
+   "side": "both",
+   "atr_n": 20,
+   "entry": {
+    "type": "rules",
+    "bars": 20
+   },
+   "rules": [
+    {
+     "a": {
+      "ind": "ema",
+      "n": 20,
+      "ago": 0
+     },
+     "op": "x>",
+     "b": {
+      "ind": "ema",
+      "n": 100,
+      "ago": 0
+     }
+    }
+   ],
+   "exits": {
+    "stop_atr": 3,
+    "flip": true
+   },
+   "adds": {
+    "units": 1
+   }
+  }
+ }
+]

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Trader's desk</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="desk-token" content="%TOKEN%">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css"></head>
+<body>
+<header id="top">
+  <div id="cmdbox"><input id="cmd" autocomplete="off" spellcheck="false" aria-label="Go to a market, area, strategy or result" placeholder="Type to go anywhere: gold h4, test, news"><kbd>Ctrl K</kbd><ul id="hits" hidden></ul></div>
+  <div id="link"></div><div id="clocks"></div>
+</header>
+<div id="tape" aria-label="Live prices"></div>
+<nav id="nav" aria-label="Areas"></nav>
+<main id="main"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="charts.js"></script><script src="app.js"></script><script src="record.js"></script><script src="calendar.js"></script>
+</body></html>

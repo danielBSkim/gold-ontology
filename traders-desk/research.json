@@ -1,0 +1,187 @@
+{
+"version": "0.9",
+"asof": "23 December 2026",
+"drivers": [
+{
+"name": "Real yields",
+"before": -0.44,
+"since": -0.22,
+"verdict": "confirmed, weaker since 2022"
+},
+{
+"name": "US dollar",
+"before": -0.47,
+"since": -0.36,
+"verdict": "confirmed"
+},
+{
+"name": "Inflation expectations",
+"before": 0.2,
+"since": 0.0,
+"verdict": "confirmed before 2022, no link since"
+},
+{
+"name": "Fed policy",
+"before": -0.26,
+"since": -0.22,
+"verdict": "confirmed (indirect)"
+},
+{
+"name": "US fiscal worries",
+"before": -0.29,
+"since": -0.17,
+"verdict": "no link of its own: moves against gold only because it moves with real yields"
+},
+{
+"name": "Central bank buying",
+"before": null,
+"since": null,
+"verdict": "not tested yet"
+},
+{
+"name": "PBoC (China) buying",
+"before": null,
+"since": null,
+"verdict": "not tested yet"
+},
+{
+"name": "Shanghai gold premium",
+"before": null,
+"since": null,
+"verdict": "not tested yet"
+},
+{
+"name": "Gold ETF flows",
+"before": null,
+"since": null,
+"verdict": "not tested yet"
+},
+{
+"name": "Jewellery demand",
+"before": null,
+"since": null,
+"verdict": "not tested yet"
+},
+{
+"name": "Festive and wedding season",
+"before": null,
+"since": null,
+"verdict": "not tested yet"
+},
+{
+"name": "India import duty",
+"before": null,
+"since": null,
+"verdict": "not tested yet"
+},
+{
+"name": "Geopolitical risk",
+"before": 0.05,
+"since": 0.09,
+"verdict": "no reliable link"
+},
+{
+"name": "Sanctions and de-dollarisation",
+"before": null,
+"since": null,
+"verdict": "not tested yet"
+},
+{
+"name": "Recession fears",
+"before": 0.16,
+"since": -0.08,
+"verdict": "no real link"
+},
+{
+"name": "Stock market stress",
+"before": -0.06,
+"since": -0.12,
+"verdict": "no real link"
+},
+{
+"name": "Policy uncertainty",
+"before": 0.02,
+"since": 0.07,
+"verdict": "no real link"
+},
+{
+"name": "Futures positioning",
+"before": null,
+"since": null,
+"verdict": "not tested yet"
+},
+{
+"name": "Momentum (12-week trend)",
+"before": -0.03,
+"since": 0.0,
+"verdict": "no link: last week's trend does not predict this week"
+},
+{
+"name": "Gold volatility",
+"before": -0.1,
+"since": 0.08,
+"verdict": "no real link: the sign flipped after 2022"
+},
+{
+"name": "COMEX inventories",
+"before": null,
+"since": null,
+"verdict": "not tested yet"
+},
+{
+"name": "Bitcoin",
+"before": 0.07,
+"since": 0.12,
+"verdict": "no real link"
+},
+{
+"name": "Energy costs",
+"before": 0.12,
+"since": 0.07,
+"verdict": "weak (indirect)"
+},
+{
+"name": "Mining cost (AISC)",
+"before": null,
+"since": null,
+"verdict": "not tested yet"
+}
+],
+"links": [
+{
+"name": "Gold market ontology and trading signal research",
+"text": "Your main write-up, Google Doc",
+"url": "https://docs.google.com/document/d/1F4E6csYEcjsJdogVmbDx5qamNc0DNgZpbV5sP-x7Bdo/edit"
+},
+{
+"name": "Gold knowledge graph",
+"text": "Every part and link, to click through",
+"url": "https://claude.ai/artifact/WMuozJtGQWNojW3tk9QQLJ"
+},
+{
+"name": "55-hour Turtle trades, 2023 to 2026",
+"text": "Study with charts",
+"url": "https://claude.ai/artifact/HFQReDbpWV9hXSnLRb3rTa"
+},
+{
+"name": "24-hour Turtle trades, 2023 to 2026",
+"text": "Study with charts",
+"url": "https://claude.ai/artifact/Vgn6VYT9MccWm57z1vZSu7"
+},
+{
+"name": "Candle continuation strategy",
+"text": "Your one-minute idea and how it did",
+"url": "https://claude.ai/artifact/PPf4w8df8NE7PVutUrjkKw"
+},
+{
+"name": "What moves gold, and can it be traded?",
+"text": "One-page summary",
+"url": "https://claude.ai/artifact/7uwMqGuHYFTzEybqNzowJj"
+},
+{
+"name": "gold-ontology on GitHub",
+"text": "All the project's code",
+"url": "https://github.com/danielBSkim/gold-ontology"
+}
+]
+}
