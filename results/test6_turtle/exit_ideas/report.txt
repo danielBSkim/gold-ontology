@@ -1,0 +1,50 @@
+0. NEW SIMULATOR AGAINST THE PUBLISHED ONE, current exit
+  gold: 1813 and 1813 trades, identical: True
+  btc: 1840 and 1840 trades, identical: True
+  brent: 1809 and 1809 trades, identical: True
+
+1. CHOOSE: gold, Bitcoin, Brent, opened from 2023
+                 trades  win %  avg win  avg loss  avg R  total R  profit factor  monthly Sharpe  max drop R     t  20R+ wins  20R+ total  slipped away  slipped avg R
+Current          2943.0  19.81     8.84     -1.94   0.20   580.98           1.13            1.08      141.89  1.86       55.0     1583.62         434.0          -0.42
+Break-even       3193.0  19.70     7.70     -1.74   0.12   379.70           1.09            0.68      156.08  1.27       51.0     1451.59         485.0           0.33
+Keep half        3248.0  20.54     8.20     -1.94   0.14   454.94           1.09            0.94      136.95  1.56       40.0     1121.17         287.0          -1.49
+Closer stop      3497.0  22.65     6.73     -1.83   0.11   370.85           1.07            0.68      145.65  1.30       34.0      945.75         455.0           0.66
+Sell half early  2943.0  20.52     8.16     -1.95   0.13   376.38           1.08            0.83      144.00  1.52       16.0      363.19         254.0          -1.55
+Stall            3192.0  20.46     8.21     -1.92   0.15   474.08           1.10            0.83      163.54  1.54       46.0     1334.35         457.0          -0.34
+
+Total R by market
+market           brent    btc   gold
+idea                                
+Current           10.0  282.0  289.0
+Break-even       -41.0  181.0  239.0
+Keep half         25.0  217.0  212.0
+Closer stop      -24.0  149.0  246.0
+Sell half early   15.0  190.0  172.0
+Stall            -15.0  209.0  280.0
+
+Total R by year
+time              2023   2024   2025   2026
+idea                                       
+Current          110.0  108.0  201.0  162.0
+Break-even        63.0   33.0  110.0  174.0
+Keep half         93.0   37.0  168.0  157.0
+Closer stop       74.0    0.0   58.0  238.0
+Sell half early   35.0   76.0  131.0  135.0
+Stall             45.0   79.0  143.0  207.0
+
+Qualified: none. PICK: None
+
+Nearby settings, context only
+                         trades  win %  avg win  avg loss  avg R  total R  profit factor  monthly Sharpe  max drop R     t  20R+ wins  20R+ total  slipped away  slipped avg R
+Break-even at 2 ATR      3559.0  17.56     6.86     -1.36   0.08   287.31           1.07            0.53      168.73  1.03       45.0     1269.36         440.0           0.40
+Break-even at 4 ATR      2983.0  20.45     8.36     -1.92   0.19   552.41           1.12            1.02      141.83  1.78       53.0     1532.21         444.0          -0.23
+Keep half from 6R        3508.0  25.29     6.34     -1.99   0.12   404.00           1.08            0.84      161.15  1.46       37.0     1023.42         212.0          -0.35
+Keep half from 12R       2999.0  19.77     8.81     -1.94   0.19   560.12           1.12            1.06      131.41  1.81       54.0     1527.70         436.0          -0.45
+Keep a third from 8R     3054.0  20.46     8.51     -1.95   0.19   594.48           1.13            1.15      166.14  1.93       51.0     1473.37         387.0          -0.27
+Keep two thirds from 8R  3536.0  20.39     7.96     -1.95   0.07   255.16           1.05            0.55      162.55  0.94       21.0      573.15         309.0          -1.53
+Stop 2.5 ATR             3792.0  25.13     5.41     -1.75   0.05   181.83           1.04            0.34      197.84  0.70       22.0      580.74         443.0           1.13
+Stop 5 ATR               2542.0  17.27    11.11     -2.01   0.26   648.95           1.15            0.96      171.83  1.87       64.0     2148.11         384.0          -1.24
+Sell half at 6R          2943.0  25.48     6.27     -2.00   0.11   327.79           1.07            0.78      153.38  1.42       10.0      230.59         266.0           0.66
+Sell half at 12R         2943.0  19.81     8.63     -1.94   0.16   458.22           1.10            0.90      148.01  1.67       23.0      541.91         430.0          -0.45
+Stall 12 hours           3520.0  22.67     6.90     -1.88   0.11   395.16           1.08            0.72      168.91  1.32       41.0     1149.92         458.0           0.17
+Stall 48 hours           3021.0  20.13     8.71     -1.94   0.21   619.39           1.13            1.12      143.08  1.98       53.0     1530.60         442.0          -0.40

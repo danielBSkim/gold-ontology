@@ -1,6 +1,6 @@
 # Gold market ontology and trading research
 
-A structured model of what moves the gold price, built in Python, with every link labelled by its evidence: tested on real market data, or marked as untested. On top of it sit fifteen trading strategies, each tested on IC Markets broker prices with real spreads, commissions and overnight fees.
+A structured model of what moves the gold price, built in Python, with every link labelled by its evidence: tested on real market data, or marked as untested. On top of it sit sixteen trading strategies, each tested on IC Markets broker prices with real spreads, commissions and overnight fees.
 
 **[Open the interactive ontology map →](https://danielbskim.github.io/gold-ontology/)** · **[Explore the full knowledge graph →](https://danielbskim.github.io/gold-ontology/graph.html)**
 
@@ -18,14 +18,14 @@ The ontology (`ontology/gold_ontology.yaml`) describes the gold market in layers
 | Mining and supply | 46 parts of the supply chain and 71 links, from mining companies down to the materials their equipment is made of |
 | Markets | How gold is traded: 33 products, venues, participants and mechanisms (futures, spot, CFDs, ETFs) and the 62 links between them, with published sources |
 | Market clock | Trading sessions and US data release times in UK time, with measured gold reactions |
-| Strategies | Fifteen trading ideas, what each one was built on, how it was tested and what happened |
+| Strategies | Sixteen trading ideas, what each one was built on, how it was tested and what happened |
 | Execution | Broker costs, leverage and contract details for IC Markets |
 
 Both web pages are generated from the YAML, so the pages and the model never disagree.
 
 ### A knowledge graph you can query
 
-All the layers join into one graph of 143 connected things and 269 links. It is also saved in RDF, the standard format for knowledge graphs (`ontology/gold_ontology.ttl`), and checked against written rules (SHACL, in `ontology/shapes.ttl`) each time it is built. `ontology/ask.py` answers questions in SPARQL, such as which news reaches gold through a link that held up in the data. The answers are in [`results/ontology/questions.md`](results/ontology/questions.md). It can also trace a shock step by step:
+All the layers join into one graph of 144 connected things and 272 links. It is also saved in RDF, the standard format for knowledge graphs (`ontology/gold_ontology.ttl`), and checked against written rules (SHACL, in `ontology/shapes.ttl`) each time it is built. `ontology/ask.py` answers questions in SPARQL, such as which news reaches gold through a link that held up in the data. The answers are in [`results/ontology/questions.md`](results/ontology/questions.md). It can also trace a shock step by step:
 
 ```
 py ontology/ask.py trace natural_gas
@@ -58,6 +58,7 @@ Every strategy was tested out of sample, on years or months kept apart from the 
 | 7 | Squeeze breakout, daily, six markets | Sharpe 0.92 from 2020 (t +2.5), 0.21 before | Not proven |
 | 7 | Five other daily systems | Sharpe −0.80 to 0.54 from 2020 | Rejected |
 | 8 | Echo, one-minute cross-market reversal | −0.02R a trade on gold in the 2024 check year (Sharpe −0.51) | Rejected |
+| 9 | Candle continuation, 1-minute to 1-hour | −0.28R a trade on real ticks with 1-minute candles (t −13.6); −0.02R on 1-hour candles (t −1.8) | Rejected |
 
 ### Test 6 follow-up: a 24-hour breakout instead of 55
 
@@ -114,11 +115,41 @@ Echo estimates every minute where gold, Bitcoin or Brent should be from what the
 - **The effect was there before costs.** On gold it made +0.104R a trade from 2018 to 2023 (t +6.3), which fell to +0.029R after costs. That was the best of many versions tried, so it flatters the idea.
 - **It failed the check year.** Gold lost 0.017R a trade in 2024 after costs (Sharpe −0.51). Bitcoin and Brent lost heavily in the design years, and a second version using limit orders lost in all 12 settings on every market.
 
-Data from 2025 onwards was never opened for this idea and stays sealed. The rules, costs and results are in [`RULES.md`](results/test8_echo/RULES.md), and the research scripts are in [`strategies/echo/`](strategies/echo/).
+Data from 2025 onwards was never opened for this idea, though Test 9 has since used gold's. The rules, costs and results are in [`RULES.md`](results/test8_echo/RULES.md), and the research scripts are in [`strategies/echo/`](strategies/echo/).
+
+### Test 9: candle continuation
+
+When gold moves $0.20 from a new candle's open, this idea joins the move with a $0.50 stop, moves the stop to break-even once the trade is 1R in profit, then trails 1R behind the best price. It was also tried with a stop of one average candle, on candles from 1 minute to 1 hour. The rules were written down before each version was run. **Every version failed.**
+
+| Average result a trade, after costs | 2018 to 2023 | 2024 | 2025 to 18 Dec 2026 |
+|---|---|---|---|
+| 1-minute candles, $0.50 stop | −0.17R | −0.06R | +0.60R (false) |
+| 5-minute candles, $0.50 stop | −0.18R | −0.06R | +0.54R (false) |
+| 15-minute candles, $0.50 stop | −0.17R | −0.03R | +0.65R (false) |
+| 5-minute candles, average-candle stop | −0.15R | −0.07R | −0.01R |
+| 15-minute candles, average-candle stop | −0.08R | −0.02R | 0.00R |
+| 1-hour candles, average-candle stop | −0.04R | 0.00R | +0.02R |
+
+- **The big profits were not real.** A candle does not say which of its prices came first, and by 2025 gold's normal minute was several times bigger than the $0.50 stop. Random prices with the same candle sizes also showed +0.25R to +0.33R.
+- **Real ticks settled it.** On four weeks of IC Markets ticks from 2026, with orders filled 250 milliseconds late, all nine versions with the $0.50 stop lost between 0.28R and 0.39R a trade. MT5 had no ticks for 2025.
+- **The 1-hour version came closest and still lost:** −0.02R a trade over 12,205 trades (t −1.8).
+
+A related version, a breakout of the first 15 minutes after the London and New York opens, also failed (−0.01R in 2018 to 2023, −0.07R in 2024). The rules and results are in [`results/test9_candle_continuation/`](results/test9_candle_continuation/README.md), and the code is in [`strategies/candle_continuation/`](strategies/candle_continuation/).
+
+### Intraday search: 231 tests, then 22 more
+
+30 kinds of intraday idea were tried on gold, silver, Brent, Bitcoin and the Nasdaq, 231 tests in all, with the settings averaged instead of picked. The three that met the marks were joined into one system, "Open Drive", and opened once on 2025 and 2026. **It failed:** Sharpe 0.73 (mark 1.0) and t 1.04 (mark 2.0). The same rules on 11 new markets lost money together. Rules, results and charts are in [`results/intraday_lab/`](results/intraday_lab/README.md). This search is not in the ontology yet.
+
+![Most intraday ideas lose to costs](results/intraday_lab/families.png)
+
+### Turtle follow-ups: Monte Carlo and exits
+
+- **Is it luck?** 10,000 redrawn histories say luck alone reaches the 55-hour result 3.3% of the time and the 24-hour result 2.3%, against a limit of 2.5%. So 55 hours narrowly failed and 24 hours narrowly passed. At 1% risk a unit, both halve the account from a peak in over 90% of simulated years. See [55 hours](results/test6_turtle/monte_carlo_55h/RESULT.md) and [24 hours](results/test6_turtle/monte_carlo_24h/RESULT.md).
+- **Can an exit keep more profit?** Five exits were tested and none beat the current one. A sixth, "keep a third", passed a check on the years before 2023, but by too little to rule out luck (t 0.7). See [the exit tests](results/test6_turtle/exit_ideas/RESULT.md).
 
 ### What the results add up to
 
-Eleven of the fifteen ideas were rejected, and this repository keeps them, because a record of what did not work is part of the evidence. The Turtle strategy's rules are locked with a fingerprint (a hash of the rules) so the forward test cannot be adjusted after the fact. It also runs on an IC Markets **demo** account through `strategies/live_turtle.py`. A 24-hour version, `strategies/live_turtle_24h.py`, is ready for a later demo test and will not start while the 55-hour bot is running.
+Twelve of the sixteen ideas were rejected, and this repository keeps them, because a record of what did not work is part of the evidence. The Turtle strategy's rules are locked with a fingerprint (a hash of the rules) so the forward test cannot be adjusted after the fact. It also runs on an IC Markets **demo** account through `strategies/live_turtle.py`. A 24-hour version, `strategies/live_turtle_24h.py`, is ready for a later demo test and will not start while the 55-hour bot is running.
 
 Two simulator bugs were found and fixed along the way: a fill model that counted too many same-candle stops, and a trailing stop that could jump past price without triggering. Both are fixed in `strategies/turtle.py`, and the results above come from the corrected code.
 
@@ -131,6 +162,7 @@ gold-ontology/
 ├── docs/          the interactive ontology map (served as the project web page)
 ├── ontology/      the ontology itself and the scripts that measure and draw it
 ├── strategies/    Python backtests, forward tests and the demo trading bot
+├── traders-desk/  a desktop app for backtests, results, news and watching the demo bots
 ├── results/       reports, charts and trade lists, one folder per test
 ├── tradingview/   Pine Script versions of the strategies for TradingView
 └── metatrader/    MetaTrader 5 indicators for the 55- and 24-hour Turtle channels
@@ -149,7 +181,17 @@ Each folder has its own short README. To follow one test from idea to result:
 | 6. Turtle trend following | `turtle.py`, `sweep_trend.py`, `turtle_entry_hours.py`, `turtle_forward.py`, `live_turtle.py`, `live_turtle_24h.py` | `turtle_s2_trailing.pine` | `results/test6_turtle/` |
 | 7. High-Sharpe system search | `system_lab.py`, `squeeze_breakdown.py`, `squeeze_vs_turtle.py` | | `results/test7_system_search/` |
 | 8. Echo, one-minute reversal | `echo/` | | `results/test8_echo/` |
+| 9. Candle continuation | `candle_continuation/` | | `results/test9_candle_continuation/` |
+| Intraday search | `intraday_lab/` | | `results/intraday_lab/` |
+| Turtle Monte Carlo | `turtle_monte_carlo/` | | `results/test6_turtle/monte_carlo_55h/`, `monte_carlo_24h/` |
+| Turtle exits | `turtle_exits/` | | `results/test6_turtle/exit_ideas/` |
 | Explorations | `quant_lab.py`, `asia_session.py` | | `results/explorations/` |
+
+## Trader's desk
+
+[`traders-desk/`](traders-desk/README.md) is a Windows desktop app that brings the project together: live prices, a test lab, a ranked record of every test, a profit calendar, news and the state of the demo bots. It reads MetaTrader 5 and cannot place, change or close a trade. Older versions are in [`traders-desk/versions/`](traders-desk/versions/README.md).
+
+![The Track record, with made-up live prices](traders-desk/screenshots/track-record.png)
 
 ## Running it
 

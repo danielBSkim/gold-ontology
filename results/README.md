@@ -10,9 +10,11 @@ One folder per test, written by the scripts in `strategies/` and `ontology/`. Ea
 | `test3_ict_mss/` | ICT OTE + market structure shift |
 | `test4_ict_scalper/` | ICT scalper (gold and US100, minute and daily) |
 | `test5_regression_channel/` | Regression channel (created when the script runs) |
-| `test6_turtle/` | Turtle trend following, including the 24-hour against 55-hour entry test |
-| `test7_system_search/` | Six daily systems: the fixed rules (`RULES.md`), results table, squeeze breakout breakdown and its comparison with the Turtle |
+| `test6_turtle/` | Turtle trend following: the 24-hour against 55-hour entry test, illustrated trades, Monte Carlo (`monte_carlo_55h/`, `monte_carlo_24h/`) and exits (`exit_ideas/`) |
+| `test7_system_search/` | Six daily systems: the fixed rules (`RULES.md`), results table, squeeze breakout breakdown and its comparison with the Turtle, with charts |
 | `test8_echo/` | Echo, a one-minute reversal idea: the fixed rules and recorded results (`RULES.md`) |
+| `test9_candle_continuation/` | Candle continuation and the session-open breakout: rules, results and drawings |
+| `intraday_lab/` | The intraday search: 231 tests, the "Open Drive" system and 11 more markets |
 | `explorations/` | Regression forecast and Asia-session drift |
 
 The demo bot's own log and state files are kept out of the repository.

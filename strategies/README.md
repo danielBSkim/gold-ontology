@@ -19,6 +19,15 @@ All the Python for the strategy research. The scripts share code (`backtest.py` 
 | `system_lab.py` | 7 | Six daily systems on six markets, judged against pass marks fixed in advance |
 | `squeeze_breakdown.py` | 7 | Splits the closest system's results by market, year and direction |
 | `squeeze_vs_turtle.py` | 7 | Compares the squeeze breakout with the Turtle on the same dates |
+| `system_lab_growth.py`, `growth_chart.py` | 7 | Growth of the six daily systems, and its chart |
+| `candle_continuation/` | 9 | Candle continuation on 1-minute to 1-hour candles, its trailing stop, the tick check and the session-open breakout |
+| `intraday_lab/` | Intraday search | 231 intraday tests on five markets, then the same rules on 11 more |
+| `turtle_monte_carlo/` | 6 | Luck and account-risk simulations of the Turtle trades |
+| `turtle_exits/` | 6 | Exits that try to keep more profit when a trade turns back. `first_exit_test.py` is an earlier attempt with no recorded result |
+| `turtle_study/` | 6 | Exports and draws the trades in the two illustrated studies |
+| `first_versions/` | 6, 7 | Early versions of the 24-hour Turtle test and bot, kept for the record and replaced by the scripts above |
 | `echo/` | 8 | The research scripts for Echo, a one-minute reversal idea (own README) |
 
 Each script's opening comment lists its commands. Run them from the project folder, for example `py strategies/turtle.py markets`. Results go to `results/<test>/`.
+
+The research folders (`candle_continuation/`, `intraday_lab/`, `turtle_*`) are kept as they were used, with only file locations updated. Some steps read price files, trade lists or files saved by an earlier step that are not published here, so they do not all run from a fresh copy.

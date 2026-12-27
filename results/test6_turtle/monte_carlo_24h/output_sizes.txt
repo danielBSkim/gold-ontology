@@ -1,0 +1,10 @@
+0.10% backtest: 50% fall   0.0% | 30% fall   0.1% | worst drop 50/95 11.0 / 19.5 | year 5/50/95 -9.0 / 14.4 / 45.8 | loses 16.8%
+0.10% half    : 50% fall   0.0% | 30% fall   0.5% | worst drop 50/95 13.1 / 23.4 | year 5/50/95 -15.7 / 6.2 / 35.8 | loses 33.7%
+0.25% backtest: 50% fall   1.1% | 30% fall  31.5% | worst drop 50/95 25.8 / 42.8 | year 5/50/95 -24.0 / 34.1 / 144.2 | loses 19.8%
+0.25% half    : 50% fall   4.8% | 30% fall  51.3% | worst drop 50/95 30.3 / 49.8 | year 5/50/95 -37.2 / 11.2 / 104.4 | loses 37.8%
+0.50% backtest: 50% fall  39.1% | 30% fall  95.7% | worst drop 50/95 46.5 / 69.4 | year 5/50/95 -48.8 / 56.4 / 410.6 | loses 25.5%
+0.50% half    : 50% fall  59.1% | 30% fall  98.6% | worst drop 50/95 53.3 / 76.6 | year 5/50/95 -65.1 / 8.0 / 256.2 | loses 45.8%
+0.75% backtest: 50% fall  82.7% | 30% fall 100.0% | worst drop 50/95 62.5 / 84.5 | year 5/50/95 -69.1 / 60.9 / 819.5 | loses 31.8%
+0.75% half    : 50% fall  92.6% | 30% fall 100.0% | worst drop 50/95 70.0 / 89.8 | year 5/50/95 -82.7 / -7.5 / 437.6 | loses 52.8%
+1.00% backtest: 50% fall  97.6% | 30% fall 100.0% | worst drop 50/95 74.7 / 92.7 | year 5/50/95 -83.2 / 47.3 / 1,355.6 | loses 38.4%
+1.00% half    : 50% fall  99.5% | 30% fall 100.0% | worst drop 50/95 81.6 / 96.0 | year 5/50/95 -92.2 / -29.5 / 611.9 | loses 60.1%

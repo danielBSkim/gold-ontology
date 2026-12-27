@@ -1,0 +1,30 @@
+2164 trades, 207 weeks, total 496.6R, real worst drop 135.1R, worst trade -9.62R, best 56.5R
+mean per trade 0.229R; average year 125R
+block  4 one year backtest edge total 5/50/95: -89.2 / 123.2 / 346.5 | loses 17.1% | worst drop 50/95/99: 99.8 / 191.9 / 244.4 | >= real total 0.37%
+block  4 one year half edge     total 5/50/95: -152.7 / 60.8 / 285.0 | loses 31.9% | worst drop 50/95/99: 119.1 / 233.0 / 291.8 | >= real total 0.11%
+block  4 one year no edge       total 5/50/95: -216.9 / -1.3 / 223.9 | loses 50.5% | worst drop 50/95/99: 144.7 / 281.0 / 343.6 | >= real total 0.05%
+block  4 full     backtest edge total 5/50/95: 66.4 / 494.0 / 930.9 | loses 2.8% | worst drop 50/95/99: 164.9 / 295.9 / 381.4 | >= real total 49.68%
+block  4 full     half edge     total 5/50/95: -187.0 / 245.9 / 685.2 | loses 17.3% | worst drop 50/95/99: 216.5 / 412.5 / 531.1 | >= real total 17.49%
+block  4 full     no edge       total 5/50/95: -438.3 / -2.6 / 440.4 | loses 50.4% | worst drop 50/95/99: 300.5 / 581.8 / 720.8 | >= real total 3.26%
+block  1 one year backtest edge total 5/50/95: -98.4 / 123.0 / 348.9 | loses 18.2% | worst drop 50/95/99: 104.0 / 204.3 / 259.7 | >= real total 0.43%
+block  1 one year half edge     total 5/50/95: -161.9 / 60.7 / 286.5 | loses 32.8% | worst drop 50/95/99: 123.4 / 245.9 / 309.6 | >= real total 0.11%
+block  1 one year no edge       total 5/50/95: -225.8 / -1.8 / 225.0 | loses 50.4% | worst drop 50/95/99: 147.8 / 291.5 / 363.3 | >= real total 0.04%
+block  1 full     backtest edge total 5/50/95: 42.1 / 496.2 / 937.0 | loses 3.5% | worst drop 50/95/99: 172.3 / 316.5 / 410.7 | >= real total 49.90%
+block  1 full     half edge     total 5/50/95: -207.3 / 247.8 / 690.2 | loses 18.7% | worst drop 50/95/99: 222.8 / 430.7 / 562.2 | >= real total 18.33%
+block  1 full     no edge       total 5/50/95: -458.2 / -0.5 / 444.1 | loses 50.1% | worst drop 50/95/99: 306.1 / 599.1 / 745.9 | >= real total 3.36%
+block 13 one year backtest edge total 5/50/95: -42.0 / 125.5 / 296.7 | loses 10.9% | worst drop 50/95/99: 88.1 / 161.7 / 202.6 | >= real total 0.01%
+block 13 one year half edge     total 5/50/95: -106.3 / 63.3 / 236.6 | loses 27.0% | worst drop 50/95/99: 105.8 / 198.0 / 246.3 | >= real total 0.00%
+block 13 one year no edge       total 5/50/95: -170.8 / 1.0 / 176.0 | loses 49.6% | worst drop 50/95/99: 131.0 / 244.3 / 298.9 | >= real total 0.00%
+block 13 full     backtest edge total 5/50/95: 158.7 / 494.7 / 829.9 | loses 0.8% | worst drop 50/95/99: 139.4 / 228.2 / 283.1 | >= real total 49.56%
+block 13 full     half edge     total 5/50/95: -94.2 / 246.9 / 585.0 | loses 11.7% | worst drop 50/95/99: 178.6 / 323.1 / 403.8 | >= real total 11.61%
+block 13 full     no edge       total 5/50/95: -345.7 / -1.2 / 340.1 | loses 50.3% | worst drop 50/95/99: 253.0 / 482.6 / 595.9 | >= real total 0.77%
+
+shuffled weeks: worst drop 5/50/95/99 118.3 / 171.0 / 265.6 / 315.7; as bad or worse than real 84.0%
+account a 1% all backtest edge: year % 5/50/95 -79.9 / 45.9 / 1,144.3 | loses 38.0% | worst drop % 50/95 68.8 / 89.8 | 30% 100.0% 50% 91.9% 70% 47.0%
+account a 1% all half edge    : year % 5/50/95 -89.3 / -21.9 / 571.5 | loses 57.9% | worst drop % 50/95 76.4 / 93.8 | 30% 100.0% 50% 97.5% 70% 66.5%
+account a 1% all no edge      : year % 5/50/95 -94.4 / -58.2 / 267.1 | loses 75.0% | worst drop % 50/95 83.5 / 96.4 | 30% 100.0% 50% 99.3% 70% 81.9%
+   real order, full history: growth 433%, worst drop 79.9%
+account b gold 2% backtest edge: year % 5/50/95 -89.0 / 83.3 / 3,830.2 | loses 37.3% | worst drop % 50/95 79.6 / 95.8 | 30% 100.0% 50% 99.1% 70% 74.4%
+account b gold 2% half edge    : year % 5/50/95 -95.2 / -17.8 / 1,703.3 | loses 54.2% | worst drop % 50/95 85.7 / 97.8 | 30% 100.0% 50% 99.8% 70% 86.4%
+account b gold 2% no edge      : year % 5/50/95 -97.9 / -63.0 / 731.6 | loses 70.3% | worst drop % 50/95 90.8 / 98.9 | 30% 100.0% 50% 100.0% 70% 94.0%
+   real order, full history: growth 1273%, worst drop 92.8%
