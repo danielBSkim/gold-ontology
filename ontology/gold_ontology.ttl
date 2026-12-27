@@ -1129,6 +1129,24 @@ id:lbma_auction_pm a go:Session ;
     go:source id:s_asia_session ;
     go:target id:xauusd_cfd .
 
+<https://danielbskim.github.io/gold-ontology/id/link/s_candle_continuation-built_on-gold_momentum> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_candle_continuation ;
+    go:target id:gold_momentum .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_candle_continuation-built_on-gold_volatility> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_candle_continuation ;
+    go:target id:gold_volatility .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_candle_continuation-tested_on-xauusd_cfd> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:testedOn ;
+    go:source id:s_candle_continuation ;
+    go:target id:xauusd_cfd .
+
 <https://danielbskim.github.io/gold-ontology/id/link/s_daily_combo-built_on-equity_stress> a go:Link ;
     go:evidence "described" ;
     go:kind go:builtOn ;
@@ -1754,7 +1772,7 @@ id:rollover a go:Session ;
 
 <https://danielbskim.github.io/gold-ontology/schema> a owl:Ontology ;
     rdfs:label "Gold market ontology"@en ;
-    owl:versionInfo "0.8" .
+    owl:versionInfo "0.9" .
 
 go:evidence a owl:DatatypeProperty .
 
@@ -2167,6 +2185,16 @@ id:retail_traders a go:Participant ;
     go:trades id:gold_etfs,
         id:micro_futures,
         id:xauusd_cfd .
+
+id:s_candle_continuation a go:Strategy ;
+    rdfs:label "Candle continuation, 1-minute to 1-hour"@en ;
+    rdfs:comment "When gold moves $0.20 from a new candle's open, join the move with a $0.50 stop, go to break-even at 1R, then trail 1R behind the best price. Also tried with a stop of one average candle, and as a breakout of the first 15 minutes after the London and New York opens."@en ;
+    go:builtOn id:gold_momentum,
+        id:gold_volatility ;
+    go:layer "Strategies" ;
+    go:result "Real ticks, 1-minute candles: -0.28R a trade (t -13.6); best timeframe, 1 hour: -0.02R over 12,205 trades (t -1.8)" ;
+    go:testedOn id:xauusd_cfd ;
+    go:verdict "rejected" .
 
 id:s_ict_scalper a go:Strategy ;
     rdfs:label "ICT scalper (1- and 3-minute charts)"@en ;
@@ -2873,9 +2901,6 @@ id:gold_miner_equities a go:Asset ;
 go:uses a owl:ObjectProperty ;
     rdfs:label "uses"@en .
 
-go:testedOn a owl:ObjectProperty ;
-    rdfs:label "was tested on"@en .
-
 id:central_bank_buying a go:Driver ;
     rdfs:label "Central bank buying"@en ;
     rdfs:comment "Central banks diversify reserves away from the dollar."@en ;
@@ -2888,10 +2913,8 @@ id:real_yields a go:Driver ;
     go:influences id:gold_price ;
     go:layer "Drivers" .
 
-go:Strategy a owl:Class ;
-    rdfs:label "Strategy"@en ;
-    rdfs:comment "A trading rule built on parts of the ontology (strategy layer)."@en ;
-    rdfs:subClassOf go:Thing .
+go:testedOn a owl:ObjectProperty ;
+    rdfs:label "was tested on"@en .
 
 id:equity_stress a go:Driver ;
     rdfs:label "Stock market stress"@en ;
@@ -2906,6 +2929,11 @@ id:mining_cost a go:Driver ;
     go:affects id:gold_miner_equities ;
     go:influences id:gold_price ;
     go:layer "Drivers" .
+
+go:Strategy a owl:Class ;
+    rdfs:label "Strategy"@en ;
+    rdfs:comment "A trading rule built on parts of the ontology (strategy layer)."@en ;
+    rdfs:subClassOf go:Thing .
 
 id:energy_costs a go:Driver ;
     rdfs:label "Energy costs"@en ;
@@ -2941,13 +2969,6 @@ id:fed_policy a go:Driver ;
         id:us_dollar ;
     go:layer "Drivers" .
 
-id:gold_volatility a go:Driver ;
-    rdfs:label "Gold volatility"@en ;
-    rdfs:comment "Unlike stocks, gold volatility tends to rise when gold rallies."@en ;
-    go:influences id:gold_price ;
-    go:layer "Drivers" ;
-    go:triggers id:margin_calls .
-
 id:mine_supply a go:Output ;
     rdfs:label "Mine production"@en ;
     rdfs:comment "3,672t in 2025, roughly 1.7% of all gold above ground."@en ;
@@ -2959,16 +2980,23 @@ id:mine_supply a go:Output ;
 go:Thing a owl:Class ;
     rdfs:label "Part of the gold market"@en .
 
-id:gold_momentum a go:Driver ;
-    rdfs:label "Momentum (12-week trend)"@en ;
-    rdfs:comment "Trend-following funds buy what has been rising, so past gains can carry on."@en ;
+id:gold_volatility a go:Driver ;
+    rdfs:label "Gold volatility"@en ;
+    rdfs:comment "Unlike stocks, gold volatility tends to rise when gold rallies."@en ;
     go:influences id:gold_price ;
-    go:layer "Drivers" .
+    go:layer "Drivers" ;
+    go:triggers id:margin_calls .
 
 go:Driver a owl:Class ;
     rdfs:label "Driver"@en ;
     rdfs:comment "A force that pushes the gold price up or down."@en ;
     rdfs:subClassOf go:Thing .
+
+id:gold_momentum a go:Driver ;
+    rdfs:label "Momentum (12-week trend)"@en ;
+    rdfs:comment "Trend-following funds buy what has been rising, so past gains can carry on."@en ;
+    go:influences id:gold_price ;
+    go:layer "Drivers" .
 
 go:influences a owl:ObjectProperty ;
     rdfs:label "pushes"@en .

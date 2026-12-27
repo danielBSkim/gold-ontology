@@ -1,4 +1,4 @@
-# Gold price ontology, version 0.8 (23 Dec 2026)
+# Gold price ontology, version 0.9 (23 Dec 2026)
 #
 # Seven layers:
 #   SIGNAL LAYER    (asset, drivers, relationships): the forces that move the gold
@@ -15,7 +15,7 @@
 #                   uses each one, and what keeps their prices in line.
 #   INTRADAY LAYER  (intraday): the live drivers on TradingView, the UK trading
 #                   sessions, and the fixed US data release times.
-#   STRATEGY LAYER  (strategies): the fifteen trading ideas built on the ontology,
+#   STRATEGY LAYER  (strategies): the sixteen trading ideas built on the ontology,
 #                   which parts of it each one uses, and what testing showed.
 #   EXECUTION LAYER (execution): what turning a signal into a trade costs at
 #                   IC Markets, measured from the broker's own data.
@@ -28,7 +28,7 @@
 # ===============================================================
 # Schema
 # ===============================================================
-version: "0.8"
+version: "0.9"
 
 schema:
   classes:
@@ -827,7 +827,7 @@ markets:
   tested_on:
     xauusd_cfd: [s_driver_pressure, s_news_follow, s_ict_mss, s_ict_scalper, s_quant_lab, s_asia_session,
                  s_regression_channel, s_turtle, s_daily_trend, s_trend_pullback, s_squeeze_breakout,
-                 s_pairs, s_daily_combo, s_echo]
+                 s_pairs, s_daily_combo, s_echo, s_candle_continuation]
 
 # ===============================================================
 # INTRADAY LAYER: the live view used for day trading
@@ -1078,13 +1078,25 @@ strategies:
       test: Test 8
       idea: "Every minute, estimate where gold, Bitcoin or Brent should be from what gold, silver, the Nasdaq, Bitcoin and Brent just did, and bet that a jump the other markets do not confirm will reverse."
       uses: [equity_stress, energy_costs, bitcoin]
-      data: "IC Markets 1-minute candles: 2018-2023 to design it (Bitcoin from 2021), 2024 as the check year; 2025 onwards was never opened for this idea and stays sealed"
+      data: "IC Markets 1-minute candles: 2018-2023 to design it (Bitcoin from 2021), 2024 as the check year; 2025 onwards was never opened for this idea, though Test 9 has since used gold's"
       method: "Rules, costs, data split and pass marks written down before testing; some Bitcoin and Brent costs are cautious minimums, because the recorded spreads looked too low"
       result: {gold_2018_to_2023: "+0.104R a trade before costs (t +6.3), +0.029R after, Sharpe 0.76 (the best of many versions tried, so flattering)", gold_2024_check_year: "-0.017R a trade after costs, Sharpe -0.51, 42% won, average win 1.33x average loss", bitcoin_2021_to_2023: "Sharpe -3.68", brent_2018_to_2023: "Sharpe -3.32", version_2_limit_orders: "lost in all 12 settings on every market"}
       status: rejected
       headline: "Gold in the 2024 check year: -0.02R a trade (Sharpe -0.51)"
       lesson: "Gold jumps that no other market confirms do tend to reverse, but trading costs are about as big as the effect."
       files: [echo/]
+    - id: s_candle_continuation
+      label: Candle continuation, 1-minute to 1-hour
+      test: Test 9
+      idea: "When gold moves $0.20 from a new candle's open, join the move with a $0.50 stop, go to break-even at 1R, then trail 1R behind the best price. Also tried with a stop of one average candle, and as a breakout of the first 15 minutes after the London and New York opens."
+      uses: [gold_momentum, gold_volatility]
+      data: "IC Markets 1-minute candles, Jul 2018 - 18 Dec 2026; real ticks for four weeks (20 trading days) between May and Nov 2026, as MT5 had none for 2025"
+      method: "Rules, costs and pass marks written down before each version was run; 2018-2023, 2024 and 2025-26 judged separately; candle results checked against random prices, then against real ticks"
+      result: {real_ticks_1m_candles: "-0.28R a trade, t -13.6 by day; all nine versions with the $0.50 stop lost 0.28R to 0.39R", hour_candles_all_years: "-0.02R a trade, 12,205 trades, t -1.8 (2018-23 -0.04R, 2024 0.00R, 2025-26 +0.02R)", average_candle_stop_5m: "-0.15R in 2018-23, -0.07R in 2024, -0.01R in 2025-26", average_candle_stop_15m: "-0.08R in 2018-23, -0.02R in 2024, 0.00R in 2025-26", false_profit_on_candles: "+0.54R to +0.65R with the $0.50 stop in 2025-26, but random prices also showed +0.25R to +0.33R", session_open_breakout: "-0.01R in 2018-23, -0.07R in 2024"}
+      status: rejected
+      headline: "Real ticks, 1-minute candles: -0.28R a trade (t -13.6); best timeframe, 1 hour: -0.02R over 12,205 trades (t -1.8)"
+      lesson: "Candles hide the order of prices inside them, so a stop smaller than a normal candle can show a profit that is not there. Real ticks turned +0.60R into a loss."
+      files: [candle_continuation/]
 
 # ===============================================================
 # EXECUTION LAYER: what a trade costs at IC Markets
@@ -1178,6 +1190,13 @@ findings:
       gold_check_year: {avg_R: -0.017, sharpe: -0.51, win_rate: 0.42, win_loss_ratio: 1.33}
       verdict: FAILED
       interpretation: "A real reversal effect before costs, about the same size as the cost of trading it"
+    - name: Candle continuation, 1-minute to 1-hour (Test 9)
+      data: IC Markets 1-minute candles, Jul 2018 - 18 Dec 2026, and real ticks for four weeks of 2026
+      real_ticks_1m: {avg_R: -0.279, t_by_day: -13.6, order_delay_ms: 250}
+      hour_candles_all_years: {trades: 12205, avg_R: -0.019, t: -1.8}
+      random_price_check: "With the $0.50 stop, candles showed +0.54R to +0.65R in 2025-26, but random prices showed +0.25R to +0.33R when the true answer was a loss of about 0.34R"
+      verdict: FAILED
+      interpretation: "The profits on candles were false: gold's average minute had grown far bigger than the stop, and candles do not say which price came first"
 
   open_questions:
     - Does the 24-hour Turtle entry beat 55 hours on new data, compared over the same days?

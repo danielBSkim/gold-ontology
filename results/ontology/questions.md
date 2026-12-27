@@ -40,8 +40,8 @@ Made by `ontology/ask.py` from `ontology/gold_ontology.ttl`. The query for each 
 
 | Driver | Strategies | Rejected |
 |---|---|---|
-| Momentum (12-week trend) | 10 | 6 |
-| Gold volatility | 8 | 5 |
+| Momentum (12-week trend) | 11 | 7 |
+| Gold volatility | 9 | 6 |
 | Stock market stress | 6 | 6 |
 | Bitcoin | 5 | 4 |
 | Energy costs | 5 | 4 |
