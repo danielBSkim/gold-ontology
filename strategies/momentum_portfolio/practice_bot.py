@@ -5,6 +5,8 @@ decides what it would trade, and writes that down. There is no order code in thi
   py practice_bot.py --replay 30      run the last 30 days through the bot now and list its trades
   py practice_bot.py                  run live in practice mode (Ctrl+C stops it; start it again any time)
 
+  py forward_test.py                  the weekly scorecard (see FORWARD_TEST.md)
+
   --balance 10000                     the pretend account size, in your account's currency
 """
 import argparse, csv, json, os, time
@@ -20,6 +22,7 @@ NY, UK, HISTORY = ZoneInfo('America/New_York'), ZoneInfo('Europe/London'), 95000
 def to_utc(server):      # the broker's clock is New York + 7 hours all year
     return int((datetime.fromtimestamp(int(server), timezone.utc).replace(tzinfo=None) - timedelta(hours=7)).replace(tzinfo=NY).timestamp())
 def uk(utc): return datetime.fromtimestamp(utc, UK).strftime('%d %b %H:%M')
+def stamp(utc): return datetime.fromtimestamp(utc, UK).strftime('%Y-%m-%d %H:%M')      # UK time, with the year
 def rows(symbol, n):
     r = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_M5, 0, n)
     return [] if r is None else r
@@ -79,7 +82,7 @@ def main():
                 with open(log, 'a', newline='') as f:
                     w = csv.writer(f); 
                     if new: w.writerow('system market side opened_uk closed_uk entry quote_at_entry exit why lots net_normal_days money'.split())
-                    w.writerow([s['id'], d.symbol, word.strip(), uk(p['opened']), uk(p['closed']), p['entry'], p.get('quote'), p['exit'], p['why'], p['lots'], round(p['net'], 4), round(p['money'], 2)])
+                    w.writerow([s['id'], d.symbol, word.strip(), stamp(p['opened']), stamp(p['closed']), p['entry'], p.get('quote'), p['exit'], p['why'], p['lots'], round(p['net'], 4), round(p['money'], 2)])
     print('PRACTICE MODE: this program has no code that can place an order.\nLoading about a year of prices for 11 markets, please wait...', flush=True)
     old = json.load(open(os.path.join(OUT, 'state.json'))) if os.path.exists(os.path.join(OUT, 'state.json')) and not (a.check or a.replay) else {}
     desks = []

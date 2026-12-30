@@ -190,7 +190,7 @@ The program contains no code that can place an order. It records the trades it w
 
 ## 7. Conclusion
 
-A fixed procedure applied to 2016 to 2023 prices selected 18 intraday momentum systems. Together they stayed profitable after costs in the following three years, at about half the earlier Sharpe ratio. A control with randomised prices suggests that the selection found more than noise. The effect is modest, sensitive to costs and dependent on rare large days, so it is best described as promising and not yet proven. The next step is a forward test in practice mode, with the rules unchanged.
+A fixed procedure applied to 2016 to 2023 prices selected 18 intraday momentum systems. Together they stayed profitable after costs in the following three years, at about half the earlier Sharpe ratio. A control with randomised prices suggests that the selection found more than noise. The effect is modest, sensitive to costs and dependent on rare large days, so it is best described as promising and not yet proven. The next step is a forward test in practice mode, with the rules unchanged. Its rules, length and pass marks were [fixed on 30 December 2026](../../strategies/momentum_portfolio/FORWARD_TEST.md), before any forward data existed. It covers the 14 systems that the program runs and is decided after 500 weekdays, or 750 at the latest.
 
 ## References
 
