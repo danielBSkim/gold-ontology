@@ -27,4 +27,4 @@ Practice trades are saved in `data/momentum_portfolio/`, which is not uploaded.
 
 ## Research order
 
-`merge_prices.py`, `select_systems.py choose`, `select_systems.py show`, `portfolio.py`, `report_stats.py`, `figures.py`. `placebo.py` repeats the selection on randomised prices, and `verify.py` rebuilds four systems from scratch. `core.py`, `signals.py`, `families.py` and `grouping.py` are the engine. These scripts expect broker price files in the folder named by `MOMENTUM_WORK`. The files are not included because the data belongs to the broker.
+`merge_prices.py`, `select_systems.py choose`, `select_systems.py show`, `portfolio.py`, `report_stats.py`, `overall_tables.py`, `figures.py`. `placebo.py` repeats the selection on randomised prices, and `verify.py` rebuilds four systems from scratch. `core.py`, `signals.py`, `families.py` and `grouping.py` are the engine. These scripts expect broker price files in the folder named by `MOMENTUM_WORK`. The files are not included because the data belongs to the broker.

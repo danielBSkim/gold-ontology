@@ -151,9 +151,18 @@ A fixed procedure searched 5,774 groups of day-trading settings on 24 markets wi
 
 | All 18 systems, after costs | 2016 to 2023 (chose the systems) | 2024 to 2026 |
 |---|---|---|
+| Trades | 8,220 | 3,709 |
+| Win rate (needed to break even) | 43% (36%) | 40% (37%) |
+| Reward to risk (average win ÷ average loss) | 1.77 | 1.70 |
+| Average trade | +0.16R | +0.08R |
+| Profit factor | 1.32 | 1.15 |
+| Return a year, at 10% volatility | 24.2% | 13.6% |
 | Sharpe ratio | 2.42 | 1.29 |
 | t | 7.0 | 2.3 |
-| Largest drawdown, at 10% volatility | 6.2% | 11.0% |
+| Largest drawdown | 6.2% | 11.0% |
+| Profitable months | 83% | 64% |
+
+The paper has the same table for each of the 18 systems.
 
 - **It is more than noise, but not proven.** The same search on randomised prices found 1 to 9 promising groups, against 147 in the real prices. An earlier search had already used 2025 and 2026, so those years are not a clean exam.
 - **It is sensitive.** With costs 50% higher the Sharpe ratio is 0.99 (t 1.7), and one day of yen intervention made about a quarter of the profit.
