@@ -21,6 +21,7 @@ All the Python for the strategy research. The scripts share code (`backtest.py` 
 | `squeeze_vs_turtle.py` | 7 | Compares the squeeze breakout with the Turtle on the same dates |
 | `system_lab_growth.py`, `growth_chart.py` | 7 | Growth of the six daily systems, and its chart |
 | `candle_continuation/` | 9 | Candle continuation on 1-minute to 1-hour candles, its trailing stop, the tick check and the session-open breakout |
+| `momentum_portfolio/` | 10 | Intraday momentum portfolio: the practice bot, which cannot place orders, the replay test and the research (own README) |
 | `intraday_lab/` | Intraday search | 231 intraday tests on five markets, then the same rules on 11 more |
 | `turtle_monte_carlo/` | 6 | Luck and account-risk simulations of the Turtle trades |
 | `turtle_exits/` | 6 | Exits that try to keep more profit when a trade turns back. `first_exit_test.py` is an earlier attempt with no recorded result |

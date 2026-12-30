@@ -14,6 +14,7 @@ One folder per test, written by the scripts in `strategies/` and `ontology/`. Ea
 | `test7_system_search/` | Six daily systems: the fixed rules (`RULES.md`), results table, squeeze breakout breakdown and its comparison with the Turtle, with charts |
 | `test8_echo/` | Echo, a one-minute reversal idea: the fixed rules and recorded results (`RULES.md`) |
 | `test9_candle_continuation/` | Candle continuation and the session-open breakout: rules, results and drawings |
+| `momentum_portfolio/` | Test 10, the intraday momentum portfolio: the paper (web page and PDF) and its figures |
 | `intraday_lab/` | The intraday search: 231 tests, the "Open Drive" system and 11 more markets |
 | `explorations/` | Regression forecast and Asia-session drift |
 

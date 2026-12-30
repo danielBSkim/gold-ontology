@@ -4,6 +4,8 @@ A structured model of what moves the gold price, built in Python, with every lin
 
 **[Open the interactive ontology map →](https://danielbskim.github.io/gold-ontology/)** · **[Explore the full knowledge graph →](https://danielbskim.github.io/gold-ontology/graph.html)**
 
+**[Read the latest paper: Intraday momentum across markets →](results/momentum_portfolio/README.md)**
+
 ![The ontology map: news types push economic drivers, drivers push the gold price, and tested strategies sit on the right](docs/ontology_map.png)
 
 ## What it is
@@ -59,6 +61,7 @@ Every strategy was tested out of sample, on years or months kept apart from the 
 | 7 | Five other daily systems | Sharpe −0.80 to 0.54 from 2020 | Rejected |
 | 8 | Echo, one-minute cross-market reversal | −0.02R a trade on gold in the 2024 check year (Sharpe −0.51) | Rejected |
 | 9 | Candle continuation, 1-minute to 1-hour | −0.28R a trade on real ticks with 1-minute candles (t −13.6); −0.02R on 1-hour candles (t −1.8) | Rejected |
+| 10 | Intraday momentum portfolio, 18 systems on 13 markets | Sharpe 1.29 from 2024 to 2026 (t +2.3), 2.42 in the years that chose it | Not proven, bot in practice mode |
 
 ### Test 6 follow-up: a 24-hour breakout instead of 55
 
@@ -142,6 +145,22 @@ A related version, a breakout of the first 15 minutes after the London and New Y
 
 ![Most intraday ideas lose to costs](results/intraday_lab/families.png)
 
+### Test 10: an intraday momentum portfolio
+
+A fixed procedure searched 5,774 groups of day-trading settings on 24 markets with prices from 2016 to 2023, and kept 18 systems that join a move already under way and close the same day. The list was written down before the systems' 2024 to 2026 results were opened. **[Read the paper](results/momentum_portfolio/README.md)** ([PDF](results/momentum_portfolio/momentum_portfolio.pdf)).
+
+| All 18 systems, after costs | 2016 to 2023 (chose the systems) | 2024 to 2026 |
+|---|---|---|
+| Sharpe ratio | 2.42 | 1.29 |
+| t | 7.0 | 2.3 |
+| Largest drawdown, at 10% volatility | 6.2% | 11.0% |
+
+- **It is more than noise, but not proven.** The same search on randomised prices found 1 to 9 promising groups, against 147 in the real prices. An earlier search had already used 2025 and 2026, so those years are not a clean exam.
+- **It is sensitive.** With costs 50% higher the Sharpe ratio is 0.99 (t 1.7), and one day of yen intervention made about a quarter of the profit.
+- **The bot only practises.** [`practice_bot.py`](strategies/momentum_portfolio/) writes down the trades it would make and has no code that can place an order.
+
+![Cumulative return and drawdown of the 18 systems](results/momentum_portfolio/figures/fig1_equity.png)
+
 ### Turtle follow-ups: Monte Carlo and exits
 
 - **Is it luck?** 10,000 redrawn histories say luck alone reaches the 55-hour result 3.3% of the time and the 24-hour result 2.3%, against a limit of 2.5%. So 55 hours narrowly failed and 24 hours narrowly passed. At 1% risk a unit, both halve the account from a peak in over 90% of simulated years. See [55 hours](results/test6_turtle/monte_carlo_55h/RESULT.md) and [24 hours](results/test6_turtle/monte_carlo_24h/RESULT.md).
@@ -149,7 +168,7 @@ A related version, a breakout of the first 15 minutes after the London and New Y
 
 ### What the results add up to
 
-Twelve of the sixteen ideas were rejected, and this repository keeps them, because a record of what did not work is part of the evidence. The Turtle strategy's rules are locked with a fingerprint (a hash of the rules) so the forward test cannot be adjusted after the fact. It also runs on an IC Markets **demo** account through `strategies/live_turtle.py`. A 24-hour version, `strategies/live_turtle_24h.py`, is ready for a later demo test and will not start while the 55-hour bot is running.
+Twelve of the first sixteen ideas were rejected, and this repository keeps them, because a record of what did not work is part of the evidence. The Turtle strategy's rules are locked with a fingerprint (a hash of the rules) so the forward test cannot be adjusted after the fact. It also runs on an IC Markets **demo** account through `strategies/live_turtle.py`. A 24-hour version, `strategies/live_turtle_24h.py`, is ready for a later demo test and will not start while the 55-hour bot is running.
 
 Two simulator bugs were found and fixed along the way: a fill model that counted too many same-candle stops, and a trailing stop that could jump past price without triggering. Both are fixed in `strategies/turtle.py`, and the results above come from the corrected code.
 
@@ -182,6 +201,7 @@ Each folder has its own short README. To follow one test from idea to result:
 | 7. High-Sharpe system search | `system_lab.py`, `squeeze_breakdown.py`, `squeeze_vs_turtle.py` | | `results/test7_system_search/` |
 | 8. Echo, one-minute reversal | `echo/` | | `results/test8_echo/` |
 | 9. Candle continuation | `candle_continuation/` | | `results/test9_candle_continuation/` |
+| 10. Intraday momentum portfolio | `momentum_portfolio/` | | `results/momentum_portfolio/` |
 | Intraday search | `intraday_lab/` | | `results/intraday_lab/` |
 | Turtle Monte Carlo | `turtle_monte_carlo/` | | `results/test6_turtle/monte_carlo_55h/`, `monte_carlo_24h/` |
 | Turtle exits | `turtle_exits/` | | `results/test6_turtle/exit_ideas/` |
