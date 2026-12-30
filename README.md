@@ -4,7 +4,13 @@ A structured model of what moves the gold price, built in Python, with every lin
 
 **[Open the interactive ontology map →](https://danielbskim.github.io/gold-ontology/)** · **[Explore the full knowledge graph →](https://danielbskim.github.io/gold-ontology/graph.html)**
 
-**[Read the latest paper: Intraday momentum across markets →](results/momentum_portfolio/README.md)**
+## Academic paper
+
+**Intraday momentum across markets** (December 2026): a search for day-trading systems on 24 markets, tested on later years, against randomised prices and at higher costs.
+
+**[Read the paper →](results/momentum_portfolio/README.md)** · **[Download the PDF →](results/momentum_portfolio/momentum_portfolio.pdf)**
+
+## The ontology map
 
 ![The ontology map: news types push economic drivers, drivers push the gold price, and tested strategies sit on the right](docs/ontology_map.png)
 
@@ -76,7 +82,7 @@ Every strategy was tested out of sample, on years or months kept apart from the 
 | – | Open Drive, best of 231 intraday tests | Sharpe 0.73 on the unseen 2025 and 2026 (t +1.0) | Rejected |
 | 8 | Echo, one-minute cross-market reversal | −0.02R a trade on gold in the 2024 check year (Sharpe −0.51) | Rejected |
 | 9 | Candle continuation, 1-minute to 1-hour | −0.28R a trade on real ticks with 1-minute candles (t −13.6); −0.02R on 1-hour candles (t −1.8) | Rejected |
-| 10 | Intraday momentum portfolio, 18 systems on 13 markets | Sharpe 1.29 from 2024 to 2026 (t +2.3), 2.42 in the years that chose it | Not proven, forward test locked but not started |
+| 10 | Intraday momentum portfolio, 18 systems on 13 markets | Sharpe 1.29 from 2024 to 2026 (t +2.3), 2.42 in the years that chose it | Not proven, in a locked forward test from 31 December 2026 |
 
 ### Test 6 follow-up: a 24-hour breakout instead of 55
 
@@ -182,7 +188,7 @@ The paper has the same table for each of the 18 systems.
 - **It is more than noise, but not proven.** The same search on randomised prices found 1 to 9 promising groups, against 147 in the real prices. An earlier search had already used 2025 and 2026, so those years are not a clean exam.
 - **It is sensitive.** With costs 50% higher the Sharpe ratio is 0.99 (t 1.7), and one day of yen intervention made about a quarter of the profit.
 - **The bot only practises.** [`practice_bot.py`](strategies/momentum_portfolio/) writes down the trades it would make and has no code that can place an order.
-- **The next test is already fixed.** The rules, pass marks and length of a forward test were locked before it starts. See [`FORWARD_TEST.md`](strategies/momentum_portfolio/FORWARD_TEST.md).
+- **It is now in a forward test.** The rules, pass marks and length were locked before the first day, 31 December 2026. See [`FORWARD_TEST.md`](strategies/momentum_portfolio/FORWARD_TEST.md).
 
 ![Cumulative return and drawdown of the 18 systems](results/momentum_portfolio/figures/fig1_equity.png)
 

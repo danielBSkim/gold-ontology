@@ -2728,7 +2728,7 @@ id:s_momentum_portfolio a go:Strategy ;
     go:layer "Strategies" ;
     go:result "2024 to 2026: Sharpe 1.29 (t +2.3) for all 18 systems together" ;
     go:testedOn id:xauusd_cfd ;
-    go:verdict "not_proven" .
+    go:verdict "forward_test" .
 
 id:s_open_drive a go:Strategy ;
     rdfs:label "Open Drive, a mix of three intraday ideas"@en ;

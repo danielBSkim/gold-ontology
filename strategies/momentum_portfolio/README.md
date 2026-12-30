@@ -4,7 +4,7 @@ Code for the paper in [`results/momentum_portfolio`](../../results/momentum_port
 
 **The bot only practises. It contains no code that can place an order.** It reads prices from MetaTrader 5, decides what it would trade and writes that down.
 
-**The forward test is locked and ready, but not started.** [`FORWARD_TEST.md`](FORWARD_TEST.md) has the rules, the pass marks and the steps to start it.
+**The forward test runs from 31 December 2026.** [`FORWARD_TEST.md`](FORWARD_TEST.md) has the locked rules, the pass marks and the steps to run it.
 
 ## Files
 

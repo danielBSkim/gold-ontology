@@ -1,6 +1,6 @@
 # Forward test of the intraday momentum portfolio
 
-**Status: rules locked on 30 December 2026. Not started.** Planned start: mid-January 2027.
+**Status: running in practice mode.** Rules locked on 30 December 2026. First day: 31 December 2026.
 
 A backtest looks at the past. A forward test runs the same rules on days that haven't happened yet, so nobody can have fitted the rules to them. It is needed here because the 14 systems were picked after their 2024 to 2026 results were known. Expect worse results than the backtest.
 

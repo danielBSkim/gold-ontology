@@ -1118,9 +1118,9 @@ strategies:
       data: "IC Markets 5-minute candles via MT5, 2016 to Dec 2026: 24 markets searched; the 18 systems trade 13 of them, gold included"
       method: "A fixed procedure searched 5,774 groups of settings on 2016 to 2023; the list was written down before the systems' 2024 to 2026 results were opened; the same search was repeated on randomised prices"
       result: {from_2024: "Sharpe 1.29, t +2.3, 3,709 trades, 40% won, average win 1.70x average loss, +0.08R a trade", from_2016_to_2023: "Sharpe 2.42, t +7.0, but these years chose the systems", costs_50_percent_higher: "Sharpe 0.99, t +1.7", randomised_prices: "1 to 9 promising groups in five repeats, against 147 in the real prices"}
-      status: not_proven
+      status: forward_test
       headline: "2024 to 2026: Sharpe 1.29 (t +2.3) for all 18 systems together"
-      also: "The rules and pass marks of a forward test of 14 of the systems were locked on 30 Dec 2026 (forward_test.py). It has not started."
+      also: "Not proven yet. The rules and pass marks of a forward test of 14 of the systems were locked on 30 Dec 2026 (forward_test.py). Its first day is 31 Dec 2026, in practice mode with no orders."
       lesson: "Many small edges on different markets did better together than any one alone. It is not a clean exam: an earlier search had already used 2025 and 2026, and one day of yen intervention made about a quarter of the profit."
       files: [momentum_portfolio/]
 
@@ -1238,7 +1238,7 @@ findings:
   open_questions:
     - Does the 24-hour Turtle entry beat 55 hours on new data, compared over the same days?
     - What do the demo bot's real trades cost, compared with the costs assumed in the backtests?
-    - Does the intraday momentum portfolio make money after costs on new data? (forward test locked 30 Dec 2026, not started)
+    - Does the intraday momentum portfolio make money after costs on new data? (forward test from 31 Dec 2026)
     - Does the squeeze breakout hold up on new data? (Sharpe 0.92 from 2020, 0.21 before)
     - Does a forecast-vs-actual surprise (from an economic calendar) explain the direction of the first 5 minutes?
     - Do the weekly relationships (dollar, real yields, 2-year yield) support a daily-to-weekly regime model?

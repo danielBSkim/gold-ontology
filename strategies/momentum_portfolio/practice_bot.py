@@ -41,7 +41,8 @@ class Desk:
     def trade(self, event, s, p):
         if event == 'open':
             p['lots'], want = self.size(p['normal_day']); p['too_big'] = p['lots'] > want * 1.5
-            q = mt5.symbol_info_tick(self.symbol) if self.live else None; p['quote'] = (q.ask if p['side'] > 0 else q.bid) if q else None
+            q = mt5.symbol_info_tick(self.symbol) if self.live and time.time() - p['opened'] < 60 else None;     # no quote when catching up after a restart
+            p['quote'] = (q.ask if p['side'] > 0 else q.bid) if q else None
         else: p['money'] = p['net'] * self.money(p['normal_day']) * p['lots']
         self.tell(event, s, p, self)
     def step(self, r):

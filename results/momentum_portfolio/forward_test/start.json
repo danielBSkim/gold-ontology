@@ -1,0 +1,18 @@
+{
+ "first_day": "2026-12-31",
+ "started_on": "2026-12-30",
+ "fingerprint": "cada45c47442",
+ "rules": {
+  "measure": "daily profit of all 14 systems together after costs, 0.41% of the account per normal day",
+  "behaviour_check_days": 60,
+  "match_needed": 0.95,
+  "entry_slip_allowed": 0.02,
+  "early_check_days": 250,
+  "early_fail_t": -1.0,
+  "max_drop": 15.0,
+  "decide_days": 500,
+  "pass_t": 1.65,
+  "last_look_days": 750,
+  "locked_on": "2026-12-30"
+ }
+}
