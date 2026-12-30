@@ -142,6 +142,7 @@ The program contains no code that can place an order. It records the trades it w
 ## 6. Limitations
 
 - **The evaluation period is not fully clean.** An earlier, wider search by the same author, with about 12 million tests, had already used 2025 and 2026 data and pointed towards momentum signals. The 18 systems and their settings were chosen without 2024 to 2026 data, but the choice of signal type was not. A forward test is the only clean remaining evidence.
+- **An older check disagrees.** An earlier test of a related dollar-yen big-candle rule on prices before June 2018 found no profit (958 trades, t = -0.57). Some of these effects may be recent.
 - **Three years is short.** The bootstrap interval runs from 0.18 to 2.28. It excludes zero but is wide.
 - **One broker.** Spreads, trading hours and candles come from a single retail feed. Results may differ elsewhere.
 - **Execution is simulated.** Entries use the candle's opening price. Slippage in fast markets, such as the intervention day, could be worse than the allowance.
