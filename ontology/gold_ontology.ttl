@@ -1321,6 +1321,42 @@ id:lbma_auction_pm a go:Session ;
     go:source id:s_index_dip ;
     go:target id:equity_stress .
 
+<https://danielbskim.github.io/gold-ontology/id/link/s_momentum_portfolio-built_on-bitcoin> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_momentum_portfolio ;
+    go:target id:bitcoin .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_momentum_portfolio-built_on-equity_stress> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_momentum_portfolio ;
+    go:target id:equity_stress .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_momentum_portfolio-built_on-gold_momentum> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_momentum_portfolio ;
+    go:target id:gold_momentum .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_momentum_portfolio-built_on-gold_volatility> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_momentum_portfolio ;
+    go:target id:gold_volatility .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_momentum_portfolio-built_on-us_dollar> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_momentum_portfolio ;
+    go:target id:us_dollar .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_momentum_portfolio-tested_on-xauusd_cfd> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:testedOn ;
+    go:source id:s_momentum_portfolio ;
+    go:target id:xauusd_cfd .
+
 <https://danielbskim.github.io/gold-ontology/id/link/s_news_follow-built_on-fomc_decision> a go:Link ;
     go:evidence "described" ;
     go:kind go:builtOn ;
@@ -1367,6 +1403,42 @@ id:lbma_auction_pm a go:Session ;
     go:evidence "described" ;
     go:kind go:testedOn ;
     go:source id:s_news_follow ;
+    go:target id:xauusd_cfd .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_open_drive-built_on-bitcoin> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_open_drive ;
+    go:target id:bitcoin .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_open_drive-built_on-energy_costs> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_open_drive ;
+    go:target id:energy_costs .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_open_drive-built_on-equity_stress> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_open_drive ;
+    go:target id:equity_stress .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_open_drive-built_on-gold_momentum> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_open_drive ;
+    go:target id:gold_momentum .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_open_drive-built_on-gold_volatility> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:builtOn ;
+    go:source id:s_open_drive ;
+    go:target id:gold_volatility .
+
+<https://danielbskim.github.io/gold-ontology/id/link/s_open_drive-tested_on-xauusd_cfd> a go:Link ;
+    go:evidence "described" ;
+    go:kind go:testedOn ;
+    go:source id:s_open_drive ;
     go:target id:xauusd_cfd .
 
 <https://danielbskim.github.io/gold-ontology/id/link/s_pairs-built_on-equity_stress> a go:Link ;
@@ -1772,7 +1844,7 @@ id:rollover a go:Session ;
 
 <https://danielbskim.github.io/gold-ontology/schema> a owl:Ontology ;
     rdfs:label "Gold market ontology"@en ;
-    owl:versionInfo "0.9" .
+    owl:versionInfo "0.10" .
 
 go:evidence a owl:DatatypeProperty .
 
@@ -2645,6 +2717,32 @@ id:ny_0830 a go:ReleaseSlot ;
     rdfs:comment "Typical releases: CPI, Nonfarm payrolls, PPI, Retail sales, Jobless claims"@en ;
     go:layer "Market clock" .
 
+id:s_momentum_portfolio a go:Strategy ;
+    rdfs:label "Intraday momentum portfolio"@en ;
+    rdfs:comment "Join a strong move already under way and close the same day, with 18 simple systems on different markets running side by side."@en ;
+    go:builtOn id:bitcoin,
+        id:equity_stress,
+        id:gold_momentum,
+        id:gold_volatility,
+        id:us_dollar ;
+    go:layer "Strategies" ;
+    go:result "2024 to 2026: Sharpe 1.29 (t +2.3) for all 18 systems together" ;
+    go:testedOn id:xauusd_cfd ;
+    go:verdict "not_proven" .
+
+id:s_open_drive a go:Strategy ;
+    rdfs:label "Open Drive, a mix of three intraday ideas"@en ;
+    rdfs:comment "Try 30 kinds of intraday idea, average the settings of each one instead of picking the best, then run the three that pass together: Nasdaq and Bitcoin moves out of their normal range for the time of day, and Bitcoin's opening range breakout."@en ;
+    go:builtOn id:bitcoin,
+        id:energy_costs,
+        id:equity_stress,
+        id:gold_momentum,
+        id:gold_volatility ;
+    go:layer "Strategies" ;
+    go:result "Unseen 2025 and 2026: Sharpe 0.73 (t +1.04), under the marks of 1.0 and 2.0" ;
+    go:testedOn id:xauusd_cfd ;
+    go:verdict "rejected" .
+
 id:steel a go:Material ;
     rdfs:label "Steel"@en ;
     rdfs:comment "Trucks, mills, grinding balls."@en ;
@@ -2886,12 +2984,6 @@ id:above_ground_stock a go:Holding ;
     rdfs:seeAlso <https://www.gold.org/goldhub/research/market-primer/gold-market-primer-market-size-and-structure> ;
     go:layer "Markets and trading" .
 
-id:bitcoin a go:Driver ;
-    rdfs:label "Bitcoin"@en ;
-    rdfs:comment "A rival 'hard asset' for some investors; the direction of the link is disputed."@en ;
-    go:influences id:gold_price ;
-    go:layer "Drivers" .
-
 id:gold_miner_equities a go:Asset ;
     rdfs:label "Gold mining stocks (GDX, GDXJ)"@en ;
     rdfs:comment "Miners' profits move more than the gold price (operating leverage), so their shares amplify gold's moves."@en ;
@@ -2913,16 +3005,6 @@ id:real_yields a go:Driver ;
     go:influences id:gold_price ;
     go:layer "Drivers" .
 
-go:testedOn a owl:ObjectProperty ;
-    rdfs:label "was tested on"@en .
-
-id:equity_stress a go:Driver ;
-    rdfs:label "Stock market stress"@en ;
-    rdfs:comment "When stocks are falling and fear is high, some money moves into gold."@en ;
-    go:influences id:gold_price ;
-    go:layer "Drivers" ;
-    go:triggers id:margin_calls .
-
 id:mining_cost a go:Driver ;
     rdfs:label "Mining cost (AISC)"@en ;
     rdfs:comment "All-in sustaining cost acts as a soft long-run floor under the price."@en ;
@@ -2930,16 +3012,14 @@ id:mining_cost a go:Driver ;
     go:influences id:gold_price ;
     go:layer "Drivers" .
 
-go:Strategy a owl:Class ;
-    rdfs:label "Strategy"@en ;
-    rdfs:comment "A trading rule built on parts of the ontology (strategy layer)."@en ;
-    rdfs:subClassOf go:Thing .
-
-id:energy_costs a go:Driver ;
-    rdfs:label "Energy costs"@en ;
-    rdfs:comment "Diesel and electricity are among the biggest mining expenses."@en ;
-    go:influences id:mining_cost ;
+id:bitcoin a go:Driver ;
+    rdfs:label "Bitcoin"@en ;
+    rdfs:comment "A rival 'hard asset' for some investors; the direction of the link is disputed."@en ;
+    go:influences id:gold_price ;
     go:layer "Drivers" .
+
+go:testedOn a owl:ObjectProperty ;
+    rdfs:label "was tested on"@en .
 
 id:comex_futures a go:Instrument ;
     rdfs:label "COMEX gold futures (GC)"@en ;
@@ -2954,11 +3034,23 @@ go:NewsType a owl:Class ;
     rdfs:comment "A kind of news, with the drivers it moves (news layer)."@en ;
     rdfs:subClassOf go:Thing .
 
-id:us_dollar a go:Driver ;
-    rdfs:label "US dollar"@en ;
-    rdfs:comment "Gold is priced in dollars, so a stronger dollar makes it pricier abroad."@en ;
-    go:influences id:gold_price ;
+go:Strategy a owl:Class ;
+    rdfs:label "Strategy"@en ;
+    rdfs:comment "A trading rule built on parts of the ontology (strategy layer)."@en ;
+    rdfs:subClassOf go:Thing .
+
+id:energy_costs a go:Driver ;
+    rdfs:label "Energy costs"@en ;
+    rdfs:comment "Diesel and electricity are among the biggest mining expenses."@en ;
+    go:influences id:mining_cost ;
     go:layer "Drivers" .
+
+id:equity_stress a go:Driver ;
+    rdfs:label "Stock market stress"@en ;
+    rdfs:comment "When stocks are falling and fear is high, some money moves into gold."@en ;
+    go:influences id:gold_price ;
+    go:layer "Drivers" ;
+    go:triggers id:margin_calls .
 
 id:fed_policy a go:Driver ;
     rdfs:label "Fed policy"@en ;
@@ -2977,8 +3069,19 @@ id:mine_supply a go:Output ;
         id:gold_price ;
     go:layer "Mining and supply" .
 
+id:us_dollar a go:Driver ;
+    rdfs:label "US dollar"@en ;
+    rdfs:comment "Gold is priced in dollars, so a stronger dollar makes it pricier abroad."@en ;
+    go:influences id:gold_price ;
+    go:layer "Drivers" .
+
 go:Thing a owl:Class ;
     rdfs:label "Part of the gold market"@en .
+
+go:Driver a owl:Class ;
+    rdfs:label "Driver"@en ;
+    rdfs:comment "A force that pushes the gold price up or down."@en ;
+    rdfs:subClassOf go:Thing .
 
 id:gold_volatility a go:Driver ;
     rdfs:label "Gold volatility"@en ;
@@ -2987,19 +3090,14 @@ id:gold_volatility a go:Driver ;
     go:layer "Drivers" ;
     go:triggers id:margin_calls .
 
-go:Driver a owl:Class ;
-    rdfs:label "Driver"@en ;
-    rdfs:comment "A force that pushes the gold price up or down."@en ;
-    rdfs:subClassOf go:Thing .
+go:influences a owl:ObjectProperty ;
+    rdfs:label "pushes"@en .
 
 id:gold_momentum a go:Driver ;
     rdfs:label "Momentum (12-week trend)"@en ;
     rdfs:comment "Trend-following funds buy what has been rising, so past gains can carry on."@en ;
     go:influences id:gold_price ;
     go:layer "Drivers" .
-
-go:influences a owl:ObjectProperty ;
-    rdfs:label "pushes"@en .
 
 id:xauusd_cfd a go:Instrument ;
     rdfs:label "XAUUSD CFD"@en ;

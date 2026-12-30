@@ -16,6 +16,7 @@ import numpy as np
 import yaml
 
 from graph import LAYERS, nodes_and_links
+from rank_parts import rank
 
 HERE = Path(__file__).resolve().parent      # ontology/
 ROOT = HERE.parent                          # the project folder
@@ -100,6 +101,13 @@ def build_graph(yaml_path=HERE / "gold_ontology.yaml", template=HERE / "graph_te
     at = positions(nodes, links)
     for n in nodes:
         n["x"], n["y"] = at[n["id"]]
+    scores = {r["id"]: r for r in rank(d)}
+    for n in nodes:                            # strategies and the market clock have no score
+        if n["id"] in scores:
+            r = scores[n["id"]]
+            n["pagerank"], n["pagerankPlace"] = round(r["pagerank"], 5), r["pagerank_place"]
+            n["marketLinks"] = r["links"]
+            n["bridge"], n["bridgePlace"] = round(r["betweenness"], 5), r["betweenness_place"]
     data = {"nodes": nodes, "links": links, "layers": LAYERS, "sources": d["sources"],
             "direction": d["schema"]["influence_direction"], "meaning": d["schema"]["link_meaning"]}
     blob = json.dumps(data, ensure_ascii=False, default=str).replace("</", "<\\/")

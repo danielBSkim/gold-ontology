@@ -1,6 +1,6 @@
 # Gold market ontology and trading research
 
-A structured model of what moves the gold price, built in Python, with every link labelled by its evidence: tested on real market data, or marked as untested. On top of it sit sixteen trading strategies, each tested on IC Markets broker prices with real spreads, commissions and overnight fees.
+A structured model of what moves the gold price, built in Python, with every link labelled by its evidence: tested on real market data, or marked as untested. On top of it sit eighteen trading strategies, each tested on IC Markets broker prices with real spreads, commissions and overnight fees.
 
 **[Open the interactive ontology map →](https://danielbskim.github.io/gold-ontology/)** · **[Explore the full knowledge graph →](https://danielbskim.github.io/gold-ontology/graph.html)**
 
@@ -20,14 +20,14 @@ The ontology (`ontology/gold_ontology.yaml`) describes the gold market in layers
 | Mining and supply | 46 parts of the supply chain and 71 links, from mining companies down to the materials their equipment is made of |
 | Markets | How gold is traded: 33 products, venues, participants and mechanisms (futures, spot, CFDs, ETFs) and the 62 links between them, with published sources |
 | Market clock | Trading sessions and US data release times in UK time, with measured gold reactions |
-| Strategies | Sixteen trading ideas, what each one was built on, how it was tested and what happened |
+| Strategies | Eighteen trading ideas, what each one was built on, how it was tested and what happened |
 | Execution | Broker costs, leverage and contract details for IC Markets |
 
 Both web pages are generated from the YAML, so the pages and the model never disagree.
 
 ### A knowledge graph you can query
 
-All the layers join into one graph of 144 connected things and 272 links. It is also saved in RDF, the standard format for knowledge graphs (`ontology/gold_ontology.ttl`), and checked against written rules (SHACL, in `ontology/shapes.ttl`) each time it is built. `ontology/ask.py` answers questions in SPARQL, such as which news reaches gold through a link that held up in the data. The answers are in [`results/ontology/questions.md`](results/ontology/questions.md). It can also trace a shock step by step:
+All the layers join into one graph of 146 connected things and 284 links. It is also saved in RDF, the standard format for knowledge graphs (`ontology/gold_ontology.ttl`), and checked against written rules (SHACL, in `ontology/shapes.ttl`) each time it is built. `ontology/ask.py` answers questions in SPARQL, such as which news reaches gold through a link that held up in the data. The answers are in [`results/ontology/questions.md`](results/ontology/questions.md). It can also trace a shock step by step:
 
 ```
 py ontology/ask.py trace natural_gas
@@ -35,6 +35,20 @@ Natural gas → Cyanide (described) → Mining cost (AISC) (described) → Gold 
 ```
 
 ![The knowledge graph: mining on the left, news at the top, drivers around the gold price, markets and strategies on the right](docs/knowledge_graph.png)
+
+### Which parts hold the map together?
+
+`ontology/rank_parts.py` ranks the 122 parts of the market map (everything except the tested strategies and the market clock) in two ways. PageRank finds the best connected parts, and betweenness finds the bridges that other parts are linked through. After the gold price itself:
+
+| | Best connected (PageRank) | Biggest bridges (share of shortest routes) |
+|---|---|---|
+| 1 | Mine production | Mining cost (25.5%) |
+| 2 | Fed policy | Mine production (21.0%) |
+| 3 | COMEX gold futures | COMEX gold futures (10.9%) |
+| 4 | Mining cost | Major producers (9.4%) |
+| 5 | Central bank buying | Central bank buying (9.1%) |
+
+These scores describe how the map is drawn, not how strongly anything moves gold. Mining cost ranks so highly partly because the mining layer is so detailed: without that layer it drops to 26th of 75 as a bridge. The ranking is still useful for choosing what to test next, because the five biggest bridges among the drivers linked directly to gold (mining cost, central bank buying, jewellery demand, ETF flows and the Shanghai premium) have not been tested yet, while real yields and the dollar have. The full tables are in [`importance.md`](results/ontology/importance.md), and the graph page can size its circles by either score.
 
 ## Main findings
 
@@ -59,9 +73,10 @@ Every strategy was tested out of sample, on years or months kept apart from the 
 | 6 | Turtle trend following, hourly | +0.16R a position across four markets (t +2.0) | In a locked forward test |
 | 7 | Squeeze breakout, daily, six markets | Sharpe 0.92 from 2020 (t +2.5), 0.21 before | Not proven |
 | 7 | Five other daily systems | Sharpe −0.80 to 0.54 from 2020 | Rejected |
+| – | Open Drive, best of 231 intraday tests | Sharpe 0.73 on the unseen 2025 and 2026 (t +1.0) | Rejected |
 | 8 | Echo, one-minute cross-market reversal | −0.02R a trade on gold in the 2024 check year (Sharpe −0.51) | Rejected |
 | 9 | Candle continuation, 1-minute to 1-hour | −0.28R a trade on real ticks with 1-minute candles (t −13.6); −0.02R on 1-hour candles (t −1.8) | Rejected |
-| 10 | Intraday momentum portfolio, 18 systems on 13 markets | Sharpe 1.29 from 2024 to 2026 (t +2.3), 2.42 in the years that chose it | Not proven, bot in practice mode |
+| 10 | Intraday momentum portfolio, 18 systems on 13 markets | Sharpe 1.29 from 2024 to 2026 (t +2.3), 2.42 in the years that chose it | Not proven, forward test locked but not started |
 
 ### Test 6 follow-up: a 24-hour breakout instead of 55
 
@@ -141,7 +156,7 @@ A related version, a breakout of the first 15 minutes after the London and New Y
 
 ### Intraday search: 231 tests, then 22 more
 
-30 kinds of intraday idea were tried on gold, silver, Brent, Bitcoin and the Nasdaq, 231 tests in all, with the settings averaged instead of picked. The three that met the marks were joined into one system, "Open Drive", and opened once on 2025 and 2026. **It failed:** Sharpe 0.73 (mark 1.0) and t 1.04 (mark 2.0). The same rules on 11 new markets lost money together. Rules, results and charts are in [`results/intraday_lab/`](results/intraday_lab/README.md). This search is not in the ontology yet.
+30 kinds of intraday idea were tried on gold, silver, Brent, Bitcoin and the Nasdaq, 231 tests in all, with the settings averaged instead of picked. The three that met the marks were joined into one system, "Open Drive", and opened once on 2025 and 2026. **It failed:** Sharpe 0.73 (mark 1.0) and t 1.04 (mark 2.0). The same rules on 11 new markets lost money together. Rules, results and charts are in [`results/intraday_lab/`](results/intraday_lab/README.md).
 
 ![Most intraday ideas lose to costs](results/intraday_lab/families.png)
 
@@ -167,6 +182,7 @@ The paper has the same table for each of the 18 systems.
 - **It is more than noise, but not proven.** The same search on randomised prices found 1 to 9 promising groups, against 147 in the real prices. An earlier search had already used 2025 and 2026, so those years are not a clean exam.
 - **It is sensitive.** With costs 50% higher the Sharpe ratio is 0.99 (t 1.7), and one day of yen intervention made about a quarter of the profit.
 - **The bot only practises.** [`practice_bot.py`](strategies/momentum_portfolio/) writes down the trades it would make and has no code that can place an order.
+- **The next test is already fixed.** The rules, pass marks and length of a forward test were locked before it starts. See [`FORWARD_TEST.md`](strategies/momentum_portfolio/FORWARD_TEST.md).
 
 ![Cumulative return and drawdown of the 18 systems](results/momentum_portfolio/figures/fig1_equity.png)
 
@@ -177,7 +193,7 @@ The paper has the same table for each of the 18 systems.
 
 ### What the results add up to
 
-Twelve of the first sixteen ideas were rejected, and this repository keeps them, because a record of what did not work is part of the evidence. The Turtle strategy's rules are locked with a fingerprint (a hash of the rules) so the forward test cannot be adjusted after the fact. It also runs on an IC Markets **demo** account through `strategies/live_turtle.py`. A 24-hour version, `strategies/live_turtle_24h.py`, is ready for a later demo test and will not start while the 55-hour bot is running.
+Thirteen of the eighteen ideas were rejected, and this repository keeps them, because a record of what did not work is part of the evidence. The Turtle strategy's rules are locked with a fingerprint (a hash of the rules) so the forward test cannot be adjusted after the fact. On an IC Markets **demo** account, the 55-hour version ran from 21 December 2026 (`strategies/live_turtle.py`), and a 24-hour version took its place on 29 December (`strategies/live_turtle_24h.py`). The locked test works from prices, so it doesn't depend on which one is running.
 
 Two simulator bugs were found and fixed along the way: a fill model that counted too many same-candle stops, and a trailing stop that could jump past price without triggering. Both are fixed in `strategies/turtle.py`, and the results above come from the corrected code.
 
@@ -233,6 +249,7 @@ py ontology/measure_links.py         # test the links between drivers, and six d
 py ontology/measure_more_drivers.py  # test war risk, positioning, policy uncertainty and volatility
 py ontology/build.py                 # check the ontology, then rebuild the graph and both web pages
 py strategies/turtle.py markets      # Turtle backtest; needs MetaTrader 5 open and logged in
+py strategies/momentum_portfolio/forward_test.py --try 30   # Test 10 scorecard for the last 30 days
 py strategies/system_lab.py selftest # check the Test 7 simulator on made-up prices (no MetaTrader needed)
 ```
 

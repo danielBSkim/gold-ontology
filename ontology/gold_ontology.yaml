@@ -1,4 +1,4 @@
-# Gold price ontology, version 0.9 (23 Dec 2026)
+# Gold price ontology, version 0.10 (30 Dec 2026)
 #
 # Seven layers:
 #   SIGNAL LAYER    (asset, drivers, relationships): the forces that move the gold
@@ -15,7 +15,7 @@
 #                   uses each one, and what keeps their prices in line.
 #   INTRADAY LAYER  (intraday): the live drivers on TradingView, the UK trading
 #                   sessions, and the fixed US data release times.
-#   STRATEGY LAYER  (strategies): the sixteen trading ideas built on the ontology,
+#   STRATEGY LAYER  (strategies): the eighteen trading ideas built on the ontology,
 #                   which parts of it each one uses, and what testing showed.
 #   EXECUTION LAYER (execution): what turning a signal into a trade costs at
 #                   IC Markets, measured from the broker's own data.
@@ -28,7 +28,7 @@
 # ===============================================================
 # Schema
 # ===============================================================
-version: "0.9"
+version: "0.10"
 
 schema:
   classes:
@@ -827,7 +827,8 @@ markets:
   tested_on:
     xauusd_cfd: [s_driver_pressure, s_news_follow, s_ict_mss, s_ict_scalper, s_quant_lab, s_asia_session,
                  s_regression_channel, s_turtle, s_daily_trend, s_trend_pullback, s_squeeze_breakout,
-                 s_pairs, s_daily_combo, s_echo, s_candle_continuation]
+                 s_pairs, s_daily_combo, s_echo, s_candle_continuation, s_open_drive,
+                 s_momentum_portfolio]
 
 # ===============================================================
 # INTRADAY LAYER: the live view used for day trading
@@ -997,7 +998,7 @@ strategies:
       result: {minute_charts: "-0.2R to -0.9R a position", hourly_four_markets_overnight: "+0.16R a position, t +2.0", gold: "+0.33R", before_costs: "positive on every market", entry_24_hours_instead_of_55: "gold, Bitcoin and Brent from Mar 2021: +0.18R a position against +0.14R, but +0.22R against +0.25R from 2024 on, so not shown to be better", nasdaq_from_mar_2021: "+0.15R a position (t +0.8), but it lost money in 2025 and 2026"}
       status: forward_test
       headline: "+0.16R a position across four markets (t +2.0)"
-      also: "The 55-hour version has run on the IC Markets demo account (live_turtle.py) since 21 Dec 2026, on gold, Bitcoin and Brent since 23 Dec. A 24-hour version (live_turtle_24h.py) is built but not started."
+      also: "The 55-hour version has run on the IC Markets demo account (live_turtle.py) since 21 Dec 2026, on gold, Bitcoin and Brent since 23 Dec. On 29 Dec 2026 the 24-hour version (live_turtle_24h.py) took its place on the demo account. The locked forward test works from prices, so it still uses 55 hours."
       lesson: "Hourly breakouts carry a small trend edge across markets; it comes mostly from longs in rising markets and needs room to run."
       files: [turtle.py, turtle_forward.py, turtle_entry_hours.py, live_turtle.py, live_turtle_24h.py, turtle_s2_trailing.pine, TurtleChannel.mq5, TurtleChannel24.mq5]
     - id: s_daily_trend
@@ -1097,6 +1098,31 @@ strategies:
       headline: "Real ticks, 1-minute candles: -0.28R a trade (t -13.6); best timeframe, 1 hour: -0.02R over 12,205 trades (t -1.8)"
       lesson: "Candles hide the order of prices inside them, so a stop smaller than a normal candle can show a profit that is not there. Real ticks turned +0.60R into a loss."
       files: [candle_continuation/]
+    - id: s_open_drive
+      label: Open Drive, a mix of three intraday ideas
+      test: Intraday search
+      idea: "Try 30 kinds of intraday idea, average the settings of each one instead of picking the best, then run the three that pass together: Nasdaq and Bitcoin moves out of their normal range for the time of day, and Bitcoin's opening range breakout."
+      uses: [equity_stress, bitcoin, gold_momentum, gold_volatility, energy_costs]
+      data: "IC Markets intraday candles via MT5: gold, silver, Brent, Bitcoin and the Nasdaq; 2025 and 2026 kept closed until the end"
+      method: "231 tests; rules and pass marks (Sharpe 1.0, t 2.0) written down first, then one opening of 2025 and 2026 for the final mix"
+      result: {unseen_2025_and_2026: "Sharpe 0.73, t +1.04", costs_50_percent_higher: "Sharpe 0.55", gold: "no gold version met the marks", eleven_new_markets: "the same rules lost money together"}
+      status: rejected
+      headline: "Unseen 2025 and 2026: Sharpe 0.73 (t +1.04), under the marks of 1.0 and 2.0"
+      lesson: "Most intraday ideas lose to costs. The few that did not all joined a move already under way, which led to Test 10."
+      files: [intraday_lab/]
+    - id: s_momentum_portfolio
+      label: Intraday momentum portfolio
+      test: Test 10
+      idea: "Join a strong move already under way and close the same day, with 18 simple systems on different markets running side by side."
+      uses: [gold_momentum, gold_volatility, equity_stress, bitcoin, us_dollar]
+      data: "IC Markets 5-minute candles via MT5, 2016 to Dec 2026: 24 markets searched; the 18 systems trade 13 of them, gold included"
+      method: "A fixed procedure searched 5,774 groups of settings on 2016 to 2023; the list was written down before the systems' 2024 to 2026 results were opened; the same search was repeated on randomised prices"
+      result: {from_2024: "Sharpe 1.29, t +2.3, 3,709 trades, 40% won, average win 1.70x average loss, +0.08R a trade", from_2016_to_2023: "Sharpe 2.42, t +7.0, but these years chose the systems", costs_50_percent_higher: "Sharpe 0.99, t +1.7", randomised_prices: "1 to 9 promising groups in five repeats, against 147 in the real prices"}
+      status: not_proven
+      headline: "2024 to 2026: Sharpe 1.29 (t +2.3) for all 18 systems together"
+      also: "The rules and pass marks of a forward test of 14 of the systems were locked on 30 Dec 2026 (forward_test.py). It has not started."
+      lesson: "Many small edges on different markets did better together than any one alone. It is not a clean exam: an earlier search had already used 2025 and 2026, and one day of yen intervention made about a quarter of the profit."
+      files: [momentum_portfolio/]
 
 # ===============================================================
 # EXECUTION LAYER: what a trade costs at IC Markets
@@ -1197,10 +1223,22 @@ findings:
       random_price_check: "With the $0.50 stop, candles showed +0.54R to +0.65R in 2025-26, but random prices showed +0.25R to +0.33R when the true answer was a loss of about 0.34R"
       verdict: FAILED
       interpretation: "The profits on candles were false: gold's average minute had grown far bigger than the stop, and candles do not say which price came first"
+    - name: Open Drive, a mix of three intraday ideas (strategies/intraday_lab/)
+      data: IC Markets intraday candles on five markets, 231 tests, 2025 and 2026 opened once
+      unseen_2025_and_2026: {sharpe: 0.73, t: 1.04, sharpe_with_costs_50_percent_higher: 0.55}
+      verdict: FAILED
+      interpretation: "The marks were Sharpe 1.0 and t 2.0. Joining a move did better than betting against it, but not by enough"
+    - name: Intraday momentum portfolio, 18 systems on 13 markets (Test 10)
+      data: IC Markets 5-minute candles, chosen on 2016-2023, shown on 2024-2026
+      from_2024: {trades: 3709, win_rate: 0.40, win_loss_ratio: 1.70, avg_R: 0.08, profit_factor: 1.15, sharpe: 1.29, t: 2.28, max_drawdown_pct_at_10pct_volatility: 11.0}
+      higher_costs: {sharpe_costs_50_percent_higher: 0.99, sharpe_costs_doubled: 0.69}
+      verdict: NOT PROVEN
+      interpretation: "More than noise, because randomised prices gave 1 to 9 promising groups against 147. Not a clean exam, and sensitive to costs, so it needs a forward test"
 
   open_questions:
     - Does the 24-hour Turtle entry beat 55 hours on new data, compared over the same days?
     - What do the demo bot's real trades cost, compared with the costs assumed in the backtests?
+    - Does the intraday momentum portfolio make money after costs on new data? (forward test locked 30 Dec 2026, not started)
     - Does the squeeze breakout hold up on new data? (Sharpe 0.92 from 2020, 0.21 before)
     - Does a forecast-vs-actual surprise (from an economic calendar) explain the direction of the first 5 minutes?
     - Do the weekly relationships (dollar, real yields, 2-year yield) support a daily-to-weekly regime model?

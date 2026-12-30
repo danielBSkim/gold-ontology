@@ -20,9 +20,10 @@ header p{max-width:70ch;margin:8px 0 0}
 header a{color:inherit;font-weight:600}
 main{padding:18px max(3vw,16px) 40px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
-input,.bar button,.tools button{font:500 15px Inter,sans-serif;min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);padding:0 16px}
+input,select,.bar button,.tools button{font:500 15px Inter,sans-serif;min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);padding:0 16px}
 input{width:min(100%,290px)}
-.bar button,.tools button{cursor:pointer}
+.bar button,.tools button,select{cursor:pointer}
+.size{white-space:nowrap;max-width:100%;display:flex;align-items:center;gap:8px;font-size:15px}
 .layer i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:8px}
 .layer[aria-pressed=false]{opacity:.45;text-decoration:line-through}
 :focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
@@ -69,6 +70,7 @@ li small{display:block;color:var(--soft);font-size:13px}
   <div class="bar">
     <input id="q" list="names" placeholder="Search, e.g. natural gas" aria-label="Search the graph" autocomplete="off">
     <datalist id="names"></datalist>
+    <label class="size">Circle size <select id="size"><option value="links">Number of links</option><option value="pagerank">Best connected (PageRank)</option><option value="bridge">Biggest bridges (betweenness)</option></select></label>
     <span id="layers" class="bar" style="margin:0" role="group" aria-label="Show or hide layers"></span>
   </div>
   <div class="layout">
@@ -95,14 +97,18 @@ $("names").innerHTML = D.nodes.map(n => `<option value="${esc(n.label)}">`).join
 // ---------- drawing
 const svg = $("s"), v = $("v"), deg = {};
 D.links.forEach(e => { deg[e.from] = (deg[e.from] || 0) + 1; deg[e.to] = (deg[e.to] || 0) + 1; });
-const r = n => n.id === "gold_price" ? 32 : 7 + Math.sqrt(deg[n.id] || 1) * 2.8;
+const scored = D.nodes.filter(n => n.pagerank != null), topScore = key => Math.max(...scored.filter(n => n.id !== "gold_price").map(n => n[key]));
+const best = {pagerank: topScore("pagerank"), bridge: topScore("bridge")};
+let size = "links";
+const r = n => n.id === "gold_price" ? 32 : size === "links" ? 7 + Math.sqrt(deg[n.id] || 1) * 2.8 : 4 + 26 * Math.sqrt((n[size] || 0) / best[size]);
 v.innerHTML = D.links.map((e, i) => `<line data-i="${i}" class="${e.type === "influences" && e.status === "measured" ? "measured" : ""}" x1="${N[e.from].x}" y1="${N[e.from].y}" x2="${N[e.to].x}" y2="${N[e.to].y}"/>`).join("") +
   D.nodes.map(n => `<g class="n" data-id="${esc(n.id)}" style="--c:var(--l-${n.layer})" transform="translate(${n.x},${n.y})" tabindex="0" role="button" aria-label="${esc(n.label)}"><circle r="${r(n).toFixed(1)}"/><text>${esc(n.label)}</text></g>`).join("");
 const lines = [...v.querySelectorAll("line")], els = Object.fromEntries([...v.querySelectorAll(".n")].map(g => [g.dataset.id, g]));
 
 // ---------- pan and zoom
 let k = 1, tx = 0, ty = 0, fitK = 1;
-const byLinks = D.nodes.slice().sort((a, b) => (b.id === "gold_price") - (a.id === "gold_price") || deg[b.id] - deg[a.id]);
+const bySize = () => D.nodes.slice().sort((a, b) => (b.id === "gold_price") - (a.id === "gold_price") || r(b) - r(a) || deg[b.id] - deg[a.id]);
+let byLinks = bySize();
 function place() {
   v.setAttribute("transform", `translate(${tx},${ty}) scale(${k})`);
   // Names keep the same size on screen. A name is left out if it would cover another one,
@@ -167,7 +173,17 @@ function route(start) {
 const go = id => `<button class="go" data-go="${esc(id)}">${esc(N[id].label)}</button>`;
 const ev = e => (EV[e.status] || e.corr != null ? ` <span class="ev ${esc(e.status)}">${[EV[e.status], e.corr != null ? "weekly correlation " + signed(e.corr) : ""].filter(Boolean).join(", ")}</span>` : "") + (e.note ? `<small>${esc(e.note)}</small>` : "");
 const push = e => e.sign ? (e.sign === "+" ? "pushes up" : "pushes down") : D.meaning[e.type];
+const nth = i => i + (i % 100 > 10 && i % 100 < 21 ? "th" : {1: "st", 2: "nd", 3: "rd"}[i % 10] || "th");
+function ranking() {
+  const bridge = size === "bridge", list = scored.filter(n => n.id !== "gold_price").sort((a, b) => b[size] - a[size]).slice(0, 10);
+  $("p").innerHTML = `<h2>${bridge ? "Biggest bridges" : "Best connected"}</h2>
+  <p>${bridge ? "Betweenness: the share of all shortest routes between two other parts that pass through this one." : "PageRank: a part scores highly when it has many links, and more so when they come from other well-connected parts."}</p>
+  <ol>${list.map(n => `<li>${go(n.id)} <span class="ev">${bridge ? (n.bridge * 100).toFixed(1) + "% of routes" : n.marketLinks + " links"}</span></li>`).join("")}</ol>
+  <h3>How to read this</h3><p>The gold price comes first, as it should in a map built around it, so it is left out of the list. Strategies and the market clock are not scored.</p>
+  <p>The scores describe how the map is drawn, not how strongly anything moves gold. ${bridge ? "Mining cost ranks highly partly because the mining layer behind it is so detailed." : ""}</p>`;
+}
 function intro() {
+  if (size !== "links") return ranking();
   $("p").innerHTML = `<h2>Start with a question</h2>
   <h3>What happens if natural gas gets expensive?</h3>${go("natural_gas")}
   <h3>What are you really buying with a CFD?</h3>${go("xauusd_cfd")}
@@ -188,6 +204,7 @@ function select(id) {
   const row = (k, t) => t ? `<h3>${k}</h3><div>${esc(t)}</div>` : "";
   const src = n.source && D.sources[n.source];
   $("p").innerHTML = `<h2>${esc(n.label)}</h2><p class="kind">${esc(words(n.class))} · ${esc(D.layers[n.layer])}</p><p>${esc(n.description)}</p>
+  ${n.pagerank != null && id !== "gold_price" ? `<h3>Place in the map, out of ${scored.length - 1} after the gold price</h3><div>${nth(n.pagerankPlace)} for connections (PageRank), ${nth(n.bridgePlace)} as a bridge (betweenness)</div>` : ""}
   ${row("When", n.when)}${row("Measured by", n.measured_by)}${row("Test result", n.result)}${row("Lesson", n.lesson)}
   ${path ? `<h3>Shortest route to the gold price (red)</h3><ol><li>${esc(n.label)}</li>${path.map(([b, i]) => `<li>${b === "gold_price" ? "Gold price" : go(b)} <span class="ev ${esc(D.links[i].status)}">${esc(EV[D.links[i].status] || "how the market works")}</span></li>`).join("")}</ol>` : id === "gold_price" || n.layer === "strategies" || n.layer === "clock" ? "" : "<h3>Route to the gold price</h3><div>None in the ontology.</div>"}
   ${out.length ? `<h3>Links from here</h3><ul>${out.map(e => `<li>${esc(push(e))} ${go(e.to)}${ev(e)}</li>`).join("")}</ul>` : ""}
@@ -201,6 +218,14 @@ $("p").addEventListener("click", e => { const b = e.target.closest("[data-go]");
 v.addEventListener("keydown", e => { const g = e.target.closest(".n"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(g.dataset.id); } });
 const find = exact => { const t = $("q").value.trim().toLowerCase(); if (!t) return; const n = D.nodes.find(n => n.label.toLowerCase() === t) || (exact ? null : D.nodes.find(n => n.label.toLowerCase().includes(t))); if (n) open(n.id); };
 $("q").addEventListener("input", () => find(true)); $("q").addEventListener("keydown", e => { if (e.key === "Enter") find(false); });
+
+// ---------- circle size
+$("size").value = "links";
+$("size").addEventListener("change", e => {
+  size = e.target.value; byLinks = bySize();
+  D.nodes.forEach(n => els[n.id].firstElementChild.setAttribute("r", r(n).toFixed(1)));
+  select(null); fit(D.nodes.map(n => n.id));
+});
 
 // ---------- layers
 $("layers").innerHTML = Object.entries(D.layers).filter(([l]) => l !== "price").map(([l, t]) => `<button class="layer" data-l="${l}" aria-pressed="true" style="--c:var(--l-${l})"><i></i>${esc(t)}</button>`).join("");
